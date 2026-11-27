@@ -1,0 +1,5 @@
+{
+  "source_note": "../cowling-energy-proof.tex",
+  "source_sha256": "a4ed0b6c79b0b449e3f1e68dfb703488a6eae834f2b4cfb2f6bd9a259f98eb94",
+  "scope": "The project formalizes parts of the classical and finite-energy weak arguments. Both full PDE results remain open Lean targets."
+}

@@ -1,0 +1,853 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Ds}{\Delta^{*}}
+\newcommand{\Om}{\Omega}
+\title{Cowling's theorem: a corrected decay argument}
+\author{Research note prepared for Sten}
+\date{Revised 27 November 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Scope and status.} Theorem~1 treats classical axisymmetric magnetic fields and includes a pointwise current estimate under stronger spatial assumptions. Theorem~\ref{thm:weak} proves an initial-energy bound for every finite-energy variational solution on a fixed smooth conductor of revolution. Its proof treats all vacuum components through global Faraday testing and allows measurable time dependence of the coefficients. Both results concern scalar magnetic diffusivity and constant permeability. This research note has not undergone external peer review. The accompanying Lean project formalizes parts of the argument.
+
+\section{The precise model and conclusion}
+
+Let $G_3\subset\RR^3$ be a bounded connected smooth axisymmetric conductor with constant magnetic permeability. Write its positive-radius meridional section as $D\subset\{(\rho,z):\rho>0\}$. Its five-dimensional lift is
+\[
+ G_5=\{(y,z)\in\RR^4\times\RR:(|y|,0,z)\in G_3\}.
+\]
+Assume that this lift has a smooth boundary. The vacuum is the complement of the conductor. All vacuum components are current-free, and there is no imposed field at infinity. The field matches continuously across each interface.
+
+The diffusivity $\eta$ and velocity $v$ are axisymmetric and smooth enough for the calculations below. They may depend on time. Assume uniform bounds on the spatial coefficients used below, and assume
+\[
+ 0<\eta_0\le\eta\le\eta_1<\infty.
+\]
+In particular, the five-dimensional meridional velocity $V=(a x_1,\ldots,a x_4,v_z)$, where $a=v_\rho/\rho$, is bounded on $G_5$. Assume that $a$, $\nabla\eta$, $\operatorname{div}_3v$, $\eta_\rho/\rho$, and $\nabla\Om$ are uniformly bounded, where $\Om=v_\phi/\rho$. Quotients on the axis denote their smooth extensions. The leading coefficient has a uniform spatial modulus of continuity. Uniform spatial smoothness implies these requirements. Time regularity is only required to make the classical solution and its equations meaningful.
+
+An axisymmetric solenoidal field has the representation
+\[
+ B=B_m+B_a,
+ \qquad B_m=-\frac{M_z}{\rho}e_\rho+\frac{M_\rho}{\rho}e_z,
+ \qquad B_a=\frac{A}{\rho}e_\phi.
+\]
+The global flux $M$ is normalized to be zero on the axis. Define $w=M/\rho^2$, $b=B_\phi=A/\rho$, and $q=A/\rho^2=b/\rho$. Assume the usual smooth axis regularity, so $w$ and $q$ have smooth five-dimensional lifts. The poloidal equations and transmission conditions are
+\begin{align}
+ M_t&=\eta\Ds M-v_m\cdot\nabla M&&\text{in }D,\label{poloidal}\\
+ \Ds M&=0&&\text{in vacuum},\nonumber\\
+ w_t&=\eta\Delta_5w-V\cdot\nabla_5w-2aw&&\text{in }G_5,\label{lift}\\
+ \Delta_5w&=0&&\text{outside }G_5.\nonumber
+\end{align}
+Here $\Ds=\partial_{\rho\rho}-\rho^{-1}\partial_\rho+\partial_{zz}$. Both $w$ and its first derivatives match across every interface. At infinity $w=O(r^{-3})$ and $\nabla w=O(r^{-4})$. The corresponding estimates for $w_t$, used in integration by parts, hold uniformly on compact time intervals. These are the usual exterior harmonic estimates for a classical decaying transmission solution.
+
+There are finitely many enclosed vacuum components that avoid the axis and can support a toroidal field. Let their meridional sections be $D_j$, $1\le j\le J$. On such a component,
+\[
+ A=C_j(t),\qquad B_\phi=C_j(t)/\rho,
+ \qquad h_j=\int_{D_j}\rho^{-1}\dd\rho\dd z>0.
+\]
+Every other vacuum component has zero toroidal field, either because it reaches the axis or because it is the unbounded exterior. Each $\overline{D_j}$ is bounded away from the axis. The toroidal conductor equation is
+\begin{align}
+ b_t&=\nabla_2\cdot Q+\rho f,
+ &Q&=\eta\nabla_2b+(\eta/\rho-v_\rho,-v_z)b,\label{toroidal}\\
+ f&=B_m\cdot\nabla\Om.
+ \nonumber
+\end{align}
+On a cavity boundary, $b=C_j/\rho$; on an absorbing vacuum boundary, $b=0$.
+
+The physical problem also requires global Faraday's law. With $n_j$ pointing out of the cavity and into the conductor, its toroidal circulation equation is
+\begin{equation}
+ h_j C_j'=\oint_{\partial D_j}Q\cdot n_j\dd s+g_j,
+ \qquad g_j=\oint_{\partial D_j}v_\phi B_m\cdot n_j\dd s.
+ \label{loop}
+\end{equation}
+This equation follows by integrating $B_{\phi,t}=\partial_\rho E_z-\partial_z E_\rho$ over the cavity and matching tangential electric field to $E=\eta\operatorname{curl}B-v\times B$ in the conductor. It expresses the evolution of the cavity flux. Magnetic matching alone does not supply it.
+
+\begin{theorem}
+Under the assumptions just stated, every such classical solution of finite initial magnetic energy satisfies
+\[
+ \int_{\RR^3}|B(x,t)|^2\dd x\le C e^{-\sigma t}
+ \qquad (t\ge0)
+\]
+for some $C<\infty$ and $\sigma>0$. The constants may depend on the geometry, the uniform spatial coefficient bounds, and the initial data. Consequently an axisymmetric field cannot maintain nonzero magnetic energy indefinitely in this model. This conclusion includes enclosed toroidal vacuum cavities and uses no incompressibility assumption.
+
+If, additionally, the lifted coefficients $\eta,V,a$ have uniform spatial $C^2$ bounds as in \eqref{strongspatial}, and the solution has the local smoothness stated in Section~\ref{sec:poloidalstrong}, then
+\[
+ \|B(t)\|_{L^\infty(\RR^3)}
+ +\|\operatorname{curl}B(t)\|_{L^\infty(G_3)}
+ \le C e^{-\sigma t}\qquad(t\ge2).
+\]
+For smooth initial data this also holds for $t\ge0$ after increasing $C$ using the finite initial-time norms. Uniform spatial $C^4$ bounds on these lifted coefficients suffice. No uniform temporal derivative bounds are added for this stronger conclusion. The current is zero in vacuum, and the conductor norm uses its one-sided interface values.
+\end{theorem}
+
+\section{A scalar poloidal barrier}
+
+Put $R_\rho=\sup_D\rho$ and $K_a=\sup|a|$. Choose $k>K_a/(2\eta_0)$ and set
+\[
+ h(\rho)=1-e^{-k\rho^2},\qquad
+ \lambda_b=\frac{2k(2\eta_0k-K_a)R_\rho^2}{e^{kR_\rho^2}-1}>0.
+\]
+Direct differentiation gives
+\[
+ (\eta\Ds-v_m\cdot\nabla)h
+ =-2k\rho^2(2\eta k+a)e^{-k\rho^2}
+ \le-\lambda_b h\quad\text{in }D,
+ \qquad \Ds h=-4k^2\rho^2e^{-k\rho^2}<0
+ \quad(\rho>0).
+\]
+The function $H_b=h/\rho^2$ is smooth in five dimensions and has axis value $k$. Thus $C_0e^{-\lambda_b t}H_b$ is an interior supersolution for \eqref{lift}, and it is strictly superharmonic in every vacuum component. Choose $C_0$ to dominate both signs of the initial $w$.
+
+The transmission maximum principle applies to both signs. Interior maxima are excluded by the parabolic maximum principle, after an exponential change of dependent variable if needed to make the bounded zeroth-order coefficient nonnegative. Vacuum maxima are excluded by the elliptic maximum principle. At an interface first contact, the conductor-side one-sided outer derivative is nonnegative, whereas the vacuum Hopf lemma makes the derivative in that same direction strictly negative. Matching of first derivatives therefore excludes contact. The axis is an ordinary interior set in the five-dimensional lift. At infinity $w/H_b$ tends to zero, so no first contact is lost there. This proves
+\begin{equation}
+ |M(\rho,z,t)|\le C_0h(\rho)e^{-\lambda_b t},
+ \qquad \|w(t)\|_{L^\infty(G_5)}\le C_0k e^{-\lambda_b t}.
+ \label{scalarbound}
+\end{equation}
+
+\section{Poloidal magnetic energy without time derivative bounds}
+
+Define
+\[
+ U=\int_{G_5}w^2,\qquad
+ D_w=\int_{\RR^5}|\nabla w|^2,\qquad
+ Q_w=\int_{G_5}(\Delta w)^2.
+\]
+The scalar estimate gives $U\le C e^{-2\lambda_b t}$. Integrating over all conductor and vacuum components and using $C^1$ matching gives
+\[
+ D_w=-\int_{G_5}w\Delta w,\qquad
+ D_w'=-2\int_{G_5}\Delta w\,w_t.
+\]
+All cavity interface terms cancel. The stated exterior estimates make the terms at infinity tend to zero. There is no axis boundary in five dimensions.
+
+Substitute \eqref{lift} and apply Young's inequality to obtain
+\[
+ D_w'\le-\eta_0Q_w+C_1D_w+C_2U.
+\]
+The first identity also gives
+\[
+ D_w\le\sqrt{UQ_w}\le\varepsilon Q_w+\frac{U}{4\varepsilon}.
+\]
+Choosing $\varepsilon$ sufficiently small absorbs $C_1D_w$ and yields
+\[
+ D_w'\le-\frac{\eta_0}{2}Q_w+C_3U.
+\]
+The ordinary Sobolev inequality on $\RR^5$ implies
+\[
+ U\le C_S^2|G_5|^{2/5}D_w=\frac{D_w}{\lambda_S},
+ \qquad \lambda_S>0.
+\]
+Combining this with $D_w^2\le UQ_w$ gives $Q_w\ge\lambda_SD_w$. Therefore
+\begin{equation}
+ D_w'+\frac{\eta_0\lambda_S}{2}D_w\le C e^{-2\lambda_b t}.
+ \label{penergy}
+\end{equation}
+In particular $D_w\le C_\gamma e^{-\gamma t}$ for every
+$0<\gamma<\min\{\eta_0\lambda_S/2,2\lambda_b\}$. The strict inequality covers resonance without a separate polynomial factor.
+
+This controls the physical poloidal energy exactly. Since
+$B_\rho=-\rho w_z$ and $B_z=2w+\rho w_\rho$,
+\[
+ \int_{\RR^3}|B_m|^2\dd x
+ =2\pi\int_{\rho>0}
+ \bigl(\rho^3|\nabla w|^2+4\rho^2ww_\rho+4\rho w^2\bigr)
+ \dd\rho\dd z.
+\]
+The last two terms cancel after integrating
+$4\rho^2ww_\rho=\partial_\rho(2\rho^2w^2)-4\rho w^2$.
+The axis term vanishes; the radial term at infinity is $O(R^{-3})$ after integration in $z$. Since the area of the unit three-sphere is $2\pi^2$, it follows that
+\begin{equation}
+ \int_{\RR^3}|B_m|^2\dd x=\frac{D_w}{\pi}.
+ \label{physicalp}
+\end{equation}
+
+\section{Uniform poloidal field and current decay from spatial bounds}
+\label{sec:poloidalstrong}
+
+This section strengthens the preceding poloidal energy estimate without using a uniform bound on any time derivative of a coefficient. Write $\Omega=G_5$ and $\Gamma=\partial\Omega$. In addition to the preceding assumptions, suppose that
+\begin{equation}
+ \sup_{t\ge0}\bigl(\|\eta(t)\|_{C^2(\overline\Omega)}
+ +\|V(t)\|_{C^2(\overline\Omega)}
+ +\|a(t)\|_{C^2(\overline\Omega)}\bigr)\le K_2.
+ \label{strongspatial}
+\end{equation}
+Uniform spatial $C^4$ bounds on these lifted coefficients are more than sufficient. Assume that the solution and coefficients are sufficiently smooth on every compact time interval to differentiate the interior equation twice in space and the transmission conditions once in time. These local smoothness assumptions do not impose uniform bounds on temporal derivatives. The quantitative estimates below hold for $t\ge1$ and depend only on the fixed smooth geometry, $\eta_0$, and the uniform spatial bounds, apart from the initial energy and scalar-barrier constants. Continuity on compact time intervals extends the exponential-decay statement to $t\ge0$ after increasing its prefactor; that enlarged prefactor may also depend on the classical solution's bounded field and current norms on $[0,1]$.
+
+Put
+\[
+ z=\Delta_5w\quad\hbox{in }\Omega.
+\]
+The letter $z$ in this section denotes this scalar unknown; the axial coordinate in physical-space formulas will be denoted by $x_5$ when necessary.
+
+\subsection{The Newton representation and an initial space--time estimate}
+
+The matching of $w$ and its first derivatives implies the distributional identity
+\begin{equation}
+ \Delta_5w=z\mathbf1_\Omega\quad\hbox{on }\RR^5.
+ \label{globalnewton}
+\end{equation}
+Let $\mathcal N$ be the Newton kernel normalized by $\Delta_5\mathcal N=\delta_0$. The difference between $w$ and $\mathcal N*(z\mathbf1_\Omega)$ is an entire harmonic function that tends to zero at infinity, so it vanishes. Consequently
+\begin{equation}
+ w=\mathcal N*(z\mathbf1_\Omega),\qquad
+ \|w\|_{W^{2,p}(\Omega)}\le C p\|z\|_{L^p(\Omega)}
+ \quad(2\le p<\infty).
+ \label{newtonlp}
+\end{equation}
+The estimates for $w$ and $\nabla w$ follow from the local integrability of the Newton kernel and its gradient and Young's inequality. Their constants are independent of $p$. The second-derivative estimate is the Calder\'on--Zygmund estimate; its norm is bounded by $Cp$ for $p\ge2$. One obtains this growth from the weak $(1,1)$ and $L^2$ bounds for the operator and its adjoint, interpolation, and duality.
+
+The inequality immediately before \eqref{penergy} also gives
+\[
+ D_w'+\frac{\eta_0}{2}\|z\|_{L^2(\Omega)}^2\le C_3U.
+\]
+Fix any $\gamma$ allowed after \eqref{penergy}. Integration over a unit interval, followed by the already proved decay of $D_w$ and $U$, yields
+\begin{equation}
+ \int_s^{s+1}\|z(t)\|_{L^2(\Omega)}^2\dd t
+ \le C_\gamma e^{-\gamma s}\qquad(s\ge0).
+ \label{zwindow}
+\end{equation}
+Thus the required starting estimate for the current is available before any stronger derivative estimate is assumed.
+
+\subsection{The fixed exterior Dirichlet-to-Neumann operator}
+
+For a smooth function $u$ on $\Gamma$, let $Eu$ be its harmonic extension to every vacuum component, with decay to zero in the unbounded component. Define
+\[
+ Su=\partial_n(Eu)|_\Gamma,
+\]
+where $n$ points out of the conductor and into vacuum. The extension is chosen component by component; it includes all enclosed cavities. Green's identity gives
+\begin{equation}
+ -\int_\Gamma u\,Su\dd s
+ =\int_{\RR^5\setminus\overline\Omega}|\nabla Eu|^2\dd x.
+ \label{sdtnenergy}
+\end{equation}
+In particular, $S$ is self-adjoint and nonpositive. The maximum principle gives $S1\le0$, with equality on the boundaries of bounded vacuum components. More generally, if a nonnegative boundary function vanishes at $x\in\Gamma$, its harmonic extension has a nonnegative derivative in direction $n$ at $x$.
+
+On the fixed smooth boundary, $S$ is a classical pseudodifferential operator of order one with principal symbol $-|\xi|$ in the induced boundary metric. Its off-diagonal kernel has size at most $C|x-y|^{-5}$ and the usual differentiated kernel bounds. The smooth-boundary calculus and the Dirichlet-to-Neumann kernel and commutator estimates used here are standard; see \cite{Taylor,EO2024}. These assertions also hold for the unbounded component. To see this, perform Kelvin inversion about a point strictly inside the conductor. The unbounded vacuum becomes a bounded smooth domain after adding the inversion point. Exterior harmonic decay of order $r^{-3}$ makes the Kelvin-transformed function bounded and harmonic at that point by the removable-singularity theorem. The original operator is a conjugate of the bounded-domain operator by fixed smooth boundary weights and a diffeomorphism, plus a fixed zeroth-order multiplication. The stated kernel, commutator, and order estimates therefore transfer. Identity \eqref{sdtnenergy} and the maximum-principle signs are retained in the original variables.
+
+Two quantitative consequences will be used. If $R$ is any fixed smooth order-one boundary operator, then
+\begin{equation}
+ \|Ru\|_{L^p(\Gamma)}\le C p\|u\|_{W^{1,p}(\Gamma)}
+ \qquad(p\ge2).
+ \label{fixedorderone}
+\end{equation}
+Indeed, with $A_\Gamma=I-\Delta_\Gamma$ and
+$\Delta_\Gamma=\operatorname{div}_\Gamma\nabla_\Gamma$, the exact identity
+\[
+ Ru=RA_\Gamma^{-1}u
+ -RA_\Gamma^{-1}\operatorname{div}_\Gamma\nabla_\Gamma u
+\]
+expresses $R$ through operators of orders minus one and zero. Their fixed Calder\'on--Zygmund bounds give \eqref{fixedorderone}. If $b$ is a multiplier with a bounded spatial $C^2$ norm, then
+\begin{equation}
+ \|[S,b]f\|_{L^p(\Gamma)}\le C p\|b\|_{C^2(\Gamma)}
+ \|f\|_{L^p(\Gamma)}\qquad(p\ge2).
+ \label{commtame}
+\end{equation}
+The commutator kernel is $(b(y)-b(x))K_S(x,y)$, which is a standard order-zero Calder\'on--Zygmund kernel with constants controlled by that $C^2$ norm. The $L^2$ commutator bound is controlled by the Lipschitz norm of $b$. The kernel and $L^2$ bounds give weak $(1,1)$ estimates, and the corresponding adjoint has the same bounds. Interpolation and duality then give the stated linear growth in $p$. Merely knowing boundedness separately for each $p$ would not be sufficient for the iteration below.
+
+There is also a trace estimate with a constant independent of $p\ge2$:
+\begin{equation}
+ \|w|_\Gamma\|_{W^{1,p}(\Gamma)}
+ \le C\|w\|_{W^{2,p}(\Omega)}.
+ \label{uniformtrace}
+\end{equation}
+For completeness, collar integration applied to a smooth scalar function $h$ gives
+\[
+ \int_\Gamma|h|^p\dd s
+ \le C\int_\Omega|h|^p\dd x
+ +Cp\int_\Omega|h|^{p-1}|\nabla h|\dd x.
+\]
+H\"older's inequality and the $p$th root give a uniform $W^{1,p}(\Omega)$ to $L^p(\Gamma)$ bound, since $p^{1/p}$ is bounded. Apply this to $w$ and its first derivatives, and then project those derivatives tangentially, to obtain \eqref{uniformtrace}.
+
+\subsection{The closed equation for the Laplacian}
+
+Applying $\Delta_5$ to \eqref{lift} gives
+\begin{equation}
+ z_t-\eta\Delta z+B\cdot\nabla z+c z=F
+ \quad\hbox{in }\Omega,
+ \label{zequation}
+\end{equation}
+where
+\begin{align*}
+ B&=V-2\nabla\eta,& c&=2a-\Delta\eta,\\
+ F&=-2\sum_{i,j=1}^5(\partial_iV_j)(\partial_{ij}w)
+ -(\Delta V)\cdot\nabla w
+ -4\nabla a\cdot\nabla w-2(\Delta a)w.
+\end{align*}
+The spatial assumptions and \eqref{newtonlp} imply
+\begin{equation}
+ \|F(t)\|_{L^p(\Omega)}\le Cp\|z(t)\|_{L^p(\Omega)}.
+ \label{fbulkfeedback}
+\end{equation}
+
+Because the exterior extension and boundary are fixed, the differentiated transmission condition is $\partial_nw_t=Sw_t$. Substitute
+$w_t=\eta z-V\cdot\nabla w-2aw$ on the conductor side. The resulting boundary condition is
+\begin{equation}
+ \eta\partial_nz-S(\eta z)+d z=g,
+ \qquad d=\partial_n\eta-V_n,
+ \label{zboundary}
+\end{equation}
+where the apparent second-order boundary terms in $g$ cancel as follows.
+
+Write $u=w|_\Gamma$, $V_n=V\cdot n$, $V_\tau=V-V_nn$, $H=\operatorname{div}n$, and $L=\nabla_\Gamma n$. Extend $n$ constantly along normal rays in a collar. Since $\partial_nw=Su$, the exact geometric identities are
+\[
+ \nabla w=nSu+\nabla_\Gamma u,
+ \qquad
+ \partial_n\nabla w
+ =n(z-HSu-\Delta_\Gamma u)
+ +\nabla_\Gamma(Su)-L\nabla_\Gamma u.
+\]
+Define
+\begin{align}
+ R_Vu={}&(\partial_nV)\cdot(nSu+\nabla_\Gamma u)
+ -V_nHSu-V_\tau\cdot L\nabla_\Gamma u\nonumber\\
+ &-V_n(\Delta_\Gamma+S^2)u
+ -[S,V_n]Su
+ +V_\tau\cdot[\nabla_\Gamma,S]u
+ -[S,V_\tau]\cdot\nabla_\Gamma u.
+ \label{boundarycancellation}
+\end{align}
+The commutators in this formula act componentwise in ambient coordinates. Direct substitution proves
+\[
+ (\partial_n-S)(V\cdot\nabla w)=V_nz+R_Vu,
+ \qquad
+ (\partial_n-S)(2aw)=2(\partial_na)u-2[S,a]u.
+\]
+Thus
+\begin{equation}
+ g=R_Vu+2(\partial_na)u-2[S,a]u.
+ \label{gfeedbackidentity}
+\end{equation}
+The operators $\Delta_\Gamma+S^2$ and $[\nabla_\Gamma,S]$ have order one because their order-two principal symbols cancel. Their coefficients depend only on the fixed geometry. The commutators $[S,V_n]$, $[S,V_\tau]$, and $[S,a]$ have order zero. Applying \eqref{fixedorderone} and \eqref{commtame} term by term gives
+\[
+ \|g\|_{L^p(\Gamma)}\le Cp^2\|u\|_{W^{1,p}(\Gamma)}.
+\]
+The product $[S,V_n]Su$ accounts for the safe factor $p^2$. Combining \eqref{uniformtrace} and \eqref{newtonlp} proves
+\begin{equation}
+ \|F(t)\|_{L^p(\Omega)}+
+ \|g(t)\|_{L^p(\Gamma)}
+ \le K_p\|z(t)\|_{L^p(\Omega)},
+ \qquad K_p\le Cp^3\quad(p\ge2).
+ \label{polynomialfeedback}
+\end{equation}
+No strong norm of $z$ or pointwise bound on a tangential Hessian has been assumed in obtaining this estimate.
+
+\subsection{A weighted convexity inequality at the vacuum boundary}
+
+Let $\Phi$ be a nonnegative differentiable convex function. At a boundary point $x$, put $a_x=z(x)$ and consider the boundary function
+\[
+ h_x(y)=\eta(y)\bigl[\Phi(z(y))-\Phi(a_x)
+ -\Phi'(a_x)(z(y)-a_x)\bigr].
+\]
+It is nonnegative and vanishes at $x$. Harmonic positivity therefore gives $Sh_x(x)\ge0$. Expanding this inequality proves
+\begin{equation}
+ \Phi'(z)S(\eta z)
+ \le S(\eta\Phi(z))+
+ (z\Phi'(z)-\Phi(z))S\eta
+ \quad\hbox{on }\Gamma.
+ \label{weightedconvex}
+\end{equation}
+This argument also applies in bounded cavities. Self-adjointness and $S1\le0$ imply
+\[
+ \int_\Gamma S(\eta\Phi(z))\dd s
+ =\int_\Gamma\eta\Phi(z)S1\dd s\le0.
+\]
+The spatial $C^2$ bound on $\eta$ gives a uniform bound on $\|S\eta\|_{L^\infty(\Gamma)}$ by the fixed smooth-boundary elliptic estimate. In particular, with
+\[
+ r_\varepsilon=(z^2+\varepsilon^2)^{1/2},\qquad
+ \Phi_\varepsilon=r_\varepsilon^p,\qquad
+ U_\varepsilon=r_\varepsilon^{p/2},
+\]
+one has $|z\Phi_\varepsilon'(z)|\le p\Phi_\varepsilon(z)$ and
+\begin{equation}
+ \int_\Gamma\Phi_\varepsilon'(z)S(\eta z)\dd s
+ \le C(p+1)\int_\Gamma\Phi_\varepsilon\dd s.
+ \label{convexenergybound}
+\end{equation}
+The regularization covers both signs of $z$ directly.
+
+\subsection{A feedback Moser iteration with uniform constants}
+
+Put $E_p=\int_\Omega\Phi_\varepsilon$ and
+$E_{p,\Gamma}=\int_\Gamma\Phi_\varepsilon$. Test \eqref{zequation} by $\Phi_\varepsilon'(z)$ and use \eqref{zboundary}. The identities and inequalities
+\[
+ \Phi_\varepsilon'(z)\nabla z=2U_\varepsilon\nabla U_\varepsilon,
+ \qquad
+ \Phi_\varepsilon''(z)|\nabla z|^2
+ \ge\frac{4(p-1)}p|\nabla U_\varepsilon|^2
+ \ge2|\nabla U_\varepsilon|^2
+\]
+show that diffusion controls the bulk gradient. The drift $B+\nabla\eta$ is uniformly bounded, so Young's inequality absorbs its gradient term. The reaction and the $d z$ boundary term cost at most $CpE_p$ and $CpE_{p,\Gamma}$. Estimate \eqref{convexenergybound} controls the remaining Dirichlet-to-Neumann term.
+
+The bulk feedback costs at most $pK_pE_p$. For the boundary feedback, write
+$A_p=\|r_\varepsilon\|_{L^p(\Omega)}$ and
+$B_p=\|r_\varepsilon\|_{L^p(\Gamma)}$. H\"older's inequality followed by weighted Young's inequality gives
+\begin{align*}
+ \left|\int_\Gamma\Phi_\varepsilon'(z)g\dd s\right|
+ &\le pK_pB_p^{p-1}A_p\\
+ &\le K_p\bigl[(p-1)B_p^p+A_p^p\bigr].
+\end{align*}
+Keeping $K_p$ outside Young's inequality is essential: this estimate contains no factor $K_p^p$.
+Combining the preceding bounds yields
+\[
+ E_p'+\eta_0\|\nabla U_\varepsilon\|_{L^2(\Omega)}^2
+ \le Cp(1+K_p)(E_p+E_{p,\Gamma}).
+\]
+The fixed-domain trace inequality gives, for $0<\sigma\le1$,
+\[
+ E_{p,\Gamma}\le\sigma\|\nabla U_\varepsilon\|_2^2
+ +C(1+\sigma^{-1})E_p.
+\]
+Choose $\sigma$ proportional to $[p(1+K_p)]^{-1}$ and absorb the boundary gradient term. The polynomial feedback estimate then gives
+\begin{equation}
+ E_p'+\frac{\eta_0}{2}\|\nabla U_\varepsilon\|_2^2
+ \le Cp^2(1+K_p)^2E_p\le Cp^8E_p.
+ \label{zcaccioppoli}
+\end{equation}
+All constants are independent of $p$, $\varepsilon$, and the position of the time interval.
+
+Fix $t\ge1$ and write $I_r=(t-r,t)$ for $1/2\le r\le1$. A temporal cutoff which is zero at the beginning of $I_r$, equals one on $I_{r'}$, and has derivative at most $C/(r-r')$, gives
+\[
+ \sup_{I_{r'}}E_p+
+ \int_{I_{r'}}\|\nabla U_\varepsilon\|_2^2\dd s
+ \le C\bigl[p^8+(r-r')^{-1}\bigr]
+ \int_{I_r}E_p\dd s
+ \quad(1/2\le r'<r\le1).
+\]
+The parabolic Sobolev inequality on the fixed five-dimensional domain has exponent $\chi=1+2/5=7/5$. It follows that
+\begin{equation}
+ \|r_\varepsilon\|_{L^{p\chi}(\Omega\times I_{r'})}
+ \le\bigl[C\{p^8+(r-r')^{-1}\}\bigr]^{1/p}
+ \|r_\varepsilon\|_{L^p(\Omega\times I_r)}.
+ \label{zmoserstep}
+\end{equation}
+Choose $p_m=2\chi^m$ and $r_m=1/2+2^{-m-1}$. The product of the constants in \eqref{zmoserstep} is finite because
+\[
+ \sum_{m=0}^\infty
+ \frac{1+8\log p_m+m}{p_m}<\infty.
+\]
+The assumed smoothness on compact time intervals justifies all finite stages; it supplies no uniform estimate used by the iteration. Letting $m$ tend to infinity and then $\varepsilon$ tend to zero proves
+\begin{equation}
+ \|z\|_{L^\infty(\Omega\times[t-1/2,t])}
+ \le C\|z\|_{L^2(\Omega\times[t-1,t])}
+ \le C_\gamma e^{-\gamma t/2}
+ \quad(t\ge1).
+ \label{zuniformdecay}
+\end{equation}
+The final inequality is \eqref{zwindow}. Continuity gives the same bound at the endpoint $t$.
+
+\subsection{Return to the physical field and current}
+
+The Newton representation gives
+\[
+ |w(x)|+|\nabla w(x)|\le C_\Omega\|z\|_{L^\infty(\Omega)}
+\]
+on any fixed bounded neighborhood of the conductor. Away from that neighborhood it gives
+$|w(x)|\le C|x|^{-3}\|z\|_\infty$ and
+$|\nabla w(x)|\le C|x|^{-4}\|z\|_\infty$.
+The physical cylindrical radius satisfies $\rho\le|x|$, so the factors of $\rho$ in the magnetic-field representation are also controlled throughout the unbounded vacuum. Since
+\[
+ B_\rho=-\rho\partial_{x_5}w,\qquad
+ B_z=2w+\rho\partial_\rho w,\qquad
+ J_\phi=-\rho\Delta_5w=-\rho z
+\]
+in the conductor, and the vacuum is current-free, \eqref{zuniformdecay} proves
+\begin{equation}
+ \|B_m(t)\|_{L^\infty(\RR^3)}
+ +\|J_\phi(t)\|_{L^\infty(G_3)}
+ \le C_\gamma e^{-\gamma t/2}\qquad(t\ge1).
+ \label{poloidalstrongdecay}
+\end{equation}
+Here $J_\phi$ denotes $\operatorname{curl}B_m$ in the normalization used in this note; multiplication by a fixed permeability does not affect decay. Axis regularity is explicit in Cartesian coordinates: the transverse components of $B_m$ are $-x_1\partial_{x_5}w$ and $-x_2\partial_{x_5}w$, while the transverse current components are $x_2z$ and $-x_1z$. Thus no division by the cylindrical radius is hidden in the final estimate. This completes the poloidal uniform field and current estimate using only spatial coefficient bounds and the already proved energy decay.
+
+\section{An adjoint weight that includes the cavity fluxes}
+
+Set $K=\sup|\nabla_2\eta+v_m|$ and $B_*=K/\eta_0$. Consider the time-independent nonlinear operator
+\[
+ \mathcal P Z=\Ds Z+B_*|\nabla_2Z|.
+\]
+Let $H$ solve $\mathcal PH=0$, with boundary value one on all toroidal cavity boundaries and zero on all absorbing boundaries and the axis. Let $T$ solve $\mathcal PT=-1$, with boundary value zero everywhere. If there are no toroidal cavities, take $H=0$. These functions satisfy $0\le H\le1$, $T>0$ in $D$, and $H,T=O(\rho)$ with bounded gradients near the axis. The existence justification is given below.
+
+The Hopf lemma gives $\partial_{n_G}H>0$ on every toroidal cavity boundary, where $n_G=-n_j$ is the conductor's outer normal. Choose a constant $R_w>1$ sufficiently large that
+\[
+ W=1+(R_w-1)H+T
+ \quad\text{satisfies}\quad \partial_{n_G}W>0
+ \quad\text{on every toroidal cavity boundary}.
+\]
+Then $W\ge1$, $W$ is bounded, $W=R_w$ on every cavity boundary, and $W=1$ on absorbing boundaries. Subadditivity of $|\nabla Z|$ gives $\mathcal PW\le-1$. The actual adjoint of the conductor operator in \eqref{toroidal} is
+\[
+ L_t^*W=\eta\Ds W+(\nabla_2\eta+v_m)\cdot\nabla_2W
+ \le-\eta_0.
+\]
+Define
+\[
+ J_j=\oint_{\partial D_j}\frac{\partial_{n_G}W}{\rho}\dd s>0,
+ \qquad
+ \delta=\min\left\{\frac{\eta_0}{\|W\|_\infty},\,
+ \min_{1\le j\le J}\frac{\eta_0J_j}{h_jR_w}\right\}>0.
+\]
+When $J=0$, omit the inner minimum.
+
+For signed solutions define the weighted total mass
+\[
+ N(t)=\int_DW|b|\dd\rho\dd z+R_w\sum_jh_j|C_j|.
+\]
+Kato's inequality and integration by parts yield
+\begin{equation}
+ D^+N\le-\delta N+
+ \|W\|_\infty\int_D|\rho f|\dd\rho\dd z+
+ R_w\sum_j|g_j|.
+ \label{mass}
+\end{equation}
+Here $D^+$ denotes the upper right derivative; the same inequality holds in integrated form. The boundary cancellation deserves explicit verification. When $C_j\ne0$, the sign of $b$ at that boundary equals the sign of $C_j$. The boundary flux weighted by $R_w$ cancels against the derivative of $R_wh_j|C_j|$ using \eqref{loop}. The remaining term is
+\[
+ -|C_j|\oint_{\partial D_j}\frac{\eta\partial_{n_G}W}{\rho}\dd s
+ \le-\eta_0J_j|C_j|.
+\]
+When $C_j=0$, the conductor boundary flux of $|b|$ is
+$-R_w\oint\eta|\partial_{n_G}b|\dd s$. The possible increase of the node mass is at most
+$R_w\oint\eta|\partial_{n_G}b|\dd s+R_w|g_j|$, so cancellation remains favorable. On absorbing boundaries the flux of $|b|$ is nonpositive. On the artificial axis cut $\rho=\varepsilon$, regularity $b=\rho q$ gives the limiting contribution
+$-2\int_{\text{axis}\cap\overline D}\eta|q|\dd z\le0$.
+The other integration-by-parts term vanishes because $|b|W_\rho=O(\rho)$. Interior Kato defects also have the favorable sign.
+
+\paragraph{Existence of the weight.}
+Take an increasing smooth exhaustion $D_n$ away from the axis. Keep all cavity boundaries fixed, and arrange that $D_n$ coincides with $D$ near each compact portion of the actual boundary away from the axis once $n$ is sufficiently large. This also preserves every absorbing boundary portion locally. Assign zero data to artificial absorbing boundaries. On each $D_n$, the drift $-1/\rho$ is bounded. Standard quasilinear Dirichlet existence, global $W^{2,p}$ estimates, and interpolation apply to $\Ds Z+B_*|\nabla Z|=F$, since the gradient nonlinearity is Lipschitz. The homotopy equations have the required uniform bounds. In particular, the maximum principle gives $0\le H_n\le1$. If $z_-$ and $z_+$ enclose $D$, choose $k_z>B_*$ and
+\[
+ Z(z)=a_z\bigl(2-e^{k_z(z-z_+)}\bigr),\qquad
+ a_z=\frac{e^{k_z(z_+-z_-)}}{k_z(k_z-B_*)}.
+\]
+Then $Z>0$ and $\mathcal PZ\le-1$, uniformly in the exhaustion, so $0\le T_n\le Z$. Comparison makes $H_n,T_n$ increasing. Interior and local boundary regularity therefore give limiting solutions away from the axis, including $C^1$ convergence near each fixed cavity boundary.
+
+In a sufficiently thin axis strip, all cavity boundaries are absent and
+$\mathcal P(C\rho)=C(-1/\rho+B_*)\le-C/(2\rho)$. A sufficiently large $C$ makes this a supersolution for both $H_n$ and $T_n$, dominating their data at the strip's outer edge. Hence $H,T\le C\rho$. On balls and boundary charts of radius comparable to $\rho$, rescaling gives uniformly bounded drift and solution amplitude $O(\rho)$. Standard local gradient estimates consequently give bounded gradients near the axis. This proves the boundary limits used in \eqref{mass}. The quasilinear existence and regularity steps can be based on Gilbarg--Trudinger, Theorems 11.4 and 9.13, together with local boundary estimates. This weight is chosen once from geometry and coefficient bounds; it does not evolve in time.
+
+\section{Decay of the forcing and toroidal magnetic energy}
+
+Equation \eqref{physicalp} gives exponential $L^2$ decay of $B_m$. Therefore
+\[
+ \|f\|_{L^2(G_3)}\le\|\nabla\Om\|_\infty\|B_m\|_{L^2(G_3)},
+ \qquad
+ \int_D|\rho f|\dd\rho\dd z
+ =\frac1{2\pi}\int_{G_3}|f|\dd x
+ \le C\|B_m\|_{L^2(G_3)}.
+\]
+The node forcing can be bounded without taking a trace of $B_m$. Give $\partial D_j$ the counterclockwise tangent $\tau=(-n_{j,z},n_{j,\rho})$. The flux representation gives $\rho B_m\cdot n_j=-\partial_\tau M$, and integration along the closed curve gives
+\[
+ g_j=-\oint\Om\partial_\tau M\dd s
+ =\oint M\partial_\tau\Om\dd s.
+\]
+Thus \eqref{scalarbound} and the spatial bounds on $\Om$ give exponential decay of each $g_j$. Applying the scalar differential inequality \eqref{mass} now gives
+\begin{equation}
+ N(t)\le C e^{-\beta t}\quad\text{for some }\beta>0.
+ \label{Ndecay}
+\end{equation}
+Choose a slightly smaller rate if necessary to cover resonance.
+
+The five-dimensional equation for $q$ is the ordinary scalar parabolic equation
+\[
+ q_t-\operatorname{div}_5(\eta\nabla_5q)+V\cdot\nabla_5q+cq=f,
+ \qquad c=\operatorname{div}_3v-2\eta_\rho/\rho.
+\]
+Its coefficients are uniformly bounded and elliptic. Its boundary values are zero on absorbing boundaries and $C_j(t)/\rho^2$ on cavity boundaries. The measure conversions are
+\begin{align*}
+ \|q\|_{L^1(G_5)}
+ &=2\pi^2\int_D\rho^2|b|\dd\rho\dd z
+ \le2\pi^2R_\rho^2N,\\
+ \|f\|_{L^2(G_5)}^2
+ &=\pi\int_{G_3}\rho^2|f|^2\dd x
+ \le\pi R_\rho^2\|f\|_{L^2(G_3)}^2,\\
+ \|q\|_{L^2(G_5)}^2
+ &=\pi\|B_\phi\|_{L^2(G_3)}^2.
+\end{align*}
+
+On every fixed window $[t-1,t]$, decompose $q$ into the homogeneous zero-boundary evolution of $q(t-1)$, the zero-boundary response to $f$, and the zero-initial response to its boundary data. Uniform Dirichlet Gaussian bounds give an $L^1$ to $L^2$ bound for the first term at elapsed time one. The elementary parabolic energy estimate gives a uniformly bounded $L^2$ to $L^2$ evolution for elapsed times at most one, so the second term is exponentially small by the bound on $f$. The maximum principle bounds the last term in $L^\infty$ by
+\[
+ e^{\|c_-\|_\infty}
+ \sup_{s\in[t-1,t],j}\frac{|C_j(s)|}{\rho_{j,\min}^2},
+ \qquad \rho_{j,\min}=\inf_{D_j}\rho>0.
+\]
+It is exponentially small by \eqref{Ndecay}. Initial-boundary incompatibilities in the separate pieces are handled by the weak or mild Dirichlet evolution and smooth approximation. Consequently $\|q(t)\|_{L^2(G_5)}$ decays exponentially. The energy in the vacuum cavities is exactly
+\[
+ \sum_j\int_{\text{cavity }j}|B_a|^2\dd x
+ =2\pi\sum_jh_jC_j(t)^2,
+\]
+which also decays exponentially. Combined with \eqref{physicalp}, this proves the theorem. Gaussian estimates needed here are standard for uniformly elliptic scalar parabolic equations with bounded lower-order coefficients; see Aronson's Dirichlet Green-function estimates. Only fixed-length time windows are used, so the constants are uniform in the window's starting time.
+
+\section{Uniform toroidal field and current decay}
+
+For this section assume, in addition, that $\eta$ is uniformly Lipschitz in space. This is a spatial assumption, with no requirement on $\eta_t$. The five-dimensional equation can be written
+\[
+ q_t-\eta\Delta_5q+b_5\cdot\nabla_5q+cq=f,
+ \qquad b_5=V-\nabla_5\eta.
+\]
+Both $b_5$ and $c$ are uniformly bounded. The explicit bound on $\eta_\rho/\rho$ remains part of the hypotheses; a spatial Lipschitz bound alone does not replace that axis condition.
+
+For an interval $I$ define
+\[
+ X_p(q;I)=\|q_t\|_{L^p(G_5\times I)}
+       +\|q\|_{L^p(I;W^{2,p}(G_5))},\qquad 1<p<\infty.
+\]
+All bulk norms in the next lemma are over $G_5$, and all node norms are over the stated time interval.
+
+\begin{lemma}\label{toroidalregularity}
+For every $1<p<\infty$ there is a constant $K_p$, independent of $t\ge2$, such that
+\begin{align*}
+ X_p(q;[t-1,t])\le K_p\Bigl(&\|q\|_{L^p(G_5\times[t-2,t])}
+                 +\|f\|_{L^p(G_5\times[t-2,t])}\\
+                 &+\sum_j\bigl(\|C_j\|_{L^p(t-2,t)}
+                              +\|g_j\|_{L^p(t-2,t)}\bigr)\Bigr).
+\end{align*}
+The constant depends on the geometry, $p$, ellipticity, and the uniform spatial coefficient bounds. It does not depend on bounds for time derivatives or a modulus of continuity in time.
+\end{lemma}
+
+\begin{proof}
+Choose a smooth time cutoff $\chi$ that vanishes near $t-2$, equals one on $[t-1,t]$, and has a uniformly bounded derivative. Put $r=\chi q$ and $d_j=\chi C_j$. The conductor equation for $r$ has forcing $\chi f+\chi'q$. Since
+\[
+ Q=\eta\rho\nabla_2q+(2\eta e_\rho-\rho v_m)q,
+\]
+the node equation becomes
+\[
+ h_jd_j'=\oint_{\partial D_j}
+ \bigl[\eta\rho\nabla_2r+(2\eta e_\rho-\rho v_m)r\bigr]
+       \cdot n_j\dd s+\chi g_j+h_j\chi'C_j.
+\]
+
+Choose fixed smooth functions $\psi_j$ on $\overline{G_5}$ whose trace is $\rho^{-2}$ on cavity $j$ and zero on every other boundary component. These functions exist because the cavity boundaries are disjoint and bounded away from the axis. Set $E=\sum_jd_j\psi_j$. Then $u=r-E$ has zero Dirichlet boundary values and vanishes near the initial endpoint. Its equation has forcing bounded in $L^p$ by the bulk data, the node values, and $\sum_j\|d_j'\|_{L^p}$.
+
+Apply Dong--Kim, Theorem 2.11, with second order, scalar, five-dimensional coefficients \cite{DK}. That theorem permits measurable time dependence and sufficiently small spatial mean oscillation on a fixed radius. Uniform spatial Lipschitz continuity provides that radius. Extend $u$ by zero before the cutoff interval and choose a fixed permitted spectral shift. The additional shifted term is controlled by $\|q\|_{L^p}+\sum_j\|C_j\|_{L^p}$. Consequently
+\[
+ X_p(r;[t-2,t])\le K\left(
+ \|q\|_{L^p}+\|f\|_{L^p}
+ +\sum_j(\|C_j\|_{L^p}+\|d_j'\|_{L^p})\right).
+\]
+
+The gradient trace is a compact operator from $W^{2,p}(G_5)$ to $L^p(\partial G_5)$ for $p>1$. The trace theorem and Ehrling's lemma therefore give, for every $\varepsilon>0$,
+\[
+ \|\nabla z\|_{L^p(\partial G_5)}
+ \le\varepsilon\|z\|_{W^{2,p}(G_5)}
+     +K_\varepsilon\|z\|_{L^p(G_5)}.
+\]
+For an axisymmetric function the lifted cavity surface measure is
+$\dd S_5=2\pi^2\rho^3\dd s$. Since $\rho$ has positive lower and upper bounds there, the node fluxes are bounded by the lifted gradient trace. Their zeroth-order parts are bounded by $|d_j|$, using the prescribed boundary value $r=d_j/\rho^2$. The node equations and the trace inequality give
+\[
+ \sum_j\|d_j'\|_{L^p}
+ \le\varepsilon X_p(r;[t-2,t])
+  +K_\varepsilon\left(\|q\|_{L^p}
+       +\sum_j(\|C_j\|_{L^p}+\|g_j\|_{L^p})\right).
+\]
+Choose $\varepsilon$ small relative to the fixed constant $K$ in the previous estimate and absorb this term. Restriction to the last unit interval proves the lemma.
+\end{proof}
+
+If $\|f(t)\|_{L^\infty(G_5)}$ decays exponentially, then $\|q(t)\|_{L^\infty(G_5)}$ does as well. Indeed, repeat the fixed-window decomposition from the energy proof, now using the homogeneous $L^1$ to $L^\infty$ bound at elapsed time one and the bounded $L^\infty$ evolution for the bulk forcing. The boundary part is bounded by the same maximum principle. The already proved decay of $N$, $C_j$, and $g_j$ completes this argument.
+
+All terms on the right side of Lemma~\ref{toroidalregularity} then decay exponentially. Take $p>7$, the sum of the spatial dimension and the parabolic time weight. Parabolic Sobolev embedding gives exponential uniform decay of $q$ and $\nabla_5q$ on the final unit intervals. In physical variables,
+\[
+ B_a=\rho q\,e_\phi,\qquad
+ (\operatorname{curl}B_a)_\rho=-\rho q_z,\qquad
+ (\operatorname{curl}B_a)_z=2q+\rho q_\rho.
+\]
+These quantities therefore decay uniformly in the conductor. In cavity $j$, the field is $C_j/\rho$ and the current is zero, so the corresponding vacuum conclusion follows too. Under the stronger spatial assumptions of Section~\ref{sec:poloidalstrong}, that section proves uniform decay of $B_m$. The already assumed bound on $\nabla\Om$ then gives uniform decay of $f=B_m\cdot\nabla\Om$, which supplies the hypothesis used here. This proves the full uniform magnetic-field and current conclusion without a bound on coefficient time derivatives.
+
+\section{Finite-energy weak solutions}\label{sec:weak}
+
+Write $G=G_3$ and use units in which the current is $J=\operatorname{curl}B$.
+All vector-field norms without a domain in this section are over $\RR^3$.
+The magnetic energy is $E=\|B\|_2^2$. The constant physical factor $1/(2\mu)$ can be restored throughout. Define the Hilbert spaces
+\[
+ \mathcal V=\{F\in L^2(\RR^3)^3:\operatorname{div}F=0,\
+ K=\operatorname{curl}F\in L^2(\RR^3)^3,\ K=0\ {\rm a.e.\ outside}\ G\},
+ \qquad \mathcal H=\overline{\mathcal V}^{\,L^2}.
+\]
+The derivatives here are global distributions and $\mathcal V$ carries the curl graph norm. Thus interior interfaces cannot carry a surface current at almost every positive time. A finite-energy weak solution has $B\in C([0,T];\mathcal H)\cap L^2(0,T;\mathcal V)$ and $B'\in L^2(0,T;\mathcal V')$ on each finite interval. Its global Faraday law is
+\begin{equation}
+ \frac{d}{dt}(B,F)_{\RR^3}
+ =\int_G(v\times B-\eta J)\cdot\operatorname{curl}F\,dx
+ \qquad(F\in\mathcal V)
+ \label{weakfaraday}
+\end{equation}
+in time distributions. In particular, a test field can carry a harmonic field in a cavity. The pairing on the left includes its magnetic flux.
+
+\begin{theorem}\label{thm:weak}
+Let $G$ have the smooth fixed geometry and the finite family of separated toroidal cavities described in Section~1. Let $\eta$ be scalar and let
+$v=\rho a e_\rho+\rho\Omega e_\phi+v_z e_z$ in $G$. The four coefficients are axisymmetric and measurable. Assume
+\[
+ 0<\eta_0\le\eta\le\eta_1,\qquad
+ \|a\|_\infty+\|v_z\|_\infty+
+ \|\Omega\|_{L^\infty_t W^{1,\infty}_x(G)}
+ +\|\nabla_x\eta\|_\infty<\infty,
+\]
+where the last gradient is weak. For every axisymmetric $B_0\in L^2(\RR^3)^3$ with global distributional divergence zero and curl zero in open vacuum, there is a unique finite-energy weak solution of \eqref{weakfaraday} with initial field $B_0$. It satisfies
+\begin{equation}
+  \|B(t)\|_2^2\le K e^{-\sigma t}\|B_0\|_2^2
+  \qquad(t\ge0).
+  \label{weakresult}
+\end{equation}
+The constants $K<\infty$ and $\sigma>0$ depend only on the geometry, ellipticity and the displayed uniform bounds. Compressibility is allowed. The norm includes the unbounded vacuum and every cavity.
+\end{theorem}
+
+\begin{proof}
+\emph{Energy space and initial data.}
+The form in \eqref{weakfaraday} is measurable, bounded on $\mathcal V$, and coercive after adding a fixed multiple of the $\mathcal H$ inner product, by Young's inequality. The Hilbert-space variational theorem of Lions gives existence, uniqueness and the energy chain rule \cite{LionsForms}. Rotation invariance and uniqueness preserve the symmetry of $B_0$. In particular, testing with $B$ gives
+\begin{equation}
+ E'+\eta_0\|J\|_2^2\le \eta_0^{-1}\|v\|_\infty^2 E.
+ \label{weaklocal}
+\end{equation}
+The identity $\|\nabla B\|_2=\|J\|_2$ at almost every time follows by Fourier transform from global solenoidality.
+
+For clarity, $\mathcal H$ contains every initial field specified in the theorem. Indeed $J_0=\operatorname{curl}B_0$ is a divergence-free distribution in $\dot H^{-1}(\RR^3)^3$ supported in $\overline G$. Flow $\overline G$ a small distance into $G$ using a smooth compactly supported vector field pointing strictly inward on the boundary. Push $J_0$ forward as a vector density by this diffeomorphism $\Phi$. On tests the pullback is $(D\Phi)^T(\varphi\circ\Phi)$, which preserves the gradient test for zero divergence. These pullbacks and their duals are uniformly bounded on $\dot H^1$ and $\dot H^{-1}$, respectively. This follows by change of variables and $\|\varphi\|_{L^2(K_0)}\le C_{K_0}\|\nabla\varphi\|_2$ on the fixed compact support $K_0$ of the deformation. Strong convergence of the pushforwards in $\dot H^{-1}$ follows first for smooth compactly supported densities and then by density. Mollifying each pushed-in current within its distance to the boundary now gives smooth divergence-free $J_n$ compactly supported in $G$ with $J_n\to J_0$ in $\dot H^{-1}$. The fields $B_n=\operatorname{curl}(-\Delta)^{-1}J_n$ belong to $\mathcal V$ and $\|B_n-B_0\|_2=\|J_n-J_0\|_{\dot H^{-1}}$ by the Fourier multipliers. This proves the claim, even for initial interface jumps compatible with global divergence.
+
+\emph{A starting time controlled by energy.}
+By \eqref{weaklocal} there is a Lebesgue time $s\in(0,1)$ with
+\[
+ \sup_{0\le t\le1} E(t)+\|J(s)\|_2^2\le C E(0).
+\]
+All almost-everywhere conditions below may be imposed at this $s$. We first prove the estimates for coefficients mollified in time, or coefficients with locally bounded time derivatives. The constants in the resulting decay bound are independent of these derivatives.
+
+\emph{The poloidal potential and its interfaces.}
+Write $B=B_m+b e_\phi$. The two orthogonal projections preserve $\mathcal V$ on its axisymmetric subspace. This follows either from reflection in a meridian plane, or from the cylindrical curl formulas and the global distributional definition. Put $J_\phi=(\operatorname{curl}B_m)\cdot e_\phi$. Define the toroidal vector potential
+\[
+ U=u e_\phi=\operatorname{curl}(-\Delta)^{-1}B_m\in\dot H^1(\RR^3)^3 .
+\]
+Then $\operatorname{curl}U=B_m$, $-\Delta U=J_\phi e_\phi$ globally and
+\begin{equation}
+ E_m:=\|B_m\|_2^2=\|\nabla U\|_2^2=\int_G uJ_\phi\,dx .
+ \label{weakpotential}
+\end{equation}
+The last equality holds at almost every time by homogeneous Sobolev duality. For a smooth toroidal test $h e_\phi$ compactly supported in $G$ away from the axis, take $F=\operatorname{curl}(-\Delta)^{-1}(h e_\phi)$ in \eqref{weakfaraday}. Its curl is $h e_\phi$ and $(B,F)=\int_G uh\,dx$. Consequently $u_t=-\eta J_\phi-v_m\cdot\nabla u-au$ in $G$. The right side lies in $L^2(0,T;L^2(G))$. The test functions are dense in the axisymmetric scalar $L^2(G)$ because the excluded axis has zero volume. Testing also in time extends the identity by continuity and gives $u|_G\in H^1(0,T;L^2(G))$, including when the conductor avoids the axis. With
+\[
+ L=\partial_{\rho\rho}+\rho^{-1}\partial_\rho+\partial_{zz}-\rho^{-2},
+ \qquad
+ \mathfrak d(u,\psi)=2\pi\int_{\rho>0}
+  (\nabla u\cdot\nabla\psi+u\psi/\rho^2)\rho\,d\rho\,dz ,
+\]
+we have $\mathfrak d(u,\psi)=\int_G J_\phi\psi\,dx$ for every scalar test with $\psi e_\phi\in\dot H^1$. Here and below a three-dimensional integral of scalar axisymmetric quantities uses $dx=2\pi\rho\,d\rho\,dz$. This global identity includes the poloidal transmission across every interface.
+
+Use $h=1-e^{-k\rho^2}$ and $\lambda_b>0$ from the classical scalar barrier above. Set $p=3/4$, $P=h^p/\rho$, and $\lambda=p\lambda_b$. Concavity of $h^p$ as a function of $h$ and the product rule for $M=\rho u$ give
+\[
+ \eta LP-v_m\cdot\nabla P-aP\le-\lambda P\ \text{in }G,
+ \qquad LP\le0\ \text{in vacuum}.
+\]
+The power is chosen because $P$ is comparable to $\rho^{1/2}$ on $0<\rho\le\sup_G\rho$. At $s$, $U$ is the Newton potential of $J_\phi e_\phi$. The difference of two Newton kernels has $L^2(\RR^3)$ norm $C|x-y|^{1/2}$, by translation and scaling. The integral for unit separation converges both at its poles and at infinity. The continuous horizontal toroidal vector $U$ vanishes on the axis by rotation symmetry. Hence $|u(s)|\le C\|J(s)\|_2\rho^{1/2}$ throughout $G$.
+
+To justify comparison at weak regularity, keep $P$ in $G$ and extend it to $\widehat P$ by minimizing $\mathfrak d$ in the vacuum at its prescribed trace. A compactly supported cutoff of $P$ gives a finite-energy competitor since $P=O(\rho^{1/2})$ and $|\nabla P|=O(\rho^{-1/2})$ on bounded sets. The exterior minimizer decays in the homogeneous Sobolev sense. It lies between zero and $P$. Indeed, first minimize with zero data on a large outer sphere. Testing the harmonic equation against the negative part and the positive part above the supersolution $P$ gives these bounds. The minimizers converge in energy as the spheres expand, by density of compactly supported competitors. On each interface away from the axis, exterior elliptic boundary regularity and $\widehat P\le P$ give $\partial_{n_G}\widehat P|_{\rm vac}\le\partial_{n_G}P$. Green's formula therefore gives
+\[
+ \mathfrak d(\widehat P,\psi)\ge\int_G(-LP)\psi\,dx\qquad(\psi\ge0).
+\]
+This holds for all energy tests. An axis cutoff on $\varepsilon<\rho<2\varepsilon$ has derivative bounded by $C/\rho$ and its error tends to zero because $\psi/\rho\in L^2$. Also $\rho LP\in L^2(G)$, so the right side passes to the limit. Cutoffs at infinity converge in $\dot H^1$. These arguments handle the bounded vacuum components as well.
+
+Put $H=C\|J(s)\|_2e^{-\lambda(t-s)}\widehat P$ with $C$ large enough for the initial comparison. For $y=\pm u-H$, the weak supersolution inequality is
+\[
+ \int_G\eta^{-1}(y_t+v_m\cdot\nabla y+ay)\psi\,dx+
+ \mathfrak d(y,\psi)\le0\qquad(\psi\ge0).
+\]
+Test with $y_+$. The form gives $\mathfrak d(y_+,y_+)$, and the conductor time derivative is in $L^2$. Young's inequality gives
+$\frac d{dt}\int_G y_+^2/\eta\le C_T\int_G y_+^2/\eta$ on $[s,T]$. The derivative of $\eta^{-1}$ occurs only in this zero-initial-value comparison. Gronwall gives $y_+=0$ in $G$ for either sign. It follows that
+\[
+ \|u(t)\|_{L^2(G)}\le C E(0)^{1/2}e^{-\lambda(t-s)}\quad(t\ge s).
+\]
+Testing \eqref{weakfaraday} with the poloidal projection gives
+$E_m'\le-\eta_0\|J_\phi\|_2^2+C E_m$, since only $v_m\times B_m$ contributes to its induction term. By \eqref{weakpotential}, $(1+C)E_m\le\eta_0\|J_\phi\|_2^2+C'\|u\|_{L^2(G)}^2$. Thus $E_m'+E_m\le C'\|u\|_{L^2(G)}^2$. The integrating-factor estimate gives $E_m(t)\le C E(0)e^{-\sigma_m(t-s)}$ for any fixed $0<\sigma_m<\min(1,2\lambda)$.
+
+\emph{The toroidal weak equation and the cavity flux.}
+Set $A=\rho b$ and $d\nu=d\rho\,dz/\rho$ on $D$. In each toroidal cavity $A=C_j(t)$ by distributional curl-freeness. In the other vacuum components finite energy forces the constant to vanish. The toroidal energy divided by $2\pi$ is
+\[
+ \int_D A^2\,d\nu+\sum_j h_j C_j^2 .
+\]
+The cavity averages define continuous $C_j(t)$ from the $L^2$ field. At form times the scalar test space consists of $\psi$ with $\psi,\nabla\psi\in L^2(D,d\nu)$, zero trace on absorbing boundaries and constant trace $k_j$ at cavity $j$. Its physical test is $(\psi/\rho)e_\phi$, continued by $k_j e_\phi/\rho$ in cavity $j$ and zero in the remaining vacuum. The matching traces give global $L^2$ curl. Conversely a toroidal form field has these properties, since its curl is $(-\psi_z e_\rho+\psi_\rho e_z)/\rho$. No boundary condition on a fictitious axis surface is needed: an axis cutoff in the distributional curl test has error tending to zero by Cauchy--Schwarz, since its $L^2(dx)$ gradient on a bounded cylinder is uniformly bounded and the field has vanishing $L^2$ mass in the shrinking strip. The analogous cutoff applies to the divergence. This identifies the scalar form space with the toroidal subspace of $\mathcal V$.
+
+For each cavity choose a fixed smooth cutoff $\chi_j$ equal to one near its boundary and zero near other boundaries and the axis. Define
+\[
+ f=B_m\cdot\nabla\Omega,\qquad
+ g_j=-\int_D \rho B_m\cdot\nabla(\chi_j\Omega)\,d\rho\,dz .
+\]
+Solenoidality makes $g_j$ independent of the cutoff. It agrees with the smooth oriented flux in \eqref{loop}. In particular $\sum_j|g_j|+\int_D\rho|f|\,d\rho\,dz\le C\sqrt{E_m}$. Formula \eqref{weakfaraday}, tested with the toroidal field just constructed and divided by $2\pi$, becomes
+\begin{align}
+ \frac d{dt}\left(\int_D A\psi\,d\nu+\sum_jh_j C_j k_j\right)
+ ={}&-\int_D(\eta\nabla A-v_m A)\cdot\nabla\psi\,d\nu \nonumber\\
+ &+\int_D\rho f\psi\,d\rho\,dz+\sum_j g_jk_j .
+ \label{weaknode}
+\end{align}
+Indeed the unsplit shear term is $-\int_D\rho\Omega B_m\cdot\nabla\psi\,d\rho\,dz$. Subtract $\sum_j k_j\chi_j$ from $\psi$ to obtain a physical $H^1_0(G)$ test. Integration by parts using global divergence and the cutoff formula gives the two shear terms in \eqref{weaknode}. Taking $\psi=\chi_j$ isolates one cavity. The resulting balance defines its total flux $\mathcal F_j$ as a time distribution.
+\begin{equation}
+ \mathcal F_j=-\frac d{dt}\int_D A\chi_j\,d\nu
+ -\int_D(\eta\nabla A-v_m A)\cdot\nabla\chi_j\,d\nu
+ +\int_D\rho f\chi_j\,d\rho\,dz,\qquad
+ h_j C'_j=\mathcal F_j+g_j .
+ \label{weakflux}
+\end{equation}
+Changing the cutoff adds a zero-trace test, whose contribution is zero by \eqref{weaknode}. For smooth fields the divergence theorem gives $\mathcal F_j=\oint Q\cdot n_j\,d\ell$ with $\rho Q=\eta\nabla A-v_m A$ and $n_j$ pointing into the conductor. Thus \eqref{weakflux} assigns every cavity the same orientation and normalization as \eqref{loop}.
+
+\emph{Weighted mass at energy regularity.}
+Use the fixed weight $W$, its cavity value $R_w$ and $\delta>0$ constructed above. Define $N=\int_D W|A|\,d\nu+R_w\sum_jh_j|C_j|$. The angular derivative of $b e_\phi$ gives $\|b/\rho\|_2\le\|\nabla(b e_\phi)\|_2\le\|J\|_2$. Therefore $\int_D|A|\,d\nu=\int_D|b|\,d\rho\,dz\le C\|J\|_2$ by Cauchy--Schwarz with the two weights $\rho^{-1}$ and $\rho$. This gives local time integrability and $N(s)\le C E(0)^{1/2}$, including the nodes by their energy.
+
+Let $\Phi_\epsilon(r)=\sqrt{r^2+\epsilon^2}-\epsilon$. Use $\psi=W\Phi_\epsilon'(A)$ in \eqref{weaknode}. Its node value is $R_w\Phi_\epsilon'(C_j)$, including at $C_j=0$. The chain rule differentiates the bulk functional $\int W\Phi_\epsilon(A)d\nu$ and its node terms together. Here are details of admissibility. For fixed $\epsilon$, $\Phi_\epsilon'(0)=0$, its derivative is bounded, and multiplication by $W$ with bounded gradient preserves the scalar form space and its matching traces. The derivative of the functional is this same form-space test in the bulk-plus-node pivot inner product. Time mollification on interior time intervals converges in $L^2_t$ of the form space, and its derivatives converge in $L^2_t$ of the dual. The composed tests converge strongly in the form space in $L^2_t$ by the chain rule for spatial Sobolev functions and dominated convergence applied to $\Phi_\epsilon''(A)\nabla A$. This proves the time chain rule in distributions. The functional is continuous in the pivot norm for each $\epsilon$, since $|\Phi_\epsilon'(r)|\le |r|/\epsilon$.
+
+Diffusion contributes $-\int W\eta\Phi_\epsilon''(A)|\nabla A|^2d\nu$. Half of it absorbs the drift term involving $WA\Phi_\epsilon''(A)\nabla A$, with error bounded by $C\int A^2\Phi_\epsilon''(A)d\nu$. This tends to zero in local time integrals because $r^2\Phi_\epsilon''(r)\le |r|$ and tends pointwise to zero. The other diffusion term is $-\int_D\eta\nabla\Phi_\epsilon(A)\cdot\nabla W\,d\nu$. Spatial integration by parts gives the bulk operator $\eta\Ds W+\nabla\eta\cdot\nabla W$ and the cavity terms
+\[
+ -\sum_j\Phi_\epsilon(C_j)
+   \oint_{\partial D_j}\eta\,\partial_{n_G}W\,\frac{d\ell}{\rho}.
+\]
+The absorbing boundary term vanishes. To justify this integration at the axis, insert a radial cutoff with derivative $O(d^{-1})$ on $d<\rho<2d$. Its error is bounded by
+\[
+ \frac{C}{d}\int_{D\cap\{d<\rho<2d\}}|b|\,d\rho\,dz
+ \le C\left(\int_{D\cap\{d<\rho<2d\}} b^2\,d\nu\right)^{1/2}.
+\]
+This tends to zero in local time integrals by the angular derivative estimate. The actual $\Ds W$ is bounded by the defining equations for $H,T$ and their bounded gradients. The remaining drift tends to $\int_D |A|v_m\cdot\nabla W\,d\nu$. All forcing terms are bounded by $C\sqrt{E_m}$, since $|\Phi_\epsilon'|\le1$. Passing to the limit in the integrated inequality gives
+\[
+ N'+\delta N\le C\sqrt{E_m}
+\]
+in time distributions, with initial value bounded by $N(s)$ (integrate first from $s$ at fixed $\epsilon$). The negative cavity contribution is exactly the one defining $\delta$. Thus $N(t)\le C E(0)^{1/2}e^{-\beta(t-s)}$ almost everywhere after $s$, for any fixed $0<\beta<\min(\delta,\sigma_m/2)$.
+
+\emph{Return to total energy.}
+The full toroidal field $B_a=b e_\phi$ satisfies $\|B_a\|_{1}\le C N$ because its support is bounded and the cavity values are included. Interpolation on $\RR^3$ and homogeneous Sobolev give
+\[
+ E_a:=\|B_a\|_2^2\le C N^{4/5}\|\operatorname{curl}B_a\|_2^{6/5}
+ \le \varepsilon\|\operatorname{curl}B_a\|_2^2+C_\varepsilon N^2.
+\]
+Testing \eqref{weakfaraday} with $B_a$ gives $E_a'\le-\eta_0\|\operatorname{curl}B_a\|_2^2+C(E_a+E_m)$. Use the interpolation inequality on $(1+C)E_a$ to obtain $E_a'+E_a\le C'(N^2+E_m)$. Integrating proves \eqref{weakresult} after $s$ with a strictly positive rate smaller than $1,2\beta,\sigma_m$. The estimate \eqref{weaklocal} covers $[0,s]$ and $s<1$ makes all prefactors uniform. Energy continuity gives the conclusion at every time.
+
+\emph{Measurable time dependence.}
+Extend the coefficients to negative times by reflection and convolve in time with a nonnegative smooth approximate identity. This preserves every displayed uniform bound. Let $B_n$ have the same initial field as $B$, with the mollified coefficients $\eta_n,v_n$. Testing the equation for the difference and applying Young's inequality and Gronwall gives, on every $[0,T]$,
+\[
+ \sup_{t\le T}\|B_n(t)-B(t)\|_2^2+
+ \int_0^T\|\operatorname{curl}(B_n-B)\|_2^2\,dt
+ \le C_T\int_0^T\!\int_G
+ \bigl(|\eta_n-\eta|^2|J|^2+|v_n-v|^2|B|^2\bigr)\,dx\,dt .
+\]
+The right side tends to zero by time differentiation of integrals and dominated convergence. The constants in \eqref{weakresult} for $B_n$ are uniform in $n$. Passing to the limit proves the theorem.
+\end{proof}
+
+\paragraph{Exact symmetry of the field with three-dimensional coefficients.}
+If a solution of \eqref{weakfaraday} is axisymmetric at every time, average that identity over rotations about the fixed axis. The rotations preserve $\mathcal V$, the global inner product, and all vacuum components, and commute with curl. The same $B$ therefore solves the equation with the rotationally averaged velocity and scalar diffusivity. Theorem~\ref{thm:weak} applies whenever these averages satisfy its hypotheses and the original products are integrable for the averaging step (in particular for bounded coefficients). For general three-dimensional coefficients, exact symmetry throughout the evolution is a hypothesis on the solution.
+
+\section{Scope of the results}
+
+Theorem~\ref{thm:weak} proves existence, uniqueness and exponential magnetic-energy decay in the global Faraday energy class. Its prefactor is proportional to initial energy. The pointwise magnetic-field and current estimates in Theorem~1 use the separate classical regularity assumptions in Section~\ref{sec:poloidalstrong}. The decay rates in both arguments depend on velocity bounds and geometry.
+
+The decisive regularity step is the exact cancellation in \eqref{boundarycancellation}. It turns the poloidal current equation into a scalar equation with bulk and boundary feedback bounded by a fixed polynomial in $p$. The weighted convexity inequality and Moser iteration then use the already proved energy decay. This avoids assuming a higher-order decay theorem and avoids a nonintegrable $L^2$ to $L^\infty$ forcing estimate in five dimensions.
+
+The scalar positive-weight lemma in the public July 2013 Kaiser--Tilgner manuscript is false as stated. In its homogeneous auxiliary Neumann problem, take $v=0$, $\eta=\eta_0+\alpha\rho^2$, and initial value $P=1$, with $\alpha>0$. Its regular five-dimensional equation then reduces to
+\[
+ P_t=\operatorname{div}_5(\eta\nabla_5P)+4\alpha P,
+ \qquad \partial_nP=0.
+\]
+The exact solution is $P=e^{4\alpha t}$. Therefore no time-independent upper bound exists. This is a counterexample to that auxiliary lemma, not to the physical magnetic theorem. The present proof avoids the evolving auxiliary Neumann weight entirely.
+
+There is also a geometry issue in the manuscript's magnetic-only equations. Vacuum curl-freeness makes $A$ constant on each connected vacuum component. Decay at infinity sets that constant to zero in the unbounded component; it does not set it to zero in an enclosed toroidal cavity. For example, take a ball with an enclosed solid torus removed, constant $\eta$, and $v=0$. Solve $\Delta_5q=0$ in the lifted conductor with $q=0$ on the outer boundary and $q=C/\rho^2$ on the cavity boundary. Define $B_a=\rho q\,e_\phi$ in the conductor, $B_a=C\rho^{-1}e_\phi$ in the cavity, and $B_a=0$ outside the ball. This is a nonzero stationary field satisfying the printed interior induction, vacuum, magnetic matching, axis, and infinity conditions. It does not satisfy the global Faraday circulation condition. It therefore diagnoses an incomplete boundary formulation, rather than a physical exception to Cowling's theorem.
+
+The proof audit above concerns the public arXiv version. The final journal PDF has not been checked in this investigation. A literature and final-version comparison is still required before making a novelty claim or asserting that the published theorem has no correct alternative proof.
+
+\begin{thebibliography}{9}
+\bibitem{KT} R. Kaiser and A. Tilgner, \emph{The axisymmetric antidynamo theorem revisited}, SIAM J. Appl. Math. 74 (2014), 571--597. Public manuscript: \url{https://arxiv.org/abs/1210.7122}. Journal abstract: \url{https://doi.org/10.1137/130928376}.
+\bibitem{GT} D. Gilbarg and N. S. Trudinger, \emph{Elliptic Partial Differential Equations of Second Order}. \url{https://doi.org/10.1007/978-3-642-61798-0}.
+\bibitem{Aronson} D. G. Aronson, \emph{Non-negative solutions of linear parabolic equations}, Ann. Scuola Norm. Sup. Pisa 22 (1968), 607--694. \url{https://www.numdam.org/item/ASNSP_1968_3_22_4_607_0/}.
+\bibitem{DK} H. Dong and D. Kim, \emph{On the $L_p$-solvability of higher order parabolic and elliptic systems with BMO coefficients}, Arch. Ration. Mech. Anal. 199 (2011), 889--941, Theorem 2.11. \url{https://arxiv.org/abs/1003.0969}.
+\bibitem{Taylor} M. Taylor, \emph{The Dirichlet-to-Neumann Map and Fractal Variants}, Sections 2.1--2.3. \url{https://mtaylor.web.unc.edu/wp-content/uploads/sites/16915/2018/04/dton.pdf}.
+\bibitem{EO2024} A. F. M. ter Elst and E. M. Ouhabaz, \emph{Commutator estimates and Poisson bounds for Dirichlet-to-Neumann operators with variable coefficients}, arXiv:2404.18272v2 (2025), Theorem 1.1 and Section 9. \url{https://arxiv.org/abs/2404.18272}.
+\bibitem{KU} R. Kaiser and H. Uecker, \emph{Well-posedness of some initial-boundary-value problems for dynamo-generated poloidal magnetic fields}, corrected version. \url{https://arxiv.org/abs/1212.3180}.
+\bibitem{K2018} R. Kaiser, \emph{Approximately Axisymmetric Antidynamo Theorems}, SIAM J. Appl. Math. 78 (2018). \url{https://doi.org/10.1137/18M1173174}.
+\bibitem{LionsForms} W. Arendt, I. Chalendar and R. Eymard, \emph{Lions' representation theorem and applications}, Theorem 5.4 with $\Phi=0$. \url{https://arxiv.org/abs/2204.04414}.
+\end{thebibliography}
+\end{document}

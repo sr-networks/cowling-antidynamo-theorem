@@ -1,0 +1,31 @@
+# Cowling’s axisymmetric antidynamo theorem
+
+[Read the paper (PDF)](outputs/cowling-energy-proof.pdf) · [LaTeX source](outputs/cowling-energy-proof.tex) · [Lean project](outputs/cowling-lean/) · [Download the Lean sources (ZIP)](outputs/cowling-lean.zip)
+
+This research note studies whether an axisymmetric magnetic field can retain energy in a moving conductor surrounded by vacuum. An enclosed toroidal cavity can carry magnetic flux. Global Faraday testing accounts for this flux as part of the evolution.
+
+Theorem 1 treats classical solutions. Theorem 2, in Section 8, gives existence, uniqueness, and exponential decay of total magnetic energy for finite-energy weak solutions under the stated geometric and coefficient assumptions. The energy includes the conductor, the exterior vacuum, and each cavity. The estimate allows compressible flow and measurable time dependence. The note is a research draft awaiting independent review.
+
+## Lean verification
+
+The project pins Lean 4.35.0 and a specific mathlib revision. Its recorded build and axiom audit cover 96 theorem declarations, including 13 in the weak-solution modules. Lean checks the integrated single-cavity flux identity, its independence from the conductor extension, comparison for absolutely continuous energy profiles, and passage of uniform decay to a strong limit. The full classical and weak PDE results remain formalization targets. [Formalization guide](outputs/cowling-lean/README.md) · [Weak theorem statement](outputs/cowling-lean/Cowling/Weak.lean) · [Verification record](outputs/cowling-lean/verification.json) · [Build and audit log](outputs/cowling-lean/verification.log)
+
+With Lean managed by Elan and Python 3 installed, run the verification from the repository root.
+
+```sh
+cd outputs/cowling-lean
+python3 check.py
+```
+
+## Building the paper
+
+The manuscript is a single LaTeX file with its bibliography included. To regenerate the PDF from the repository root, use a TeX installation with `latexmk` and pdfLaTeX.
+
+```sh
+cd outputs
+latexmk -pdf -interaction=nonstopmode -halt-on-error cowling-energy-proof.tex
+```
+
+## Working material and references
+
+The working directory contains earlier proof drafts, development checks, and bibliographic records. The comparison with Kaiser and Tilgner concerns their July 2013 arXiv manuscript. The note cites the 2014 journal article separately. [Working materials](work/README.md) · [Kaiser and Tilgner, arXiv v2 PDF](https://arxiv.org/pdf/1210.7122v2) · [Journal article](https://doi.org/10.1137/130928376)

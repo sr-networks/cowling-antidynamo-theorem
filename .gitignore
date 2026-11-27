@@ -1,0 +1,20 @@
+.DS_Store
+__pycache__/
+.lake/
+
+# LaTeX build products are reproducible from the tracked source.
+/outputs/*.aux
+/outputs/*.fdb_latexmk
+/outputs/*.fls
+/outputs/*.log
+/outputs/*.out
+/outputs/*.synctex.gz
+/outputs/*.toc
+
+# The Lean toolchain and the study copies of external publications are available upstream.
+/work/lean-tooling/
+/work/kaiser-tilgner-2013.pdf
+/work/kaiser-tilgner-2013.txt
+/work/kt-*.png
+/work/*-rg.html
+/work/ipp-pubs.html

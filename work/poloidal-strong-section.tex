@@ -1,0 +1,296 @@
+\section{Uniform poloidal field and current decay from spatial bounds}
+\label{sec:poloidalstrong}
+
+This section strengthens the preceding poloidal energy estimate without using a uniform bound on any time derivative of a coefficient. Write $\Omega=G_5$ and $\Gamma=\partial\Omega$. In addition to the preceding assumptions, suppose that
+\begin{equation}
+ \sup_{t\ge0}\bigl(\|\eta(t)\|_{C^2(\overline\Omega)}
+ +\|V(t)\|_{C^2(\overline\Omega)}
+ +\|a(t)\|_{C^2(\overline\Omega)}\bigr)\le K_2.
+ \label{strongspatial}
+\end{equation}
+Uniform spatial $C^4$ bounds on these lifted coefficients are more than sufficient. Assume that the solution and coefficients are sufficiently smooth on every compact time interval to differentiate the interior equation twice in space and the transmission conditions once in time. These local smoothness assumptions do not impose uniform bounds on temporal derivatives. The quantitative estimates below hold for $t\ge1$ and depend only on the fixed smooth geometry, $\eta_0$, and the uniform spatial bounds, apart from the initial energy and scalar-barrier constants. Continuity on compact time intervals extends the exponential-decay statement to $t\ge0$ after increasing its prefactor; that enlarged prefactor may also depend on the classical solution's bounded field and current norms on $[0,1]$.
+
+Put
+\[
+ z=\Delta_5w\quad\hbox{in }\Omega.
+\]
+The letter $z$ in this section denotes this scalar unknown; the axial coordinate in physical-space formulas will be denoted by $x_5$ when necessary.
+
+\subsection{The Newton representation and an initial space--time estimate}
+
+The matching of $w$ and its first derivatives implies the distributional identity
+\begin{equation}
+ \Delta_5w=z\mathbf1_\Omega\quad\hbox{on }\RR^5.
+ \label{globalnewton}
+\end{equation}
+Let $\mathcal N$ be the Newton kernel normalized by $\Delta_5\mathcal N=\delta_0$. The difference between $w$ and $\mathcal N*(z\mathbf1_\Omega)$ is an entire harmonic function that tends to zero at infinity, so it vanishes. Consequently
+\begin{equation}
+ w=\mathcal N*(z\mathbf1_\Omega),\qquad
+ \|w\|_{W^{2,p}(\Omega)}\le C p\|z\|_{L^p(\Omega)}
+ \quad(2\le p<\infty).
+ \label{newtonlp}
+\end{equation}
+The estimates for $w$ and $\nabla w$ follow from the local integrability of the Newton kernel and its gradient and Young's inequality. Their constants are independent of $p$. The second-derivative estimate is the Calder\'on--Zygmund estimate; its norm is bounded by $Cp$ for $p\ge2$. One obtains this growth from the weak $(1,1)$ and $L^2$ bounds for the operator and its adjoint, interpolation, and duality.
+
+The inequality immediately before \eqref{penergy} also gives
+\[
+ D_w'+\frac{\eta_0}{2}\|z\|_{L^2(\Omega)}^2\le C_3U.
+\]
+Fix any $\gamma$ allowed after \eqref{penergy}. Integration over a unit interval, followed by the already proved decay of $D_w$ and $U$, yields
+\begin{equation}
+ \int_s^{s+1}\|z(t)\|_{L^2(\Omega)}^2\dd t
+ \le C_\gamma e^{-\gamma s}\qquad(s\ge0).
+ \label{zwindow}
+\end{equation}
+Thus the required starting estimate for the current is available before any stronger derivative estimate is assumed.
+
+\subsection{The fixed exterior Dirichlet-to-Neumann operator}
+
+For a smooth function $u$ on $\Gamma$, let $Eu$ be its harmonic extension to every vacuum component, with decay to zero in the unbounded component. Define
+\[
+ Su=\partial_n(Eu)|_\Gamma,
+\]
+where $n$ points out of the conductor and into vacuum. The extension is chosen component by component; it includes all enclosed cavities. Green's identity gives
+\begin{equation}
+ -\int_\Gamma u\,Su\dd s
+ =\int_{\RR^5\setminus\overline\Omega}|\nabla Eu|^2\dd x.
+ \label{sdtnenergy}
+\end{equation}
+In particular, $S$ is self-adjoint and nonpositive. The maximum principle gives $S1\le0$, with equality on the boundaries of bounded vacuum components. More generally, if a nonnegative boundary function vanishes at $x\in\Gamma$, its harmonic extension has a nonnegative derivative in direction $n$ at $x$.
+
+On the fixed smooth boundary, $S$ is a classical pseudodifferential operator of order one with principal symbol $-|\xi|$ in the induced boundary metric. Its off-diagonal kernel has size at most $C|x-y|^{-5}$ and the usual differentiated kernel bounds. The smooth-boundary calculus and the Dirichlet-to-Neumann kernel and commutator estimates used here are standard; see \cite{Taylor,EO2024}. These assertions also hold for the unbounded component. To see this, perform Kelvin inversion about a point strictly inside the conductor. The unbounded vacuum becomes a bounded smooth domain after adding the inversion point. Exterior harmonic decay of order $r^{-3}$ makes the Kelvin-transformed function bounded and harmonic at that point by the removable-singularity theorem. The original operator is a conjugate of the bounded-domain operator by fixed smooth boundary weights and a diffeomorphism, plus a fixed zeroth-order multiplication. The stated kernel, commutator, and order estimates therefore transfer. Identity \eqref{sdtnenergy} and the maximum-principle signs are retained in the original variables.
+
+Two quantitative consequences will be used. If $R$ is any fixed smooth order-one boundary operator, then
+\begin{equation}
+ \|Ru\|_{L^p(\Gamma)}\le C p\|u\|_{W^{1,p}(\Gamma)}
+ \qquad(p\ge2).
+ \label{fixedorderone}
+\end{equation}
+Indeed, with $A_\Gamma=I-\Delta_\Gamma$ and
+$\Delta_\Gamma=\operatorname{div}_\Gamma\nabla_\Gamma$, the exact identity
+\[
+ Ru=RA_\Gamma^{-1}u
+ -RA_\Gamma^{-1}\operatorname{div}_\Gamma\nabla_\Gamma u
+\]
+expresses $R$ through operators of orders minus one and zero. Their fixed Calder\'on--Zygmund bounds give \eqref{fixedorderone}. If $b$ is a multiplier with a bounded spatial $C^2$ norm, then
+\begin{equation}
+ \|[S,b]f\|_{L^p(\Gamma)}\le C p\|b\|_{C^2(\Gamma)}
+ \|f\|_{L^p(\Gamma)}\qquad(p\ge2).
+ \label{commtame}
+\end{equation}
+The commutator kernel is $(b(y)-b(x))K_S(x,y)$, which is a standard order-zero Calder\'on--Zygmund kernel with constants controlled by that $C^2$ norm. The $L^2$ commutator bound is controlled by the Lipschitz norm of $b$. The kernel and $L^2$ bounds give weak $(1,1)$ estimates, and the corresponding adjoint has the same bounds. Interpolation and duality then give the stated linear growth in $p$. Merely knowing boundedness separately for each $p$ would not be sufficient for the iteration below.
+
+There is also a trace estimate with a constant independent of $p\ge2$:
+\begin{equation}
+ \|w|_\Gamma\|_{W^{1,p}(\Gamma)}
+ \le C\|w\|_{W^{2,p}(\Omega)}.
+ \label{uniformtrace}
+\end{equation}
+For completeness, collar integration applied to a smooth scalar function $h$ gives
+\[
+ \int_\Gamma|h|^p\dd s
+ \le C\int_\Omega|h|^p\dd x
+ +Cp\int_\Omega|h|^{p-1}|\nabla h|\dd x.
+\]
+H\"older's inequality and the $p$th root give a uniform $W^{1,p}(\Omega)$ to $L^p(\Gamma)$ bound, since $p^{1/p}$ is bounded. Apply this to $w$ and its first derivatives, and then project those derivatives tangentially, to obtain \eqref{uniformtrace}.
+
+\subsection{The closed equation for the Laplacian}
+
+Applying $\Delta_5$ to \eqref{lift} gives
+\begin{equation}
+ z_t-\eta\Delta z+B\cdot\nabla z+c z=F
+ \quad\hbox{in }\Omega,
+ \label{zequation}
+\end{equation}
+where
+\begin{align*}
+ B&=V-2\nabla\eta,& c&=2a-\Delta\eta,\\
+ F&=-2\sum_{i,j=1}^5(\partial_iV_j)(\partial_{ij}w)
+ -(\Delta V)\cdot\nabla w
+ -4\nabla a\cdot\nabla w-2(\Delta a)w.
+\end{align*}
+The spatial assumptions and \eqref{newtonlp} imply
+\begin{equation}
+ \|F(t)\|_{L^p(\Omega)}\le Cp\|z(t)\|_{L^p(\Omega)}.
+ \label{fbulkfeedback}
+\end{equation}
+
+Because the exterior extension and boundary are fixed, the differentiated transmission condition is $\partial_nw_t=Sw_t$. Substitute
+$w_t=\eta z-V\cdot\nabla w-2aw$ on the conductor side. The resulting boundary condition is
+\begin{equation}
+ \eta\partial_nz-S(\eta z)+d z=g,
+ \qquad d=\partial_n\eta-V_n,
+ \label{zboundary}
+\end{equation}
+where the apparent second-order boundary terms in $g$ cancel as follows.
+
+Write $u=w|_\Gamma$, $V_n=V\cdot n$, $V_\tau=V-V_nn$, $H=\operatorname{div}n$, and $L=\nabla_\Gamma n$. Extend $n$ constantly along normal rays in a collar. Since $\partial_nw=Su$, the exact geometric identities are
+\[
+ \nabla w=nSu+\nabla_\Gamma u,
+ \qquad
+ \partial_n\nabla w
+ =n(z-HSu-\Delta_\Gamma u)
+ +\nabla_\Gamma(Su)-L\nabla_\Gamma u.
+\]
+Define
+\begin{align}
+ R_Vu={}&(\partial_nV)\cdot(nSu+\nabla_\Gamma u)
+ -V_nHSu-V_\tau\cdot L\nabla_\Gamma u\nonumber\\
+ &-V_n(\Delta_\Gamma+S^2)u
+ -[S,V_n]Su
+ +V_\tau\cdot[\nabla_\Gamma,S]u
+ -[S,V_\tau]\cdot\nabla_\Gamma u.
+ \label{boundarycancellation}
+\end{align}
+The commutators in this formula act componentwise in ambient coordinates. Direct substitution proves
+\[
+ (\partial_n-S)(V\cdot\nabla w)=V_nz+R_Vu,
+ \qquad
+ (\partial_n-S)(2aw)=2(\partial_na)u-2[S,a]u.
+\]
+Thus
+\begin{equation}
+ g=R_Vu+2(\partial_na)u-2[S,a]u.
+ \label{gfeedbackidentity}
+\end{equation}
+The operators $\Delta_\Gamma+S^2$ and $[\nabla_\Gamma,S]$ have order one because their order-two principal symbols cancel. Their coefficients depend only on the fixed geometry. The commutators $[S,V_n]$, $[S,V_\tau]$, and $[S,a]$ have order zero. Applying \eqref{fixedorderone} and \eqref{commtame} term by term gives
+\[
+ \|g\|_{L^p(\Gamma)}\le Cp^2\|u\|_{W^{1,p}(\Gamma)}.
+\]
+The product $[S,V_n]Su$ accounts for the safe factor $p^2$. Combining \eqref{uniformtrace} and \eqref{newtonlp} proves
+\begin{equation}
+ \|F(t)\|_{L^p(\Omega)}+
+ \|g(t)\|_{L^p(\Gamma)}
+ \le K_p\|z(t)\|_{L^p(\Omega)},
+ \qquad K_p\le Cp^3\quad(p\ge2).
+ \label{polynomialfeedback}
+\end{equation}
+No strong norm of $z$ or pointwise bound on a tangential Hessian has been assumed in obtaining this estimate.
+
+\subsection{A weighted convexity inequality at the vacuum boundary}
+
+Let $\Phi$ be a nonnegative differentiable convex function. At a boundary point $x$, put $a_x=z(x)$ and consider the boundary function
+\[
+ h_x(y)=\eta(y)\bigl[\Phi(z(y))-\Phi(a_x)
+ -\Phi'(a_x)(z(y)-a_x)\bigr].
+\]
+It is nonnegative and vanishes at $x$. Harmonic positivity therefore gives $Sh_x(x)\ge0$. Expanding this inequality proves
+\begin{equation}
+ \Phi'(z)S(\eta z)
+ \le S(\eta\Phi(z))+
+ (z\Phi'(z)-\Phi(z))S\eta
+ \quad\hbox{on }\Gamma.
+ \label{weightedconvex}
+\end{equation}
+This argument also applies in bounded cavities. Self-adjointness and $S1\le0$ imply
+\[
+ \int_\Gamma S(\eta\Phi(z))\dd s
+ =\int_\Gamma\eta\Phi(z)S1\dd s\le0.
+\]
+The spatial $C^2$ bound on $\eta$ gives a uniform bound on $\|S\eta\|_{L^\infty(\Gamma)}$ by the fixed smooth-boundary elliptic estimate. In particular, with
+\[
+ r_\varepsilon=(z^2+\varepsilon^2)^{1/2},\qquad
+ \Phi_\varepsilon=r_\varepsilon^p,\qquad
+ U_\varepsilon=r_\varepsilon^{p/2},
+\]
+one has $|z\Phi_\varepsilon'(z)|\le p\Phi_\varepsilon(z)$ and
+\begin{equation}
+ \int_\Gamma\Phi_\varepsilon'(z)S(\eta z)\dd s
+ \le C(p+1)\int_\Gamma\Phi_\varepsilon\dd s.
+ \label{convexenergybound}
+\end{equation}
+The regularization covers both signs of $z$ directly.
+
+\subsection{A feedback Moser iteration with uniform constants}
+
+Put $E_p=\int_\Omega\Phi_\varepsilon$ and
+$E_{p,\Gamma}=\int_\Gamma\Phi_\varepsilon$. Test \eqref{zequation} by $\Phi_\varepsilon'(z)$ and use \eqref{zboundary}. The identities and inequalities
+\[
+ \Phi_\varepsilon'(z)\nabla z=2U_\varepsilon\nabla U_\varepsilon,
+ \qquad
+ \Phi_\varepsilon''(z)|\nabla z|^2
+ \ge\frac{4(p-1)}p|\nabla U_\varepsilon|^2
+ \ge2|\nabla U_\varepsilon|^2
+\]
+show that diffusion controls the bulk gradient. The drift $B+\nabla\eta$ is uniformly bounded, so Young's inequality absorbs its gradient term. The reaction and the $d z$ boundary term cost at most $CpE_p$ and $CpE_{p,\Gamma}$. Estimate \eqref{convexenergybound} controls the remaining Dirichlet-to-Neumann term.
+
+The bulk feedback costs at most $pK_pE_p$. For the boundary feedback, write
+$A_p=\|r_\varepsilon\|_{L^p(\Omega)}$ and
+$B_p=\|r_\varepsilon\|_{L^p(\Gamma)}$. H\"older's inequality followed by weighted Young's inequality gives
+\begin{align*}
+ \left|\int_\Gamma\Phi_\varepsilon'(z)g\dd s\right|
+ &\le pK_pB_p^{p-1}A_p\\
+ &\le K_p\bigl[(p-1)B_p^p+A_p^p\bigr].
+\end{align*}
+Keeping $K_p$ outside Young's inequality is essential: this estimate contains no factor $K_p^p$.
+Combining the preceding bounds yields
+\[
+ E_p'+\eta_0\|\nabla U_\varepsilon\|_{L^2(\Omega)}^2
+ \le Cp(1+K_p)(E_p+E_{p,\Gamma}).
+\]
+The fixed-domain trace inequality gives, for $0<\sigma\le1$,
+\[
+ E_{p,\Gamma}\le\sigma\|\nabla U_\varepsilon\|_2^2
+ +C(1+\sigma^{-1})E_p.
+\]
+Choose $\sigma$ proportional to $[p(1+K_p)]^{-1}$ and absorb the boundary gradient term. The polynomial feedback estimate then gives
+\begin{equation}
+ E_p'+\frac{\eta_0}{2}\|\nabla U_\varepsilon\|_2^2
+ \le Cp^2(1+K_p)^2E_p\le Cp^8E_p.
+ \label{zcaccioppoli}
+\end{equation}
+All constants are independent of $p$, $\varepsilon$, and the position of the time interval.
+
+Fix $t\ge1$ and write $I_r=(t-r,t)$ for $1/2\le r\le1$. A temporal cutoff which is zero at the beginning of $I_r$, equals one on $I_{r'}$, and has derivative at most $C/(r-r')$, gives
+\[
+ \sup_{I_{r'}}E_p+
+ \int_{I_{r'}}\|\nabla U_\varepsilon\|_2^2\dd s
+ \le C\bigl[p^8+(r-r')^{-1}\bigr]
+ \int_{I_r}E_p\dd s
+ \quad(1/2\le r'<r\le1).
+\]
+The parabolic Sobolev inequality on the fixed five-dimensional domain has exponent $\chi=1+2/5=7/5$. It follows that
+\begin{equation}
+ \|r_\varepsilon\|_{L^{p\chi}(\Omega\times I_{r'})}
+ \le\bigl[C\{p^8+(r-r')^{-1}\}\bigr]^{1/p}
+ \|r_\varepsilon\|_{L^p(\Omega\times I_r)}.
+ \label{zmoserstep}
+\end{equation}
+Choose $p_m=2\chi^m$ and $r_m=1/2+2^{-m-1}$. The product of the constants in \eqref{zmoserstep} is finite because
+\[
+ \sum_{m=0}^\infty
+ \frac{1+8\log p_m+m}{p_m}<\infty.
+\]
+The assumed smoothness on compact time intervals justifies all finite stages; it supplies no uniform estimate used by the iteration. Letting $m$ tend to infinity and then $\varepsilon$ tend to zero proves
+\begin{equation}
+ \|z\|_{L^\infty(\Omega\times[t-1/2,t])}
+ \le C\|z\|_{L^2(\Omega\times[t-1,t])}
+ \le C_\gamma e^{-\gamma t/2}
+ \quad(t\ge1).
+ \label{zuniformdecay}
+\end{equation}
+The final inequality is \eqref{zwindow}. Continuity gives the same bound at the endpoint $t$.
+
+\subsection{Return to the physical field and current}
+
+The Newton representation gives
+\[
+ |w(x)|+|\nabla w(x)|\le C_\Omega\|z\|_{L^\infty(\Omega)}
+\]
+on any fixed bounded neighborhood of the conductor. Away from that neighborhood it gives
+$|w(x)|\le C|x|^{-3}\|z\|_\infty$ and
+$|\nabla w(x)|\le C|x|^{-4}\|z\|_\infty$.
+The physical cylindrical radius satisfies $\rho\le|x|$, so the factors of $\rho$ in the magnetic-field representation are also controlled throughout the unbounded vacuum. Since
+\[
+ B_\rho=-\rho\partial_{x_5}w,\qquad
+ B_z=2w+\rho\partial_\rho w,\qquad
+ J_\phi=-\rho\Delta_5w=-\rho z
+\]
+in the conductor, and the vacuum is current-free, \eqref{zuniformdecay} proves
+\begin{equation}
+ \|B_m(t)\|_{L^\infty(\RR^3)}
+ +\|J_\phi(t)\|_{L^\infty(G_3)}
+ \le C_\gamma e^{-\gamma t/2}\qquad(t\ge1).
+ \label{poloidalstrongdecay}
+\end{equation}
+Here $J_\phi$ denotes $\operatorname{curl}B_m$ in the normalization used in this note; multiplication by a fixed permeability does not affect decay. Axis regularity is explicit in Cartesian coordinates: the transverse components of $B_m$ are $-x_1\partial_{x_5}w$ and $-x_2\partial_{x_5}w$, while the transverse current components are $x_2z$ and $-x_1z$. Thus no division by the cylindrical radius is hidden in the final estimate. This completes the poloidal uniform field and current estimate using only spatial coefficient bounds and the already proved energy decay.
