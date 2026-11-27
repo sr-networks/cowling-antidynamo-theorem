@@ -211,11 +211,15 @@ structure SelectsCavity (G D : Set (E 3)) (F : Field) : Prop where
 /-- The conductor term is the actual volume pairing with a test field. -/
 def conductorPair (G : Set (E 3)) (B F : Field) : ℝ := ∫ x in G, inner ℝ (B x) (F x)
 
-/-- Splitting the global Hilbert pairing retains precisely the selected cavity amplitude. -/
-theorem pair_selecting_cavity {G D : Set (E 3)} (hG : MeasurableSet G)
-    (hD : MeasurableSet D) (hsep : Disjoint G D) {B F : Field} {A : ℝ}
-    (hf : SelectsCavity G D F) (ha : HasToroidalComponent D B A) :
-    inner ℝ B F = conductorPair G B F + A * cavityCapacity D := by
+/-- The cavity moment pairs the whole magnetic field with the physical unit toroidal mode
+inside the cavity. Its definition applies to an arbitrary field in the energy space. -/
+def cavityMoment (D : Set (E 3)) (B : Field) : ℝ := ∫ x in D, inner ℝ (B x) (unitCavityField x)
+
+/-- Splitting the global pairing retains the full cavity moment even before identifying
+the pointwise spatial form of the toroidal field. -/
+theorem pair_selecting_cavity_moment {G D : Set (E 3)} (hG : MeasurableSet G)
+    (hD : MeasurableSet D) (hsep : Disjoint G D) {B F : Field} (hf : SelectsCavity G D F) :
+    inner ℝ B F = conductorPair G B F + cavityMoment D B := by
   classical
   let p := fun x : E 3 => inner ℝ (B x) (F x)
   have hi : Integrable p volume := L2.integrable_inner B F
@@ -227,13 +231,8 @@ theorem pair_selecting_cavity {G D : Set (E 3)} (hG : MeasurableSet G)
     · by_cases hd : x ∈ D
       · simp [hg, hd]
       · simp [p, hg, hd, hx hg hd]
-  have hnode : (∫ x in D, p x) = A * cavityCapacity D := by
-    calc
-      _ = ∫ x in D, A * ‖unitCavityField x‖ ^ 2 := by
-        apply integral_congr_ae
-        filter_upwards [hf.unitMode, ha] with x h₁ h₂
-        simpa [p, h₁] using h₂
-      _ = _ := integral_const_mul _ _
+  have hnode : (∫ x in D, p x) = cavityMoment D B := integral_congr_ae
+    (hf.unitMode.mono (fun x he => congrArg (fun v => inner ℝ (B x) v) he))
   calc
     inner ℝ B F = ∫ x, p x := L2.inner_def B F
     _ = ∫ x, (G.indicator p x + D.indicator p x) := integral_congr_ae hsplit
@@ -241,6 +240,18 @@ theorem pair_selecting_cavity {G D : Set (E 3)} (hG : MeasurableSet G)
       rw [integral_add (hi.indicator hG) (hi.indicator hD), integral_indicator hG,
         integral_indicator hD]
     _ = _ := by rw [hnode]; rfl
+
+/-- A toroidal component of amplitude A contributes A times its capacity to the moment. -/
+theorem cavityMoment_of_component {D : Set (E 3)} {B : Field} {A : ℝ}
+    (ha : HasToroidalComponent D B A) : cavityMoment D B = A * cavityCapacity D :=
+  (integral_congr_ae ha).trans (integral_const_mul _ _)
+
+/-- Splitting the global Hilbert pairing retains precisely the selected cavity amplitude. -/
+theorem pair_selecting_cavity {G D : Set (E 3)} (hG : MeasurableSet G)
+    (hD : MeasurableSet D) (hsep : Disjoint G D) {B F : Field} {A : ℝ}
+    (hf : SelectsCavity G D F) (ha : HasToroidalComponent D B A) :
+    inner ℝ B F = conductorPair G B F + A * cavityCapacity D := by
+  rw [pair_selecting_cavity_moment hG hD hsep hf, cavityMoment_of_component ha]
 
 /-- The integrated global Faraday law determines the flux increment in one cavity,
 including the compensating conductor pairing, without differentiating a boundary trace. -/

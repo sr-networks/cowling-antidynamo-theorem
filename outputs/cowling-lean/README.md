@@ -6,7 +6,7 @@ The project uses Lean **4.35.0** and mathlib commit
 `56a005855ea17e0b0958f73ec801ae140b0a1679`, which is the mathlib `v4.35.0` release.
 The toolchain and all dependency revisions are pinned.
 
-The build and axiom audit cover **96 theorem declarations**. The audit result, foundational axioms and exact Lean source hashes are recorded in `verification.json`. The file `SOURCE.json` identifies the corresponding revision of the mathematical note.
+The build and axiom audit cover every theorem declared in the project modules. The verification record gives the count, foundational axioms and exact Lean source hashes. The source manifest identifies the corresponding revision of the mathematical note. [Verification record](verification.json) · [Source manifest](SOURCE.json)
 
 ## Run the checks
 
@@ -45,15 +45,21 @@ The new Section 8 of the note proves a uniform estimate for the total magnetic e
 
 The proposition `Cowling.Weak.WeakEnergyTheoremTarget` places the decay constants before the coefficients, initial fields and solutions. This encodes uniformity over data with the same geometry and bounds. The separate proposition `Cowling.Weak.WellPosednessTarget` specifies existence and uniqueness for compatible L² initial fields. Both are declarations of type `Prop`. Neither has a Lean proof yet.
 
-Lean proves that the unit toroidal mode has density equal to the inverse squared cylindrical radius, and that a finite-volume cavity with a positive gap from the axis has positive finite capacity when its volume is positive. Given a global test selecting one cavity and the toroidal component of the endpoint fields there, `faraday_one_cavity` derives its flux increment from the global time law. The theorem `cavity_flux_independent_of_extension` proves that two conductor extensions give the same total flux after accounting for conductor storage. The result allows an arbitrary poloidal component in the cavity and takes no boundary trace of the current. The theorem `decay_of_strong_limit` passes a uniform estimate to the physical L² limit.
+For a bounded vacuum component $D$ separated from the axis, let $U=(-y,x,0)/(x^2+y^2)$. Its cavity moment is the volume integral of the scalar product of the magnetic field with $U$ in $D$. Lean proves that the regular conductor interface has zero volume and constructs a global test by taking the curl of a smooth cutoff logarithmic potential. The test equals $U$ in the chosen cavity, vanishes in the other vacuum components and has square-integrable current supported in the closed conductor. [Interface and cutoff proofs](Cowling/WeakBoundary.lean) · [Cavity test and flux proofs](Cowling/WeakCavity.lean)
+
+For every weak solution and every pair of nonnegative endpoint times, `geometric_cavity_flux` equates the change in that moment to the integrated electromotive forcing minus the change of conductor storage. The moment is continuous in the physical L² norm. The sum of conductor storage and the cavity moment is absolutely continuous in time and has the electromotive pairing as its derivative almost everywhere. If the toroidal component has cavity amplitude $A$, its moment equals $A$ times the cavity capacity. Identifying that pointwise spatial mode for arbitrary axisymmetric weak fields remains a separate proof. The sum of the squared moments divided by their respective capacities is bounded by the energy in the union of the cavities. [Cavity balance and energy budget](Cowling/WeakCavity.lean)
+
+The distributional curl graph is a closed linear subspace and determines the current uniquely for each admitted field. The initial compatibility conditions hold at every nonnegative solution time. Lean proves the Gårding inequality for the physical Faraday form with constants uniform over the coefficient class, and it proves the exact energy chain rule for forward time averages using the averaged current as an admissible test. [Curl graph](Cowling/WeakGraph.lean) · [Faraday form](Cowling/WeakForm.lean) · [Averaged energy identity](Cowling/WeakTime.lean)
+
+The radial comparison profile from the manuscript satisfies the conductor and vacuum differential inequalities away from the axis. The proof uses a uniform positive rate obtained by bounding the exponential at the outer radius. Applying this barrier to the weak poloidal solution requires comparison across the interfaces. [Poloidal barrier](Cowling/WeakBarrier.lean)
 
 `Cowling/WeakEnergy.lean` proves the integrating-factor comparison for **absolutely continuous** energies with **almost-everywhere** differential inequalities. It proves the poloidal absorption estimate, one domination bound in the weak Kato calculation, and `energy_from_component_inequalities`, which derives the field bound on an interval from the two coupled energy inequalities and their source amplitudes.
 
 The following analytic steps in the handwritten proof remain to be formalized.
 
-1. Construct the variational solution, prove the initial-data density result, and derive the global energy identity for the two projections.
+1. Construct the variational solution for every compatible initial field, prove initial-data density and uniqueness, and derive the unaveraged energy and projection identities.
 2. Identify the Newton potential, prove the initial half-Hölder estimate and establish the weak comparison across all vacuum interfaces.
-3. Construct the selecting tests from the geometry, identify the cavity modes, and derive the meridional weak equation and cutoff-independent shear flux.
+3. Identify the spatial cavity modes of arbitrary axisymmetric weak fields and derive the meridional weak equation, including the shear contribution at each cavity.
 4. Construct the adjoint weight and justify the nonlinear chain rule, axis cutoff limit and weighted-mass inequality.
 5. Derive the toroidal interpolation bound and the strong dependence of energy solutions on the mollified coefficients. The checked comparison and limit theorems then apply.
 
@@ -69,6 +75,13 @@ The following analytic steps in the handwritten proof remain to be formalized.
 | `Cowling/AuxiliaryPDE.lean` | The file checks the actual spatial divergence-form equation and vanishing Neumann derivative for that profile, including the reaction coefficient computed from Cartesian diffusivity derivatives on and off the axis. |
 | `Cowling/Reduction.lean` | The file proves a conditional reduction from explicitly supplied analytic estimates to magnetic-energy decay. It also checks the combination of supplied uniform field and current estimates. |
 | `Cowling/Weak.lean` | The file proves capacity and cavity-pairing identities, the single-cavity Faraday balance, and passage of uniform energy decay to a strong limit. |
+| `Cowling/WeakBoundary.lean` | A regular interface has zero volume and the component geometry supplies smooth cavity cutoffs. |
+| `Cowling/WeakCalculus.lean` | Global integration by parts on smooth tests identifies the distributional gradient and curl pairings used in the cavity construction. |
+| `Cowling/WeakCavity.lean` | A global admissible test selects one cavity. Its moment obeys the integrated Faraday law, and the finite family obeys an energy bound. |
+| `Cowling/WeakGraph.lean` | The curl graph is closed, the field determines its current, and time averages are admissible tests. |
+| `Cowling/WeakForm.lean` | The physical Faraday form satisfies a uniform Gårding inequality and gives exact finite-increment energy identities. |
+| `Cowling/WeakTime.lean` | Forward time averages satisfy an exact energy chain rule and recover the original field and current at their respective continuity and Lebesgue times. |
+| `Cowling/WeakBarrier.lean` | The radial poloidal comparison profile has a positive uniform conductor rate and is superharmonic in vacuum. |
 | `Cowling/WeakEnergy.lean` | The file proves comparison for weak energy profiles, absorption, domination of the regularization defect and a conditional estimate for the coupled energies. |
 
 The precise list of audited declarations is in `Audit.lean`. The build and axiom

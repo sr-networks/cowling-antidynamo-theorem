@@ -10,7 +10,9 @@ Theorem 1 treats classical solutions. Theorem 2, in Section 8, gives existence, 
 
 ## Lean verification
 
-The project pins Lean 4.35.0 and a specific mathlib revision. Its recorded build and axiom audit cover 96 theorem declarations, including 13 in the weak-solution modules. Lean checks the integrated single-cavity flux identity, its independence from the conductor extension, comparison for absolutely continuous energy profiles, and passage of uniform decay to a strong limit. The full classical and weak PDE results remain formalization targets. [Formalization guide](outputs/cowling-lean/README.md) · [Weak theorem statement](outputs/cowling-lean/Cowling/Weak.lean) · [Verification record](outputs/cowling-lean/verification.json) · [Build and audit log](outputs/cowling-lean/verification.log)
+Lean constructs a global test field for each bounded vacuum cavity separated from the axis. For every finite-energy weak solution, it proves the integrated balance between the change in the cavity moment, conductor storage and electromotive forcing. It also bounds the sum of the projected cavity energies by the total magnetic energy. [Cavity proofs](outputs/cowling-lean/Cowling/WeakCavity.lean)
+
+The project also checks a bulk dissipation estimate, an energy identity for time-averaged fields, and the radial differential inequalities for the poloidal barrier. Uniform exponential decay for the original weak solution and existence and uniqueness for every compatible initial field remain open in Lean. The project pins Lean 4.35.0 and mathlib. [Formalization guide](outputs/cowling-lean/README.md) · [Weak theorem statement](outputs/cowling-lean/Cowling/Weak.lean) · [Verification record](outputs/cowling-lean/verification.json) · [Build and audit log](outputs/cowling-lean/verification.log)
 
 With Lean managed by Elan and Python 3 installed, run the verification from the repository root.
 

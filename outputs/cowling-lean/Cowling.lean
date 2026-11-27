@@ -9,6 +9,13 @@ public import Cowling.Reduction
 public import Cowling.AuxiliaryCounterexample
 public import Cowling.AuxiliaryPDE
 public import Cowling.Weak
+public import Cowling.WeakBarrier
+public import Cowling.WeakBoundary
+public import Cowling.WeakCalculus
+public import Cowling.WeakCavity
+public import Cowling.WeakForm
+public import Cowling.WeakGraph
+public import Cowling.WeakTime
 public import Cowling.WeakEnergy
 
 @[expose] public section
