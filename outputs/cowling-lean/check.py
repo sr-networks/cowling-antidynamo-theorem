@@ -134,7 +134,9 @@ def main() -> int:
         "#check Cowling.NoteTheorem1Target",
         "#check Cowling.EnergyAnalyticEstimates",
         "example : Cowling.Weak.WellPosednessTarget := Cowling.Weak.weak_well_posedness",
-        "#check Cowling.Weak.WeakEnergyTheoremTarget",
+        "example : Cowling.Weak.WeakEnergyTheoremTarget := Cowling.Weak.weak_energy_theorem",
+        "example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTarget :=",
+        "  Cowling.Weak.weak_theorem_two",
         "",
     ]
     audit.extend(f"#print axioms {name}" for name in names)
@@ -185,9 +187,10 @@ def main() -> int:
         "axioms": sorted(axioms),
         "contains_sorryAx": False,
         "full_cowling_pde_theorem_proved": False,
+        "classical_theorem1_proved": False,
         "weak_well_posedness_proved": True,
-        "weak_energy_pde_theorem_proved": False,
-        "status": "Partial formalization with explicit analytic hypotheses and unproved targets.",
+        "weak_energy_pde_theorem_proved": True,
+        "status": "Theorem 2 is proved for the global finite-energy Faraday problem. The classical Theorem 1 remains open in Lean.",
         "theorems": names,
         "source_sha256": {
             str(path.relative_to(PROJECT)): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -196,7 +199,7 @@ def main() -> int:
     }
     (PROJECT / "verification.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"PASS: build and axiom audit for {len(names)} theorems.")
-    print("The classical and weak PDE targets still have outstanding analytic proofs in Lean.")
+    print("Lean checked both statements of Theorem 2. The classical Theorem 1 remains open.")
     return 0
 
 

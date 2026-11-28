@@ -21,6 +21,19 @@ def toroidalRemainderDensity {G : Set (E 3)} (W : ToroidalTestWeight G) (ε : �
 def toroidalDriftDefect {G : Set (E 3)} (W : ToroidalTestWeight G) (ε : ℝ) (b : Field) :=
   ∫ x in G, W.value x*massCurvature ε (toroidalAmplitude x (b x))*‖azimuthalPart x (b x)‖^2
 
+/-- The regularized transport error is spatially integrable for every
+finite-energy field, at each positive regularization scale. -/
+theorem toroidal_drift_integrable {G : Set (E 3)} (W : ToroidalTestWeight G) {ε : ℝ} (he : 0 < ε) (b : Field) :
+    IntegrableOn (fun x => W.value x*massCurvature ε (toroidalAmplitude x (b x))*‖azimuthalPart x (b x)‖^2) G := by
+  let C := circulationProduct (massCurvature ε) (mass_multipliers he).2.1 (mass_multipliers he).2.2 b (azimuthalProjection b)
+  apply (L2.integrable_inner (𝕜 := ℝ) (azimuthalProjection b) (weightProduct W C)).integrableOn.congr
+  filter_upwards [ae_restrict_of_ae (s := G) (weightProduct_ae W C),
+    ae_restrict_of_ae (s := G) (boundedFieldProduct_ae _ ((mass_multipliers he).2.1.measurable.comp (toroidalAmplitude_measurable b))
+      (fun x => (mass_multipliers he).2.2 (toroidalAmplitude x (b x))) (azimuthalProjection b)),ae_restrict_of_ae (s := G) (azimuthalProjection_ae b)] with x hx hy hb
+  change C x = _ at hy
+  rw [hx,hy,hb,real_inner_smul_right,real_inner_smul_right,real_inner_self_eq_norm_sq]
+  simp only [Function.comp_apply]; ring
+
 /-- Both remaining physical terms are spatially integrable for almost every time.
 Their sum gives the induction power bound after the toroidal drift is absorbed. -/
 theorem solution_spatial_toroidal_remainder {G : Set (E 3)} (geo : Geometry G) (W : ToroidalTestWeight G)
@@ -65,15 +78,7 @@ theorem solution_spatial_toroidal_remainder {G : Set (E 3)} (geo : Geometry G) (
   have hP : IntegrableOn P G := (L2.integrable_inner (𝕜 := ℝ) E (weightedToroidalCurrent W he b j)).integrableOn.congr
     (heq.mono (fun x h => congrArg (fun z => inner ℝ z ((weightedToroidalCurrent W he b j) x)) h))
   have hD : IntegrableOn D G := (L2.integrable_inner (𝕜 := ℝ) j K).integrableOn.congr (ae_restrict_of_ae (toroidalJoule_density W he b j))
-  have hZ : IntegrableOn Z G := by
-    let C := circulationProduct (massCurvature ε) (mass_multipliers he).2.1 (mass_multipliers he).2.2 b (azimuthalProjection b)
-    apply (L2.integrable_inner (𝕜 := ℝ) (azimuthalProjection b) (weightProduct W C)).integrableOn.congr
-    filter_upwards [ae_restrict_of_ae (s := G) (weightProduct_ae W C),
-      ae_restrict_of_ae (s := G) (boundedFieldProduct_ae _ ((mass_multipliers he).2.1.measurable.comp (toroidalAmplitude_measurable b))
-        (fun x => (mass_multipliers he).2.2 (toroidalAmplitude x (b x))) (azimuthalProjection b)),ae_restrict_of_ae (s := G) (azimuthalProjection_ae b)] with x hx hy hb
-    change C x = _ at hy
-    rw [hx,hy,hb,real_inner_smul_right,real_inner_smul_right,real_inner_self_eq_norm_sq]
-    dsimp [Z]; ring
+  have hZ : IntegrableOn Z G := toroidal_drift_integrable W he b
   refine ⟨hf,?_⟩
   change (∫ x in G, P x)+(η₀/2)*toroidalJoule W he b j ≤ (∫ x in G, f x)+k*(∫ x in G, Z x)
   rw [toroidalJoule_conductor geo.isOpen.measurableSet W he hg]

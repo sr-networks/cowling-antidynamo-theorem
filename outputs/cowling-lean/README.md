@@ -1,6 +1,6 @@
 # Cowling's theorem in Lean
 
-This project contains a **partial, executable Lean formalization** of the classical and finite-energy weak results in `cowling-energy-proof.tex`. The note gives a handwritten proof of each theorem. The full PDE statements remain open formal targets in Lean.
+Lean proves **Theorem 2** of `cowling-energy-proof.tex` for the global Faraday problem. It gives existence and uniqueness for every compatible axisymmetric initial field and uniform exponential decay of the total magnetic energy. The classical Theorem 1, including its pointwise field and current estimates, is partially formalized. [Statement and proof](Cowling/WeakEnergyTheorem.lean)
 
 The project uses Lean **4.35.0** and mathlib commit
 `56a005855ea17e0b0958f73ec801ae140b0a1679`, which is the mathlib `v4.35.0` release.
@@ -43,7 +43,7 @@ Section 8 of the research note states a uniform estimate for the total magnetic 
 
 `Cowling/Weak.lean` represents magnetic fields and currents in mathlib's whole-space, vector-valued L² space. The predicate `CurlGraph` tests global divergence and curl using compactly supported smooth functions. The predicate `Solution` pairs the induction equation with every field in this graph. Its time pairing includes the vacuum. The geometry and coefficient predicates specify regular level-set boundaries, vacuum components, axial rotations, ellipticity and distributional spatial derivative bounds. They do not refer to a decay estimate.
 
-The proposition `Cowling.Weak.WeakEnergyTheoremTarget` places the decay constants before the coefficients, initial fields and solutions. This encodes uniformity over data with the same geometry and bounds. The separate proposition `Cowling.Weak.WellPosednessTarget` specifies existence and uniqueness for compatible L² initial fields. The kernel checks `weak_well_posedness` against the full existence and uniqueness statement. The uniform total-energy decay target remains open.
+The proposition `Cowling.Weak.WeakEnergyTheoremTarget` places the decay constants before the coefficients, initial fields and solutions. This encodes uniformity over data with the same geometry and bounds. The separate proposition `Cowling.Weak.WellPosednessTarget` specifies existence and uniqueness for compatible L² initial fields. The audit checks `weak_theorem_two` against the conjunction of these two propositions. [Formal hypotheses and statements](Cowling/Weak.lean) · [Proof](Cowling/WeakEnergyTheorem.lean)
 
 Lean constructs a unique global weak solution for every initial field in the $L^2(\mathbb R^3)$ closure of the magnetic fields in the curl graph. The coefficients can vary measurably in time. The construction proves coercivity for the physical Faraday form, solves the integrated time equation by Hilbert-space duality, and recovers a magnetic field that is continuous in the whole-space energy norm at both endpoints of each interval. The resulting solution satisfies the original integrated Faraday law for every global test, including tests with nonzero cavity circulation. Every existing solution has initial data in this closure, so its initial field can be used with any other admissible coefficients. Every distributionally compatible datum belongs to this closure, including fields with tangential jumps at the initial time. A smooth deformation moves the entire closed exterior into open vacuum. Mollification at a common clearance scale and pullback as a differential one-form produce smooth fields whose curl vanishes outside the conductor. The fields converge in whole-space magnetic norm, and solenoidal projection preserves their curl and contracts their distance to the initial datum. The density argument works for arbitrary compatible fields. [Global evolution](Cowling/WeakGlobalExistence.lean) · [Wall deformation](Cowling/WeakVacuumDeformation.lean) · [Magnetic pullback](Cowling/WeakMagneticPullback.lean) · [Initial density and well-posedness](Cowling/WeakInitialApproximation.lean)
 
@@ -144,7 +144,9 @@ For the unsigned toroidal circulation $N(t)=\int_{\mathbb R^3}|\rho B_\phi(t)|\,
 \]
 when the currents at the endpoints represent the global distributional curls. The integral defining $N$ includes each cavity circulation. The rotational source on the right has a finite time integral bounded by a constant times $\|B(0)\|_2$. Together with interpolation and the energy identity this proves $\|B(t)\|_2^2\le K\|B(0)\|_2^2$ for every $t\ge0$ under the full coefficient hypotheses. A separate theorem proves the desired exponential decay of total energy as soon as $N(t)^2$ has a uniform exponential bound for almost every $t\ge1$. [Unsigned circulation balance](Cowling/WeakCirculationBalance.lean) · [Reduction to circulation decay](Cowling/WeakToroidalEnergyClosure.lean) · [Uniform total magnetic energy bound](Cowling/WeakUniformMagneticEnergy.lean)
 
-The remaining conclusion of Theorem 2 is a uniform strictly positive rate of decay for total magnetic energy under arbitrary allowed meridional transport and diffusivity. One sufficient condition is exponential decay of the unsigned toroidal circulation, including all cavity storage. The existing all-cavity balance bounds the increase of that circulation by the meridional forcing. [Circulation balance](Cowling/WeakCirculationBalance.lean) · [Reduction to circulation decay](Cowling/WeakToroidalEnergyClosure.lean)
+The proof of full energy decay tests the global Faraday law at the circulation scales $h=1,1/2,1/4,\ldots$. Each test includes the conductor and every cavity. Away from the axis the sum of the scaled transport errors is bounded independently of the number of scales. Near the axis the current of each test controls its error. Summing the time identities gives a bound on the integrated diffusion whose linear growth coefficient is independent of the number of tests. [Sum over scales](Cowling/WeakToroidalScales.lean) · [Control near the axis](Cowling/WeakScaleDissipation.lean) · [Time balance](Cowling/WeakScaleTimeBalance.lean)
+
+Interpolation recovers the toroidal energy from each test and an arbitrarily small multiple of the current energy. Averaging these bounds over sufficiently many scales gives arbitrarily small long-time mean total energy, uniformly on the unit ball of initial data. The uniform energy bound after a restart then gives a common time at which the energy has fallen by half. Iteration proves the exponential estimate at every nonnegative time, with constants depending only on the geometry, ellipticity and uniform coefficient bounds. [Interpolation](Cowling/WeakScaleInterpolation.lean) · [Half-life and iteration](Cowling/WeakDecayIteration.lean) · [Theorem 2](Cowling/WeakEnergyTheorem.lean)
 
 ## What has a Lean proof
 
@@ -201,7 +203,7 @@ hypothesis of the handwritten theorem or of Kaiser and Tilgner's paper.
 
 ## Analytic proofs that remain for the classical theorem
 
-The following work is required before this becomes a Lean proof of Cowling's theorem.
+The following steps in the manuscript’s classical proof remain to be formalized for Theorem 1.
 
 1. The transmission maximum principle and scalar barrier estimate must be proved.
 2. The global energy identities, including cancellation at interfaces and the
@@ -227,9 +229,9 @@ full field and full current under common constants. It is not the missing
 regularity proof.
 
 No local declaration uses `axiom`, `sorry` or `admit` to fill these gaps. The gaps
-remain explicit hypotheses or unproved target propositions. Consequently a clean
-axiom audit is useful but does **not** establish that the full PDE theorem has
-been formalized.
+remain explicit hypotheses or unproved target propositions for Theorem 1. The
+separate finite-energy Theorem 2 has a proof from its geometry and coefficient
+hypotheses.
 
 ## Details that matter for fidelity
 

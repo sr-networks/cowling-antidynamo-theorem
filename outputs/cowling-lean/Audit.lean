@@ -6,7 +6,9 @@ import Cowling
 #check Cowling.NoteTheorem1Target
 #check Cowling.EnergyAnalyticEstimates
 example : Cowling.Weak.WellPosednessTarget := Cowling.Weak.weak_well_posedness
-#check Cowling.Weak.WeakEnergyTheoremTarget
+example : Cowling.Weak.WeakEnergyTheoremTarget := Cowling.Weak.weak_energy_theorem
+example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTarget :=
+  Cowling.Weak.weak_theorem_two
 
 #print axioms Cowling.AuxiliaryPDE.divergence_eta_gradient_p5
 #print axioms Cowling.AuxiliaryPDE.divergence_zero
@@ -71,6 +73,7 @@ example : Cowling.Weak.WellPosednessTarget := Cowling.Weak.weak_well_posedness
 #print axioms Cowling.Weak.PoloidalDiffusionScale.pivotMap_ae
 #print axioms Cowling.Weak.PoloidalDiffusionScale.posPart
 #print axioms Cowling.Weak.Solution.after
+#print axioms Cowling.Weak.Solution.scale
 #print axioms Cowling.Weak.ac_damped_comparison
 #print axioms Cowling.Weak.ac_forced_energy_bound
 #print axioms Cowling.Weak.admissible_after
@@ -161,10 +164,14 @@ example : Cowling.Weak.WellPosednessTarget := Cowling.Weak.weak_well_posedness
 #print axioms Cowling.Weak.circulationProduct_continuous
 #print axioms Cowling.Weak.circulationProduct_smul
 #print axioms Cowling.Weak.circulationProduct_zero
+#print axioms Cowling.Weak.circulationScale_pos
+#print axioms Cowling.Weak.circulationScale_succ
 #print axioms Cowling.Weak.circulationTest_apply
 #print axioms Cowling.Weak.circulationTest_gradient
 #print axioms Cowling.Weak.circulationTest_vacuum_sum
+#print axioms Cowling.Weak.circulation_amplitude_bound
 #print axioms Cowling.Weak.circulation_chain_derivatives
+#print axioms Cowling.Weak.circulation_mode_symmetry
 #print axioms Cowling.Weak.circulation_of_mode
 #print axioms Cowling.Weak.circulation_partials
 #print axioms Cowling.Weak.coefficient_residual_convergence
@@ -276,6 +283,7 @@ example : Cowling.Weak.WellPosednessTarget := Cowling.Weak.weak_well_posedness
 #print axioms Cowling.Weak.exists_weak_transmission_barrier
 #print axioms Cowling.Weak.exponential_interval_balance
 #print axioms Cowling.Weak.exponential_interval_memLp
+#print axioms Cowling.Weak.exponential_of_uniform_half_life
 #print axioms Cowling.Weak.exteriorProfile_first
 #print axioms Cowling.Weak.exteriorProfile_growth
 #print axioms Cowling.Weak.exteriorProfile_slope
@@ -562,6 +570,9 @@ example : Cowling.Weak.WellPosednessTarget := Cowling.Weak.weak_well_posedness
 #print axioms Cowling.Weak.regularizedPoloidalJet_ae
 #print axioms Cowling.Weak.regularizedPoloidalJet_core
 #print axioms Cowling.Weak.regularizedPoloidalJet_tendsto
+#print axioms Cowling.Weak.regularized_test_coercivity
+#print axioms Cowling.Weak.regularized_test_first_moment
+#print axioms Cowling.Weak.regularized_test_interpolation
 #print axioms Cowling.Weak.regularized_trace_energy
 #print axioms Cowling.Weak.rhoSquared3_measurable
 #print axioms Cowling.Weak.rhoSquared3_nonneg
@@ -598,12 +609,16 @@ example : Cowling.Weak.WellPosednessTarget := Cowling.Weak.weak_well_posedness
 #print axioms Cowling.Weak.scalarTestField_ae
 #print axioms Cowling.Weak.scalarTestField_inner
 #print axioms Cowling.Weak.scalar_torsion_field
+#print axioms Cowling.Weak.scaledDrift_halving
+#print axioms Cowling.Weak.scaledDrift_le_slope_sq
+#print axioms Cowling.Weak.scaledDrift_sum
 #print axioms Cowling.Weak.separable_diffusivity_of_profile
 #print axioms Cowling.Weak.separable_diffusivity_of_uniform
 #print axioms Cowling.Weak.shiftedEvolutionForm_pair
 #print axioms Cowling.Weak.shiftedField_continuous
 #print axioms Cowling.Weak.shiftedField_zero
 #print axioms Cowling.Weak.shrinking_time_average
+#print axioms Cowling.Weak.single_scale_time_balance
 #print axioms Cowling.Weak.smoothBoundary_volume_zero
 #print axioms Cowling.Weak.smoothField_approximation_radius
 #print axioms Cowling.Weak.smoothField_curl
@@ -737,6 +752,9 @@ example : Cowling.Weak.WellPosednessTarget := Cowling.Weak.weak_well_posedness
 #print axioms Cowling.Weak.stream_bound_of_fourth_moment
 #print axioms Cowling.Weak.stream_flux_primitive
 #print axioms Cowling.Weak.stronglyMeasurable_of_dense_inner
+#print axioms Cowling.Weak.summed_drift_integral
+#print axioms Cowling.Weak.summed_drift_pointwise
+#print axioms Cowling.Weak.summed_scale_time_balance
 #print axioms Cowling.Weak.supported_solenoidal_in_graph_closure
 #print axioms Cowling.Weak.switching_admissible
 #print axioms Cowling.Weak.switching_torsion_not_continuous
@@ -745,6 +763,7 @@ example : Cowling.Weak.WellPosednessTarget := Cowling.Weak.weak_well_posedness
 #print axioms Cowling.Weak.testPair_partial
 #print axioms Cowling.Weak.testPair_sub_left
 #print axioms Cowling.Weak.testPair_sub_right
+#print axioms Cowling.Weak.test_current_le_scaled_joule
 #print axioms Cowling.Weak.test_product_integrable
 #print axioms Cowling.Weak.timeCorrelation_continuous
 #print axioms Cowling.Weak.timeFuture_ae
@@ -784,6 +803,7 @@ example : Cowling.Weak.WellPosednessTarget := Cowling.Weak.weak_well_posedness
 #print axioms Cowling.Weak.toroidal_bulk_cavity_chain
 #print axioms Cowling.Weak.toroidal_bulk_cavity_damping
 #print axioms Cowling.Weak.toroidal_curvature_defect_limit
+#print axioms Cowling.Weak.toroidal_drift_integrable
 #print axioms Cowling.Weak.toroidal_first_moment
 #print axioms Cowling.Weak.toroidal_graph_support
 #print axioms Cowling.Weak.toroidal_interval_mass_estimate
@@ -816,11 +836,15 @@ example : Cowling.Weak.WellPosednessTarget := Cowling.Weak.weak_well_posedness
 #print axioms Cowling.Weak.unbounded_vacuum_meets_axis
 #print axioms Cowling.Weak.uniform_bulk_and_oriented_cavity_damping
 #print axioms Cowling.Weak.uniform_faraday_garding
+#print axioms Cowling.Weak.uniform_half_life_of_mean
 #print axioms Cowling.Weak.uniform_oriented_cavity_rate
 #print axioms Cowling.Weak.uniform_poloidal_barrier
 #print axioms Cowling.Weak.uniform_velocity_bound
 #print axioms Cowling.Weak.unitCavityField_norm_sq
 #print axioms Cowling.Weak.unit_circulation_profile
+#print axioms Cowling.Weak.unit_mass_quadratic_bound
+#print axioms Cowling.Weak.unit_mean_magnetic_energy
+#print axioms Cowling.Weak.unit_solution_energy_budget
 #print axioms Cowling.Weak.unit_toroidal_load_nonzero
 #print axioms Cowling.Weak.unit_weight_mass_limit
 #print axioms Cowling.Weak.unit_weight_remainder_bound
@@ -849,6 +873,7 @@ example : Cowling.Weak.WellPosednessTarget := Cowling.Weak.weak_well_posedness
 #print axioms Cowling.Weak.weak_energy_decay_mean_meridional_flow
 #print axioms Cowling.Weak.weak_energy_decay_small_meridional_flow
 #print axioms Cowling.Weak.weak_energy_of_unsigned_circulation
+#print axioms Cowling.Weak.weak_energy_theorem
 #print axioms Cowling.Weak.weak_meridional_decay_of_coefficient_approximation
 #print axioms Cowling.Weak.weak_meridional_energy_decay
 #print axioms Cowling.Weak.weak_meridional_energy_decay_general
@@ -856,6 +881,7 @@ example : Cowling.Weak.WellPosednessTarget := Cowling.Weak.weak_well_posedness
 #print axioms Cowling.Weak.weak_rotation_bulk
 #print axioms Cowling.Weak.weak_solution_of_graph_closure
 #print axioms Cowling.Weak.weak_solution_of_toroidal_initial
+#print axioms Cowling.Weak.weak_theorem_two
 #print axioms Cowling.Weak.weak_total_magnetic_energy_bounded
 #print axioms Cowling.Weak.weak_well_posedness
 #print axioms Cowling.Weak.weightCross_ae

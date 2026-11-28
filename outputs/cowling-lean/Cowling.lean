@@ -72,12 +72,13 @@ public import Cowling.WeakGeneralPoloidalBarrier
 public import Cowling.WeakUniformMagneticEnergy
 public import Cowling.WeakToroidalInitialDensity
 public import Cowling.WeakInitialApproximation
+public import Cowling.WeakEnergyTheorem
 
 @[expose] public section
 
 /-!
-This is a partial formalization of `cowling-energy-proof.tex`.
-The package proves meridional exponential decay and a uniform total-energy bound
-for every allowed weak solution, and existence and uniqueness for every compatible
-initial field. Uniform exponential decay of the full energy remains a target.
+The package proves Theorem 2 of `cowling-energy-proof.tex` for the global Faraday
+problem. Every compatible axisymmetric initial field has a unique weak solution,
+and every such solution satisfies a uniform exponential bound on its total energy.
+The classical pointwise field and current estimates in Theorem 1 remain open.
 -/

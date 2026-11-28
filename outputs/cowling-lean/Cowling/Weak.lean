@@ -14,7 +14,8 @@ public import Mathlib.Tactic.Ring
 The field and its current are elements of the actual whole-space real L² space.
 Distributional spatial derivatives are specified by testing smooth functions.
 The global time law admits tests that carry flux in a vacuum cavity.
-The two target propositions at the end specify the PDE results to be formalized.
+The two propositions at the end state Theorem 2. Their proofs are combined in
+`Cowling.Weak.weak_theorem_two` in the `WeakEnergyTheorem` module.
 -/
 
 noncomputable section
@@ -302,7 +303,7 @@ def WellPosednessTarget : Prop :=
     ∃ B J : ℝ → Field, B 0 = B₀ ∧ Solution G c B J ∧
       ∀ B' J', B' 0 = B₀ → Solution G c B' J' → EqOn B B' (Ici 0)
 
-/-- The open formal target puts the constants before the coefficient functions, solutions
+/-- The uniform decay statement puts the constants before the coefficient functions, solutions
 and initial fields, so it specifies uniform exponential stability in initial energy. -/
 def WeakEnergyTheoremTarget : Prop :=
   ∀ (G : Set (E 3)), Geometry G → ∀ (η₀ η₁ L : ℝ), 0 < η₀ → η₀ ≤ η₁ → 0 ≤ L →

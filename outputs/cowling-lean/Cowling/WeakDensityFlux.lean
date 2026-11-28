@@ -40,6 +40,28 @@ theorem smooth_circulation_density {ε : ℝ} (he : 0 < ε) {f l : E 3 → E 3}
   change densityFactor ε (A x)*A x = (densityFactor ε (A x)*Real.sqrt ((A x)^2+1^2))*(A x/Real.sqrt ((A x)^2+1^2))
   field_simp [(Real.sqrt_pos.mpr (hp x)).ne']
 
+/-- Every physical mode obtained by applying a scalar function to the circulation
+of an axisymmetric field is itself axisymmetric and purely azimuthal. -/
+theorem circulation_mode_symmetry {b v : Field} {p : ℝ → ℝ} (ha : Axisymmetric b)
+    (hv : v =ᵐ[volume] fun x => p (toroidalAmplitude x (b x)) • unitCavityField x) :
+    Axisymmetric v ∧ azimuthalProjection v = v := by
+  constructor
+  · intro θ
+    filter_upwards [hv,(axialRotation_preserves_volume θ).quasiMeasurePreserving.ae (hv),ha θ] with x hx hy hrot
+    rw [hx,hy,hrot,(rotate_moments θ x (b x)).2]
+    change _ = axialRotation θ (_ • _)
+    rw [map_smul]; congr 1
+    have hρ : rhoSquared3 (rotate θ x) = rhoSquared3 x := by
+      simpa [rhoSquared3,horizontalMoment,pow_two] using (rotate_moments θ x x).1
+    change unitCavityField (rotate θ x) = rotate θ (unitCavityField x)
+    unfold unitCavityField; rw [hρ]; ext i; fin_cases i <;> simp [rotate,div_eq_mul_inv] <;> ring
+  · apply Lp.ext
+    filter_upwards [azimuthalProjection_ae v,hv] with x hvx hx
+    rw [hvx,hx]
+    have hu : unitCavityField x = (rhoSquared3 x)⁻¹ • rotationGenerator x := by
+      ext i; fin_cases i <;> simp [unitCavityField,rotationGenerator,div_eq_mul_inv] <;> ring
+    rw [hu,smul_smul,generator_azimuthal_fixed]
+
 /-- The regularized absolute circulation itself is an admissible graph field.
 Its global curl is the mass slope times the meridional current. -/
 theorem density_toroidal_graph {ε : ℝ} (he : 0 < ε) {G : Set (E 3)} {b j : Field}
@@ -92,21 +114,8 @@ theorem density_toroidal_graph {ε : ℝ} (he : 0 < ε) {G : Set (E 3)} {b j : F
   refine ⟨V b,K (b,j),⟨hh.solenoidal,hh.curl_eq,?_⟩,?_,?_,vcoef b,kcoef b j⟩
   · filter_upwards [ae_restrict_of_ae (s := Gᶜ) (kcoef b j),hg.vacuum] with x h hz
     simp [h,hz,azimuthalPart,toroidalAmplitude]
-  · intro θ
-    filter_upwards [vcoef b,(axialRotation_preserves_volume θ).quasiMeasurePreserving.ae (vcoef b),ha θ] with x hx hy hrot
-    rw [hx,hy,hrot,(rotate_moments θ x (b x)).2]
-    change _ = axialRotation θ (_ • _)
-    rw [map_smul]; congr 1
-    have hρ : rhoSquared3 (rotate θ x) = rhoSquared3 x := by
-      simpa [rhoSquared3,horizontalMoment,pow_two] using (rotate_moments θ x x).1
-    change unitCavityField (rotate θ x) = rotate θ (unitCavityField x)
-    unfold unitCavityField; rw [hρ]; ext i; fin_cases i <;> simp [rotate,div_eq_mul_inv] <;> ring
-  · apply Lp.ext
-    filter_upwards [azimuthalProjection_ae (V b),vcoef b] with x hv hx
-    rw [hv,hx]
-    have hu : unitCavityField x = (rhoSquared3 x)⁻¹ • rotationGenerator x := by
-      ext i; fin_cases i <;> simp [unitCavityField,rotationGenerator,div_eq_mul_inv] <;> ring
-    rw [hu,smul_smul,generator_azimuthal_fixed]
+  · exact (circulation_mode_symmetry ha (vcoef b)).1
+  · exact (circulation_mode_symmetry ha (vcoef b)).2
 
 /-- The physical angular coefficient of a unit-mode multiple includes precisely
 the inverse squared radius from the meridian mass measure. -/
