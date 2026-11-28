@@ -35,6 +35,18 @@ public import Cowling.WeakToroidalBalance
 public import Cowling.WeakToroidalTraces
 public import Cowling.WeakToroidalAxis
 public import Cowling.WeakToroidalWeight
+public import Cowling.WeakMeridionalProjection
+public import Cowling.WeakRotation
+public import Cowling.WeakStreamPrimitive
+public import Cowling.WeakSmoothRecovery
+public import Cowling.WeakSpatialSmoothing
+public import Cowling.WeakFieldRecovery
+public import Cowling.WeakPositiveTime
+public import Cowling.WeakConductorEvolution
+public import Cowling.WeakToroidalTime
+public import Cowling.WeakToroidalCurrent
+public import Cowling.WeakPhysicalToroidalMass
+public import Cowling.WeakVacuumCirculation
 
 @[expose] public section
 
