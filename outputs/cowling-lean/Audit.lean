@@ -219,6 +219,7 @@ import Cowling
 #print axioms Cowling.Weak.dilation_lintegral
 #print axioms Cowling.Weak.divergence_test_products
 #print axioms Cowling.Weak.emf_pair_joule_bound
+#print axioms Cowling.Weak.energy_bound_integrable_rate
 #print axioms Cowling.Weak.energy_from_component_inequalities
 #print axioms Cowling.Weak.energy_poloidal_ampere
 #print axioms Cowling.Weak.equivariant_meridian_components
@@ -709,6 +710,8 @@ import Cowling
 #print axioms Cowling.Weak.weakPoloidalBarrier_sqrt_bounds
 #print axioms Cowling.Weak.weak_cavity_entropy_flux
 #print axioms Cowling.Weak.weak_decay_of_scalar_observations
+#print axioms Cowling.Weak.weak_energy_bound_integrated_speed
+#print axioms Cowling.Weak.weak_energy_decay_mean_meridional_flow
 #print axioms Cowling.Weak.weak_energy_decay_small_meridional_flow
 #print axioms Cowling.Weak.weak_rotation_bulk
 #print axioms Cowling.Weak.weightCross_ae

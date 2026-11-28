@@ -117,6 +117,8 @@ On every allowed geometry the original interior bounds on angular velocity provi
 
 Lean proves exponential decay of the total magnetic energy for every existing weak solution with axisymmetric initial field when the meridional speed is at most $\eta_0/(4C_G)$ almost everywhere. The geometry determines $C_G\geq1$. The squared field norm, including the vacuum and all cavities, decays at rate $\eta_0/(2C_G^2)$ with a uniform prefactor multiplying the initial energy. Spatially variable diffusivity may depend measurably on time. The rotation can have any size within the prescribed coefficient bounds. [Small meridional flow theorem](Cowling/WeakMeridionalFlowDecay.lean) · [Geometry and component energy identities](Cowling/WeakComponentEnergy.lean)
 
+A stronger theorem allows large meridional speeds on parts of the evolution. Let $U(t)$ bound the meridional speed throughout the conductor almost everywhere, and suppose $\int_0^t U(r)^2\,dr\le F+\alpha t$ for every $t\geq0$, where $0\leq\alpha<\eta_0^2/C_G^2$. The entire magnetic energy then decays exponentially with rate $\tfrac12(\eta_0/C_G^2-\alpha/\eta_0)$. The allowance $F$ and the bound on differential rotation enter the prefactor. The proof uses a weighted sum of the two physical magnetic energies. [Decay under a time-averaged speed bound](Cowling/WeakMeanFlowDecay.lean)
+
 For unrestricted meridional flow, every $\varepsilon>0$ admits a constant $C_{\varepsilon,G}$ such that the entire toroidal energy satisfies
 \[
  \|B_\phi\|_2^2\leq\varepsilon\|J_m\|_2^2+C_{\varepsilon,G}N^2,\qquad

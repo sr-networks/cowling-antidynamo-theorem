@@ -64,6 +64,7 @@ public import Cowling.WeakPoloidalIdentification
 public import Cowling.WeakPoloidalBarrierTime
 public import Cowling.WeakCoefficientLimit
 public import Cowling.WeakScalarEnergyClosure
+public import Cowling.WeakMeanFlowDecay
 
 @[expose] public section
 

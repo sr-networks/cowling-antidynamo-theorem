@@ -1,9 +1,9 @@
 {
-  "checked_at_utc": "2026-11-28T20:57:14.472639+00:00",
+  "checked_at_utc": "2026-11-28T21:02:05.222102+00:00",
   "lean": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
   "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
   "build_passed": true,
-  "audited_theorem_count": 755,
+  "audited_theorem_count": 758,
   "axioms": [
     "Classical.choice",
     "Quot.sound",
@@ -225,6 +225,7 @@
     "Cowling.Weak.dilation_lintegral",
     "Cowling.Weak.divergence_test_products",
     "Cowling.Weak.emf_pair_joule_bound",
+    "Cowling.Weak.energy_bound_integrable_rate",
     "Cowling.Weak.energy_from_component_inequalities",
     "Cowling.Weak.energy_poloidal_ampere",
     "Cowling.Weak.equivariant_meridian_components",
@@ -715,6 +716,8 @@
     "Cowling.Weak.weakPoloidalBarrier_sqrt_bounds",
     "Cowling.Weak.weak_cavity_entropy_flux",
     "Cowling.Weak.weak_decay_of_scalar_observations",
+    "Cowling.Weak.weak_energy_bound_integrated_speed",
+    "Cowling.Weak.weak_energy_decay_mean_meridional_flow",
     "Cowling.Weak.weak_energy_decay_small_meridional_flow",
     "Cowling.Weak.weak_rotation_bulk",
     "Cowling.Weak.weightCross_ae",
@@ -771,8 +774,8 @@
     "Cowling.uniformExpBounds_common_constants"
   ],
   "source_sha256": {
-    "Cowling.lean": "7d9a56b72e7d61c5d158a2c3c1873eb5cf556f186df547556ae90c64c974a555",
-    "Audit.lean": "da1f8b3063aa727b43cd9682713078776b5f2f945b1d847e482d7f1f54e5f66c",
+    "Cowling.lean": "3ada9007cb3289ff4cbcb2fc446a59d71b6d30b61e6626543b1f966b3eb9420a",
+    "Audit.lean": "67e72ae6f03928596c0bb8e9e3d2abac82113b6eb312ed90c2f9bb0a3fdce132",
     "Cowling/AuxiliaryCounterexample.lean": "c0307f78ec1df4c8d82ef540005d0070322ca85e2522e6bf03d867db386d32f9",
     "Cowling/AuxiliaryPDE.lean": "1fe56215df3d0c4c5891c0c4e7333fa432f918ebaaab75ea31b1aeed1a3c05ae",
     "Cowling/Decay.lean": "51851af9cb6f2ffbac38d4c0cd6bae5455722499035e8eca72d5358a8a7959ac",
@@ -810,6 +813,7 @@
     "Cowling/WeakGraph.lean": "316601555d14e61644a3a39920f095d156385b086bc15227eb9b0957eb44d6fa",
     "Cowling/WeakInitialWindow.lean": "87a609b0a68668df9635fd4c2116e3af77c7982a4322708036d556edf4c84bf5",
     "Cowling/WeakInteriorExtension.lean": "1694890b1c4a03e41d716131241db3768f6e4f9826e812e4586a2444fc0b3d19",
+    "Cowling/WeakMeanFlowDecay.lean": "95609996580f0a5e706a8db21d7bf9c6b39e140f58a33a5c0a4e8f1f1a6f7ad6",
     "Cowling/WeakMeridian.lean": "0ceb9a0d30834aeca740fb2971acd7f2f556fb284d69a29538d2bbd5624402c2",
     "Cowling/WeakMeridianPotential.lean": "f8312e1b9775dd26625ea8b939a18e817be2b496ce774926f2bd2bde12b25d6c",
     "Cowling/WeakMeridionalCurl.lean": "b03ec686886e7dab863ccc199bc0bf8715acdd61f09effcfe41503e6cc129aa9",
