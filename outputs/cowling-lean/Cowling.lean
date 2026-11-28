@@ -21,8 +21,18 @@ public import Cowling.WeakTransmission
 public import Cowling.WeakMeridian
 public import Cowling.WeakBarrierEnergy
 public import Cowling.WeakPoloidalTests
+public import Cowling.WeakPotential
+public import Cowling.WeakPoloidalRecovery
+public import Cowling.WeakPositivePart
+public import Cowling.WeakMeridionalCurl
+public import Cowling.WeakPoloidalDensity
+public import Cowling.WeakCylindrical
+public import Cowling.WeakMeridianPotential
+public import Cowling.WeakPoloidalAmpere
 public import Cowling.WeakToroidalMass
 public import Cowling.WeakToroidalFlux
+public import Cowling.WeakToroidalBalance
+public import Cowling.WeakToroidalTraces
 public import Cowling.WeakToroidalAxis
 public import Cowling.WeakToroidalWeight
 
