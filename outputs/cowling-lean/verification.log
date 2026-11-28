@@ -2,8 +2,7 @@ $ lake env lean --version
 Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 
 $ lake build
-✔ [3864/3866] Built Cowling.WeakPoloidalBarrierTime (9.6s)
-✔ [3865/3866] Built Cowling (3.5s)
+✔ [3865/3866] Built Cowling (5.6s)
 Build completed successfully (3866 jobs).
 
 $ lake env lean Audit.lean
@@ -114,6 +113,7 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.boundedFieldProduct_memLp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.bounded_angular_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.bounded_diffusivity_representative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.bounded_field_time_translations' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.bounded_generator_memLp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.bounded_region_norm_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.cartesian_linear_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -357,6 +357,8 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.normalizedCavityMoment_of_component' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.null_near_regular_level' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.openMeridianConductor_isOpen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.oscillating_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.oscillating_torsion_not_boundedVariation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.pair_selecting_cavity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.pair_selecting_cavity_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.parallelSum_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -482,8 +484,10 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.rotation_orbit_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.rotation_shear_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.rotation_slice_approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.scalarDiffusivity_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.scalarTestField_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.scalarTestField_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.scalar_torsion_field' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.shiftedField_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.shiftedField_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.shrinking_time_average' depends on axioms: [propext, Classical.choice, Quot.sound]

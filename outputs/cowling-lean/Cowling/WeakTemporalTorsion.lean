@@ -197,4 +197,46 @@ theorem admissible_measurable_signed_weight {G : Set (E 3)} (geo : Geometry G)
     hg hr hp (heq ▸ hu),?_⟩
   exact fun hv hrot _ hε => torsion_diffusion_of_representative geo hs hbound ht hu hv hrot hε
 
+/-- Every strongly measurable and uniformly bounded physical field has
+mean-square continuous time translations on compact intervals. This applies
+to both the field and the curl of the general measurable torsion family. -/
+theorem bounded_field_time_translations {f : ℝ → Field} (hm : StronglyMeasurable f) {C : ℝ}
+    (hb : ∀ t, ‖f t‖ ≤ C) (s T : ℝ) :
+    Tendsto (fun h => ∫ t in Icc s T, ‖f (t+h)-f t‖^2) (𝓝 0) (𝓝 0) := by
+  let D := Icc (s-1) (T+1)
+  have hD : MeasurableSet D := measurableSet_Icc
+  have hi : MemLp (D.indicator f) 2 volume := (memLp_indicator_iff_restrict hD.nullMeasurableSet).mpr
+    (MemLp.of_bound hm.aestronglyMeasurable C (ae_of_all _ hb))
+  let v : TimeField := hi.toLp _
+  have hv : v =ᵐ[volume] D.indicator f := hi.coeFn_toLp
+  have hzero : timeTranslate v 0 = v := by
+    apply Lp.ext
+    filter_upwards [Lp.coeFn_compMeasurePreserving v (measurePreserving_add_right volume 0)] with t ht
+    exact ht.trans (by simp)
+  have hlim : Tendsto (fun h => ‖timeTranslate v h-v‖^2) (𝓝 0) (𝓝 0) := by
+    have hc : Continuous (fun h : ℝ => ‖timeTranslate v h-v‖^2) := by
+      have hv' := timeTranslate_continuous v
+      fun_prop
+    simpa only [hzero,sub_self,norm_zero,zero_pow (by decide : 2 ≠ 0)] using hc.tendsto 0
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
+    (.of_forall (fun h => integral_nonneg (fun _ => sq_nonneg _)))
+  filter_upwards [Ioo_mem_nhds (by norm_num : (-1:ℝ) < 0) (by norm_num : (0:ℝ) < 1)] with h hh
+  let z := timeTranslate v h-v
+  have hz : z =ᵐ[volume] fun t => v (t+h)-v t :=
+    (Lp.coeFn_sub _ _).trans ((Lp.coeFn_compMeasurePreserving v (measurePreserving_add_right volume h)).sub Filter.EventuallyEq.rfl)
+  have he : (∫ t in Icc s T, ‖f (t+h)-f t‖^2) = ∫ t in Icc s T, ‖z t‖^2 := by
+    apply integral_congr_ae
+    filter_upwards [ae_restrict_mem measurableSet_Icc,ae_restrict_of_ae (s := Icc s T) hv,
+      ae_restrict_of_ae (s := Icc s T) ((measurePreserving_add_right volume h).quasiMeasurePreserving.ae hv),
+      ae_restrict_of_ae (s := Icc s T) hz] with t ht h₁ h₂ h₃
+    have hD₁ : t ∈ D := ⟨by linarith [ht.1],by linarith [ht.2]⟩
+    have hD₂ : t+h ∈ D := ⟨by linarith [ht.1,hh.1],by linarith [ht.2,hh.2]⟩
+    change v (t+h) = _ at h₂
+    rw [h₃,h₁,h₂,indicator_of_mem hD₁,indicator_of_mem hD₂]
+  rw [he]
+  have hi' := (memLp_two_iff_integrable_sq_norm (Lp.memLp z).aestronglyMeasurable).mp (Lp.memLp z)
+  apply (setIntegral_le_integral hi' (ae_of_all _ (fun t => sq_nonneg ‖z t‖))).trans_eq
+  simp_rw [←real_inner_self_eq_norm_sq]
+  exact (L2.inner_def z z).symm
+
 end Cowling.Weak

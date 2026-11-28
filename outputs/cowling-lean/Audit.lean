@@ -110,6 +110,7 @@ import Cowling
 #print axioms Cowling.Weak.boundedFieldProduct_memLp
 #print axioms Cowling.Weak.bounded_angular_recovery
 #print axioms Cowling.Weak.bounded_diffusivity_representative
+#print axioms Cowling.Weak.bounded_field_time_translations
 #print axioms Cowling.Weak.bounded_generator_memLp
 #print axioms Cowling.Weak.bounded_region_norm_integral
 #print axioms Cowling.Weak.cartesian_linear_apply
@@ -353,6 +354,8 @@ import Cowling
 #print axioms Cowling.Weak.normalizedCavityMoment_of_component
 #print axioms Cowling.Weak.null_near_regular_level
 #print axioms Cowling.Weak.openMeridianConductor_isOpen
+#print axioms Cowling.Weak.oscillating_admissible
+#print axioms Cowling.Weak.oscillating_torsion_not_boundedVariation
 #print axioms Cowling.Weak.pair_selecting_cavity
 #print axioms Cowling.Weak.pair_selecting_cavity_moment
 #print axioms Cowling.Weak.parallelSum_bounds
@@ -478,8 +481,10 @@ import Cowling
 #print axioms Cowling.Weak.rotation_orbit_derivative
 #print axioms Cowling.Weak.rotation_shear_parts
 #print axioms Cowling.Weak.rotation_slice_approximation
+#print axioms Cowling.Weak.scalarDiffusivity_admissible
 #print axioms Cowling.Weak.scalarTestField_ae
 #print axioms Cowling.Weak.scalarTestField_inner
+#print axioms Cowling.Weak.scalar_torsion_field
 #print axioms Cowling.Weak.shiftedField_continuous
 #print axioms Cowling.Weak.shiftedField_zero
 #print axioms Cowling.Weak.shrinking_time_average
