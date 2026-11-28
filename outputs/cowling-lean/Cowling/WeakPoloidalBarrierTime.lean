@@ -446,6 +446,62 @@ theorem piecewiseSeparable_of_uniform {G : Set (E 3)} {v : Coefficients} {a : �
   apply piecewiseSeparable_of_profile w
   simpa [w] using h
 
+/-- A local comparison can be restarted at consecutive profile changes. Once
+it holds in the conductor, the global Ampère identity gives the ordering in
+the vacuum, including each cavity, at every time. -/
+theorem poloidal_comparison_on_subintervals {G : Set (E 3)} (geo : Geometry G) {a M L : ℝ}
+    (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L) {v : Coefficients} (hv : Admissible G v a M L)
+    {B J} (sol : Solution G v B J) (hrot : Axisymmetric (B 0)) {u : ℝ → poloidalEnergySpace}
+    (huc : ContinuousOn u (Ici 0)) (hcurl : ∀ t ≥ 0, cylindricalCurl (u t) = meridionalProjection (B t))
+    (H : poloidalEnergySpace) {k c rate : ℝ} (hrep : RepresentsPoloidalJet (fun y => transmissionBarrier k c y.1 y.2) H.val)
+    (hform : ∀ p ∈ positivePoloidalTests, 0 ≤ poloidalJetPair H.val p)
+    (step : ℝ → ℝ → Prop)
+    (cover : ∀ s t : ℝ, 0 ≤ s → s ≤ t → Relation.ReflTransGen (fun l r => l ≤ r ∧ step l r) s t)
+    (localOrder : ∀ l r sign A : ℝ, 0 ≤ l → l ≤ r → 0 ≤ A → step l r →
+      let R := poloidalRestriction geo
+      positiveEnergy (sign • R (u l).val-A • R H.val) = 0 →
+      positiveEnergy (sign • R (u r).val-(A*Real.exp (-rate*(r-l))) • R H.val) = 0) :
+    ∀ s sign A : ℝ, 0 ≤ s → 0 ≤ A →
+      (∀ᵐ x ∂volume.restrict G, sign*poloidalValue (u s).val (radiusHeight x) ≤ A*transmissionBarrier k c (radiusHeight x).1 (radiusHeight x).2) →
+      ∀ t ≥ s, ∀ᵐ y ∂volume.restrict meridianHalf,
+        sign*poloidalValue (u t).val y ≤ A*Real.exp (-rate*(t-s))*transmissionBarrier k c y.1 y.2 := by
+  intro s sign A hs hA hinit t ht
+  have hval : poloidalValue H.val =ᵐ[volume.restrict meridianHalf] fun y => transmissionBarrier k c y.1 y.2 := by
+    filter_upwards [hrep 2,ae_restrict_mem isOpen_meridianHalf.measurableSet] with y hy hh
+    change H.val 2 y = _ / Real.sqrt y.1 at hy
+    rw [poloidalValue,hy]; field_simp [(Real.sqrt_pos.mpr (show 0 < y.1 from hh)).ne']
+  let R := poloidalRestriction geo
+  have hstart : positiveEnergy (sign • R (u s).val-A • R H.val) = 0 := by
+    rw [←map_smul,←map_smul,←map_sub,conductor_positive_energy_zero]
+    filter_upwards [hinit,ae_restrict_of_ae (s := G) (radiusHeight_quasi.ae hval),
+      ae_restrict_of_ae (s := G) (radiusHeight_quasi.ae (Lp.coeFn_sub (sign • (u s).val 2) (A • H.val 2))),
+      ae_restrict_of_ae (s := G) (radiusHeight_quasi.ae (Lp.coeFn_smul sign ((u s).val 2))),
+      ae_restrict_of_ae (s := G) (radiusHeight_quasi.ae (Lp.coeFn_smul A (H.val 2)))] with x hi hh hsub h₁ h₂
+    change Real.sqrt (radiusHeight x).1*((sign • (u s).val 2-A • H.val 2) (radiusHeight x)) ≤ 0
+    rw [hsub,Pi.sub_apply,h₁,h₂,Pi.smul_apply,Pi.smul_apply,smul_eq_mul,smul_eq_mul]
+    rw [←hh] at hi; dsimp [poloidalValue] at hi; nlinarith only [hi]
+  let m := fun z => A*Real.exp (-rate*(z-s))
+  have hor z (hz : z ∈ Icc s (t+1)) : positiveEnergy (R (sign • (u z).val-m z • H.val)) = 0 := by
+    have hchain := cover s z hs hz.1
+    have order : s ≤ z ∧ positiveEnergy (sign • R (u z).val-m z • R H.val) = 0 := by
+      clear hz
+      induction hchain with
+      | refl => exact ⟨le_rfl,by simpa only [m,sub_self,mul_zero,Real.exp_zero,mul_one] using hstart⟩
+      | @tail l r _ hstep ih =>
+        obtain ⟨hlr,hw⟩ := hstep
+        have he := localOrder l r sign (m l) (hs.trans ih.1) hlr (mul_nonneg hA (Real.exp_pos _).le) hw ih.2
+        have hscale : m l * Real.exp (-rate*(r-l)) = m r := by
+          dsimp [m]; rw [mul_assoc,←Real.exp_add]; congr 2; ring
+        rw [hscale] at he
+        exact ⟨ih.1.trans hlr,he⟩
+    simpa only [map_sub,map_smul] using order.2
+  have he := poloidal_order_in_vacuum geo ha hM hL hv sol hrot huc hcurl H hform sign hs
+    (show s < t+1 by linarith) (m := m) (by dsimp [m]; fun_prop)
+    (fun z _ => mul_nonneg hA (Real.exp_pos _).le)
+    ((ae_restrict_mem measurableSet_Icc).mono hor) t ⟨ht,by linarith⟩
+  filter_upwards [he,hval] with y hy hh
+  rw [←hh]; exact hy
+
 /-- For piecewise separable diffusivity and vanishing meridional flow,
 ordering in the conductor at the starting time implies the exponentially
 decaying barrier in the conductor, the exterior and all cavities at every
@@ -467,44 +523,15 @@ theorem diffusion_barrier_all_times {G : Set (E 3)} (geo : Geometry G) {a : ℝ}
   intro M L v hM hL hv hf B J sol hrot
   obtain ⟨u,huc,hcurl,htime⟩ := h hM hL hv sol hrot
   refine ⟨u,hcurl,?_⟩
-  intro s sign A hs hA hinit t ht
-  have hval : poloidalValue H.val =ᵐ[volume.restrict meridianHalf] fun y => transmissionBarrier k c y.1 y.2 := by
-    filter_upwards [hrep 2,ae_restrict_mem isOpen_meridianHalf.measurableSet] with y hy hh
-    change H.val 2 y = _ / Real.sqrt y.1 at hy
-    rw [poloidalValue,hy]; field_simp [(Real.sqrt_pos.mpr (show 0 < y.1 from hh)).ne']
-  let R := poloidalRestriction geo
-  have hstart : positiveEnergy (sign • R (u s).val-A • R H.val) = 0 := by
-    rw [←map_smul,←map_smul,←map_sub,conductor_positive_energy_zero]
-    filter_upwards [hinit,ae_restrict_of_ae (s := G) (radiusHeight_quasi.ae hval),
-      ae_restrict_of_ae (s := G) (radiusHeight_quasi.ae (Lp.coeFn_sub (sign • (u s).val 2) (A • H.val 2))),
-      ae_restrict_of_ae (s := G) (radiusHeight_quasi.ae (Lp.coeFn_smul sign ((u s).val 2))),
-      ae_restrict_of_ae (s := G) (radiusHeight_quasi.ae (Lp.coeFn_smul A (H.val 2)))] with x hi hh hsub h₁ h₂
-    change Real.sqrt (radiusHeight x).1*((sign • (u s).val 2-A • H.val 2) (radiusHeight x)) ≤ 0
-    rw [hsub,Pi.sub_apply,h₁,h₂,Pi.smul_apply,Pi.smul_apply,smul_eq_mul,smul_eq_mul]
-    rw [←hh] at hi; dsimp [poloidalValue] at hi; nlinarith only [hi]
-  let m := fun z => A*Real.exp (-rate*(z-s))
-  have hor z (hz : z ∈ Icc s (t+1)) : positiveEnergy (R (sign • (u z).val-m z • H.val)) = 0 := by
-    have hchain := hf s z hs hz.1
-    have order : s ≤ z ∧ positiveEnergy (sign • R (u z).val-m z • R H.val) = 0 := by
-      clear hz
-      induction hchain with
-      | refl => exact ⟨le_rfl,by simpa only [m,sub_self,mul_zero,Real.exp_zero,mul_one] using hstart⟩
-      | @tail l r _ hstep ih =>
-        obtain ⟨hlr,w,hw⟩ := hstep
-        have he := htime l r sign (m l) w (hs.trans ih.1) hlr (mul_nonneg hA (Real.exp_pos _).le) hw
-        have hbase := (w.energy_zero _).mpr ih.2
-        change positiveEnergy _ ≤ positiveEnergy _ at he
-        rw [hbase] at he
-        have hscale : m l * Real.exp (-rate*(r-l)) = m r := by
-          dsimp [m]; rw [mul_assoc,←Real.exp_add]; congr 2; ring
-        rw [hscale] at he
-        exact ⟨ih.1.trans hlr,(w.energy_zero _).mp (le_antisymm he (by unfold positiveEnergy; positivity))⟩
-    simpa only [map_sub,map_smul] using order.2
-  have he := poloidal_order_in_vacuum geo ha hM hL hv sol hrot huc hcurl H hform sign hs
-    (show s < t+1 by linarith) (m := m) (by dsimp [m]; fun_prop)
-    (fun z _ => mul_nonneg hA (Real.exp_pos _).le)
-    ((ae_restrict_mem measurableSet_Icc).mono hor) t ⟨ht,by linarith⟩
-  filter_upwards [he,hval] with y hy hh
-  rw [←hh]; exact hy
+  apply poloidal_comparison_on_subintervals geo ha hM hL hv sol hrot huc hcurl H hrep hform
+    (fun l r => ∃ w : PoloidalDiffusionScale, w.MatchesOn G v a l r) hf
+  intro l r sign A hl hlr hA step
+  dsimp only
+  intro hinit
+  obtain ⟨w,hw⟩ := step
+  have he := htime l r sign A w hl hlr hA hw
+  change positiveEnergy _ ≤ positiveEnergy _ at he
+  rw [(w.energy_zero _).mpr hinit] at he
+  exact (w.energy_zero _).mp (le_antisymm he (by unfold positiveEnergy; positivity))
 
 end Cowling.Weak
