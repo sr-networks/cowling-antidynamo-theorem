@@ -33,37 +33,38 @@ For once, Einstein’s intuition misled him. Nature *does* break axisymmetry ins
 
 The research note studies a fixed, bounded, connected, smooth axisymmetric conductor $G_3 \subset \mathbb{R}^3$ with scalar positive magnetic diffusivity $0 < \eta_0 \le \eta \le \eta_1 < \infty$, constant magnetic permeability, a time-dependent compressible axisymmetric flow $v$, and a current-free vacuum complement (including finitely many enclosed off-axis toroidal cavities, each governed by global Faraday’s law) with no imposed field at infinity.
 
-- **Theorem 1 (Classical solutions, Sections 1–7):** Every smooth classical axisymmetric solution of finite initial magnetic energy satisfies exponential decay of total magnetic energy,
+**Theorem 1 (Classical solutions, Sections 1–7).** Every smooth classical axisymmetric solution of finite initial magnetic energy satisfies exponential decay of total magnetic energy,
 
-  $$
-  \int_{\mathbb{R}^3} |B(x,t)|^2\,\mathrm{d}x \le C e^{-\sigma t} \qquad (t \ge 0).
-  $$
+```math
+\int_{\mathbb{R}^3} |B(x,t)|^2\,\mathrm{d}x \le C e^{-\sigma t} \qquad (t \ge 0).
+```
 
-  If, additionally, the five-dimensional lifted coefficients $(\eta, V, a)$ satisfy uniform spatial $C^2$ bounds (with **no** uniform bounds on coefficient time derivatives), then both the magnetic field everywhere in $\mathbb{R}^3$ and the electric current in the conductor decay uniformly and exponentially in $L^\infty$:
+If, additionally, the five-dimensional lifted coefficients $(\eta, V, a)$ satisfy uniform spatial $C^2$ bounds (with **no** uniform bounds on coefficient time derivatives), then both the magnetic field everywhere in $\mathbb{R}^3$ and the electric current in the conductor decay uniformly and exponentially in $L^\infty$:
 
-  $$
-  \|B(t)\|_{L^\infty(\mathbb{R}^3)} + \|\operatorname{curl} B(t)\|_{L^\infty(G_3)} \le C e^{-\sigma t}.
-  $$
+```math
+\|B(t)\|_{L^\infty(\mathbb{R}^3)} + \|\operatorname{curl} B(t)\|_{L^\infty(G_3)} \le C e^{-\sigma t}.
+```
 
-- **Theorem 2 (Finite-energy weak solutions, Section 8):** Under measurable time dependence and uniform spatial bounds on $\eta$, $\nabla_x\eta$, $a = v_\rho/\rho$, $v_z$, and $\Omega = v_\phi/\rho$ (with $\Omega \in L^\infty_t W^{1,\infty}_x(G_3)$, requiring neither $\operatorname{div}_3 v$ nor $\eta_\rho/\rho$ bounds), every axisymmetric initial field $B_0 \in L^2(\mathbb{R}^3)^3$ that is globally divergence-free and curl-free in open vacuum (including fields with initial interface jumps / surface currents) admits a **unique** finite-energy weak solution of the global Faraday law. It satisfies the uniform exponential energy bound
+**Theorem 2 (Finite-energy weak solutions, Section 8).** Under measurable time dependence and uniform spatial bounds on $\eta$, $\nabla_x\eta$, $a = v_\rho/\rho$, $v_z$, and $\Omega = v_\phi/\rho$ (with $\Omega \in L^\infty_t W^{1,\infty}_x(G_3)$, requiring neither $`\operatorname{div}_3 v`$ nor $`\eta_\rho/\rho`$ bounds), every axisymmetric initial field $B_0 \in L^2(\mathbb{R}^3)^3$ that is globally divergence-free and curl-free in open vacuum (including fields with initial interface jumps / surface currents) admits a **unique** finite-energy weak solution of the global Faraday law. It satisfies the uniform exponential energy bound
 
-  $$
-  \|B(t)\|_{L^2(\mathbb{R}^3)}^2 \le K e^{-\sigma t} \|B_0\|_{L^2(\mathbb{R}^3)}^2 \qquad (t \ge 0),
-  $$
+```math
+\|B(t)\|_{L^2(\mathbb{R}^3)}^2 \le K e^{-\sigma t} \|B_0\|_{L^2(\mathbb{R}^3)}^2 \qquad (t \ge 0),
+```
 
-  with $K < \infty$ and $\sigma > 0$ depending only on the geometry, ellipticity, and the stated uniform coefficient bounds. The norm includes the conductor, the unbounded exterior vacuum, and every enclosed cavity.
-- **Three-dimensional coefficients under exact field symmetry (Section 8):** If a weak solution $B$ remains axisymmetric at every time, averaging the global Faraday law over rotations about the symmetry axis shows that $B$ solves the same problem for the rotationally averaged coefficients, so Theorem 2 applies whenever those averages satisfy its bounds.
+with $K < \infty$ and $\sigma > 0$ depending only on the geometry, ellipticity, and the stated uniform coefficient bounds. The norm includes the conductor, the unbounded exterior vacuum, and every enclosed cavity.
+
+**Three-dimensional coefficients under exact field symmetry (Section 8).** If a weak solution $B$ remains axisymmetric at every time, averaging the global Faraday law over rotations about the symmetry axis shows that $B$ solves the same problem for the rotationally averaged coefficients, so Theorem 2 applies whenever those averages satisfy its bounds.
 
 The note does not claim universal decay rates independent of the flow amplitude or geometry, and it is a research draft awaiting independent peer review.
 
 ## Comparison to previous research
 
-Cowling’s original 1934 proof treated steady, incompressible flows with constant resistivity. Over the following decades the argument was progressively extended — to stationary compressible/variable-$\eta$ fields (Backus & Chandrasekhar 1956; Lortz 1968), time-dependent incompressible energy bounds (Backus 1957), exponential decay of the meridional scalar potential in compressible time-dependent flows (Hide & Palmer 1982; Lortz & Meyer-Spasche 1982; Ivers & James 1984), and a planar model of azimuthal decay using positive auxiliary weights (Lortz, Meyer-Spasche & Stredulinsky 1984).
+Cowling’s original 1934 proof treated steady, incompressible flows with constant resistivity. Over the following decades the argument was progressively extended — to stationary compressible fields with variable $\eta$ (Backus & Chandrasekhar 1956; Lortz 1968), time-dependent incompressible energy bounds (Backus 1957), exponential decay of the meridional scalar potential in compressible time-dependent flows (Hide & Palmer 1982; Lortz & Meyer-Spasche 1982; Ivers & James 1984), and a planar model of azimuthal decay using positive auxiliary weights (Lortz, Meyer-Spasche & Stredulinsky 1984).
 
 A major synthesis was presented by **Kaiser and Tilgner** (*The axisymmetric antidynamo theorem revisited*, `arXiv:1210.7122v2`, July 2013; *SIAM J. Appl. Math.* 74, 2014). Auditing the public July 2013 arXiv manuscript reveals two concrete gaps that the present note resolves:
 
 1. **Failure of the evolving positive-weight lemma (Theorem 2 of `arXiv:1210.7122v2`):** Kaiser and Tilgner’s azimuthal decay proof relies on a positive solution $P(x,t)$ of an auxiliary Neumann problem claimed to satisfy time-independent bounds $0 < \underline{P} \le P(\cdot, t) \le \overline{P}$ for all $t \ge 0$. That lemma is false as stated: taking $v = 0$, $\eta = \eta_0 + \alpha\rho^2$, and $P(\cdot,0) = 1$ gives the exact five-dimensional solution $P(x,t) = e^{4\alpha t}$, which grows without bound for $\alpha > 0$ (and decays to zero for $\alpha < 0$). The oversight in Appendix A is that the five-dimensional zeroth-order term $c = -2(\partial_\rho\eta/\rho + v_\rho/\rho)$ breaks the total mass conservation used in Lortz et al. (1984) to convert a parabolic Harnack ratio into absolute time-independent bounds.
-   - *Fix in this note:* Sections 5 and 8 avoid evolving Neumann weights entirely, using a **time-independent** weight $W(\rho,z)$ built once from two stationary quasilinear elliptic equations, coupled with Kato’s inequality and either Aronson Gaussian bounds / Dong–Kim $L^p$ regularity (Theorem 1) or a direct 3D $L^1$–$L^6$ Sobolev interpolation (Theorem 2).
+   - *Fix in this note:* Sections 5 and 8 avoid evolving Neumann weights entirely, using a **time-independent** weight $W(\rho,z)$ built once from two stationary quasilinear elliptic equations, coupled with Kato’s inequality and either Aronson Gaussian bounds / Dong–Kim $L^p$ regularity (Theorem 1) or a direct 3D $L^1$ to $L^6$ Sobolev interpolation (Theorem 2).
 2. **Incomplete boundary conditions for enclosed toroidal cavities:** In `arXiv:1210.7122v2`, vacuum curl-freeness and decay at infinity are used to set $A = \rho B_\phi = 0$ on every vacuum component. That fails in an enclosed off-axis toroidal cavity: the printed magnetic-only equations admit nonzero stationary toroidal fields (for instance, in a ball with an enclosed solid torus removed, constant $\eta$, and $v = 0$).
    - *Fix in this note:* Each enclosed toroidal cavity carries a dynamic flux amplitude $C_j(t)$ governed by the physically required global Faraday circulation equation, built directly into both the classical adjoint weight and the weak Faraday test space $\mathcal{V}$.
 3. **Self-contained regularity, weak solutions, and weaker hypotheses:** Instead of appealing to an external $C^4$ higher-order decay theorem for poloidal field and current decay, Section 4 gives a self-contained boundary-cancellation identity and feedback Moser iteration under uniform spatial $C^2$ bounds without requiring $\mathbf{n}\cdot\mathbf{v}|_{\partial G} = 0$ or uniform time-derivative bounds. Section 8 removes the smooth-solution assumption altogether by proving existence, uniqueness, and energy decay directly in the global Faraday energy class.
