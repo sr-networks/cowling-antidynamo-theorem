@@ -75,32 +75,32 @@ theorem smooth_toroidal_test {ε : ℝ} (he : 0 < ε) {f l : E 3 → E 3}
     change toroidalAmplitude x (f x)/rhoSquared3 x = q x at h
     ext i; fin_cases i <;> simp [toroidalTestValue,unitCavityField,R,massSlope,←h,A,div_eq_mul_inv] <;> ring
 
-/-- Away from the axis the nonlinear test is solenoidal and its curl is the
-meridional current times the curvature of the mass regularization. -/
-theorem toroidal_test_derivatives {ε : ℝ} (he : 0 < ε) {f : E 3 → E 3} (hf : Differentiable ℝ f)
+/-- Away from the axis a differentiable change of circulation is solenoidal. Its curl
+is the meridional current times the derivative of that change. -/
+theorem circulation_chain_derivatives (p dp : ℝ → ℝ) (hd : ∀ s, HasDerivAt p (dp s) s) {f : E 3 → E 3} (hf : Differentiable ℝ f)
     (ha : ∀ θ x, f (rotate θ x) = rotate θ (f x)) (x : E 3) (hx : rhoSquared3 x ≠ 0) :
-    let T := fun y => toroidalTestValue ε y (f y)
-    divergence T x = 0 ∧ curl3 T x = toroidalTestCurrent ε x (f x) (curl3 f x) := by
+    let T := fun y => p (toroidalAmplitude y (f y)) • unitCavityField y
+    divergence T x = 0 ∧ curl3 T x = dp (toroidalAmplitude x (f x)) • (curl3 f x-azimuthalPart x (curl3 f x)) := by
   let A := fun y => toroidalAmplitude y (f y)
-  let s := fun y => massSlope ε (A y)/rhoSquared3 y
+  let s := fun y => p (A y)/rhoSquared3 y
   let e (k : Fin 3) := EuclideanSpace.single (𝕜 := ℝ) k 1
   let j := curl3 f x
   have hA : Differentiable ℝ A := by unfold A toroidalAmplitude; fun_prop
   have hp (k : Fin 3) : spatialPartial k s x =
-      (massCurvature ε (A x)*spatialPartial k A x*rhoSquared3 x-
-        massSlope ε (A x)*(radiusDerivative x (e k)))/(rhoSquared3 x)^2 := by
-    have h := (((massDensity_hasDerivAt he _).2.comp_hasFDerivAt x (hA x).hasFDerivAt).mul
+      (dp (A x)*spatialPartial k A x*rhoSquared3 x-
+        p (A x)*(radiusDerivative x (e k)))/(rhoSquared3 x)^2 := by
+    have h := (((hd _).comp_hasFDerivAt x (hA x).hasFDerivAt).mul
       ((hasDerivAt_inv hx).comp_hasFDerivAt x (hasFDerivAt_radiusSquared x))).fderiv
     change fderiv ℝ s x = _ at h
     simp [spatialPartial,h,e,smul_eq_mul]; field_simp [hx]; ring
   have hs : DifferentiableAt ℝ s x := by
-    have hn := (massDensity_hasDerivAt he (A x)).2.comp_hasFDerivAt x (hA x).hasFDerivAt
+    have hn := (hd (A x)).comp_hasFDerivAt x (hA x).hasFDerivAt
     exact (hn.mul ((hasDerivAt_inv hx).comp_hasFDerivAt x (hasFDerivAt_radiusSquared x))).differentiableAt
-  let T := fun y => toroidalTestValue ε y (f y)
+  let T := fun y => p (toroidalAmplitude y (f y)) • unitCavityField y
   have h₀ : (fun y => T y 0) = fun y => -(y 1)*s y := by
-    funext y; change massSlope ε (A y)*(-y 1/rhoSquared3 y) = _; dsimp [s]; ring
+    funext y; change p (A y)*(-y 1/rhoSquared3 y) = _; dsimp [s]; ring
   have h₁ : (fun y => T y 1) = fun y => y 0*s y := by
-    funext y; change massSlope ε (A y)*(y 0/rhoSquared3 y) = _; dsimp [s]; ring
+    funext y; change p (A y)*(y 0/rhoSquared3 y) = _; dsimp [s]; ring
   have h₂ : (fun y => T y 2) = 0 := by funext y; change _*(0:ℝ) = 0; ring
   let P (i : Fin 3) := (EuclideanSpace.proj i : E 3 →L[ℝ] ℝ)
   have d₀ (i : Fin 3) : spatialPartial i (fun y => T y 0) x = -(x 1)*spatialPartial i s x+(-(e i) 1)*s x := by
@@ -115,15 +115,23 @@ theorem toroidal_test_derivatives {ε : ℝ} (he : 0 < ε) {f : E 3 → E 3} (hf
   change spatialPartial 0 A x = x 0*j 2 at a₀
   change spatialPartial 1 A x = x 1*j 2 at a₁
   change spatialPartial 2 A x = -horizontalMoment x j at a₂
-  change divergence T x = 0 ∧ curl3 T x = toroidalTestCurrent ε x (f x) j
+  change divergence T x = 0 ∧ curl3 T x = dp (A x) • (j-azimuthalPart x j)
   have d₂ (i : Fin 3) : spatialPartial i (fun y => T y 2) x = 0 := by rw [h₂]; simp [spatialPartial]
   constructor
   · simp [divergence,Fin.sum_univ_three,d₀,d₁,d₂,hp,a₀,a₁,e,radiusDerivative,EuclideanSpace.single]
     ring
   · ext i; fin_cases i <;> simp only [curl3,WithLp.ofLp_toLp] <;>
       simp only [d₀,d₁,d₂,hp,a₀,a₁,a₂] <;>
-      simp [e,radiusDerivative,EuclideanSpace.single,toroidalTestCurrent,azimuthalPart,unitCavityField,horizontalMoment,s,A,toroidalAmplitude] <;>
+      simp [e,radiusDerivative,EuclideanSpace.single,azimuthalPart,unitCavityField,horizontalMoment,s,A,toroidalAmplitude] <;>
       field_simp [hx] <;> unfold rhoSquared3 <;> ring
+
+/-- Away from the axis the nonlinear test is solenoidal and its curl is the
+meridional current times the curvature of the mass regularization. -/
+theorem toroidal_test_derivatives {ε : ℝ} (he : 0 < ε) {f : E 3 → E 3} (hf : Differentiable ℝ f)
+    (ha : ∀ θ x, f (rotate θ x) = rotate θ (f x)) (x : E 3) (hx : rhoSquared3 x ≠ 0) :
+    let T := fun y => toroidalTestValue ε y (f y)
+    divergence T x = 0 ∧ curl3 T x = toroidalTestCurrent ε x (f x) (curl3 f x) :=
+  circulation_chain_derivatives _ _ (fun s => (massDensity_hasDerivAt he s).2) hf ha x hx
 
 theorem product_test_integrable {f : E 3 → ℝ} (hf : Continuous f) (g : Test ℝ) :
     Integrable (fun x => f x*g x) volume :=

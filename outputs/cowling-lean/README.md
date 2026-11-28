@@ -73,9 +73,26 @@ For every finite-energy weak solution with axisymmetric initial field, the origi
 
 For every physical $L^2(dx)$ weight $W$, `physical_unsigned_mass_current_bound` proves integrability of $W|A|$ in $d\mu$ and bounds the absolute value of its integral by $\|W\|_{L^2(dx)}\|J_z\|_{L^2(dx)}$. A bounded weight on the conductor and finitely many cavities, extended by zero elsewhere, is one such weight. The physical time-square-integral of this mass is controlled by the time integral of the squared current bound on each interval of symmetry. For a bounded nonnegative weight of this class, the regularized mass of the original trajectory converges in time integral to its unsigned mass. [Unsigned mass and space-time estimate](Cowling/WeakPhysicalToroidalMass.lean)
 
-The interval Joule estimate retains $\eta_0\int_s^t\int_G W\Phi_\epsilon''(A)|J_m|^2\,dx\,dr$. A sharper pointwise estimate absorbs transport of the toroidal field with half this dissipation. The remaining curvature error tends to zero in time integral for the original solution on the conductor. The meridional-field forcing and the weight-gradient power still need spatial integration by parts. [Interval Joule estimate](Cowling/WeakToroidalJoule.lean) · [Transport and its vanishing defect](Cowling/WeakToroidalDrift.lean) · [All-cavity interval estimate with the two remaining physical terms](Cowling/WeakToroidalRemainder.lean)
+Half of the positive Joule term absorbs transport of the toroidal field. The curvature error tends to zero in the time integral for the original solution. The remaining spatial terms involve rotation and the gradient of the weight. [Interval estimate](Cowling/WeakToroidalRemainder.lean)
 
-For a candidate adjoint weight, Lean uses the conductor-side normal derivative and the meridian boundary measure $2\pi\,d\ell/\rho$. The vertical projection of each off-axis cavity boundary contains an open set, so this boundary measure is nonzero. A strictly positive integrable outward slope therefore has positive integral. Given the bulk adjoint inequality and these slopes, one positive rate bounds the bulk term and every signed cavity term by minus the rate times the full regularized mass. Deriving this spatial expression from weak induction and constructing the weight for each allowed geometry remain open. [Geometric boundary fluxes and common rate](Cowling/WeakCavityWeightDamping.lean) · [Adjoint weight transformation](Cowling/WeakToroidalWeight.lean)
+For almost every time, write $m=B_m$ and let $g$ be the weak conductor gradient of angular velocity $\Omega$. For each off-axis cavity $D$, choose a smooth cutoff $\chi_D$ that equals one near its closure and vanishes near every other vacuum component. In the physical three-dimensional normalization the sources are
+
+$$
+f=m\cdot g,\qquad g_D=-\int_G m\cdot(\Omega\nabla\chi_D+\chi_D g)\,dx .
+$$
+
+Lean proves cutoff independence and derives the signed forcing $\int_G\psi f\,dx+\sum_D k_D g_D$ from the original Faraday equation at arbitrary nonnegative endpoints for every smooth matching toroidal test. Here $\psi$ is its circulation and $k_D$ is its constant value in cavity $D$. The spatial estimate $\int_G|f|\,dx+\sum_D|g_D|\le C_G L\|B_m\|_2$ holds under the stated weak coefficient bounds. It also bounds the split source expression with $\psi=W\Phi_\epsilon'(A)$ uniformly in $\epsilon$. The proof for smooth tests uses approximation by interior tests up to the actual conductor boundary. [Projected curl graph](Cowling/WeakProjectedGraph.lean) · [Zero-trace approximation](Cowling/WeakRotationTraces.lean) · [Signed Faraday equation](Cowling/WeakSignedRotation.lean)
+
+The linear variational Dirichlet problem now has an energy solution for arbitrary constant cavity data on every allowed geometry. Lean also solves the problem with prescribed total conormal fluxes and free constant cavity values. With unit bulk source and outward flux $h_D$ equal to each cavity capacity, the scalar profile $q$ and its cavity values are nonnegative. Lean represents $q$ by the physical field $q e_\phi/\rho$ and its global curl. [Dirichlet construction](Cowling/WeakVariationalTorsion.lean) · [Prescribed total fluxes](Cowling/WeakVariationalFlux.lean) · [Positivity](Cowling/WeakTorsionSign.lean)
+
+For unit diffusivity the regularized absolute circulation $\Phi_\epsilon(A)$ itself gives a global graph test. In three-dimensional normalization the variational diffusion pairing with its negative sign equals
+
+$$
+-\int_G \Phi_\epsilon(A)\,\frac{dx}{\rho^2}
+-\sum_D h_D\Phi_\epsilon(C_D).
+$$
+
+This identity holds at every axisymmetric spatial graph pair and almost every time of every weak solution with symmetric initial data. A separate smooth height barrier gives strict bulk damping on every bounded geometry for the allowed coefficient bounds. Its height dependence generally varies along a cavity wall. The general conormal estimate uses the trace of $\eta$ times the conductor-side normal derivative, integrated in $2\pi\,d\ell/\rho$. [Nonlinear diffusion pairing](Cowling/WeakDensityFlux.lean) · [Strict bulk barrier](Cowling/WeakAdjointBarrier.lean) · [Conditional conormal estimate](Cowling/WeakCavityWeightDamping.lean)
 
 `Cowling/WeakEnergy.lean` proves the integrating-factor comparison for **absolutely continuous** energies with **almost-everywhere** differential inequalities. It proves the poloidal absorption estimate, one domination bound in the weak Kato calculation, and `energy_from_component_inequalities`, which derives the field bound on an interval from the two coupled energy inequalities and their source amplitudes.
 
@@ -83,8 +100,8 @@ The following analytic steps in the handwritten proof remain to be formalized.
 
 1. Construct a variational solution for every compatible initial field, prove initial-data density, and establish the projected energy inequalities.
 2. Identify the conductor representative with the restriction of the cylindrical energy potential, pass the weighted source terms in the transmission comparison and prove the initial half-Hölder estimate.
-3. Extend the signed toroidal equation to the entire weighted form domain and split the rotational shear into the conductor source and the individual cavity sources under the stated coefficient bounds.
-4. Prove the spatial Green formula for the original weak field and construct the torsion profile with a strictly positive outward flux on every toroidal cavity.
+3. Extend the proved rotational splitting from smooth matching probes to the full energy test, including the nonlinear regularized sign test.
+4. Obtain a bounded positive multiplier with bounded gradient that has uniform bulk damping under the allowed drift and spatially varying diffusivity. Derive its diffusivity-weighted conormal losses from the weak graph. A prescribed positive total flux for unit diffusivity leaves its sign distribution along a cavity boundary undetermined.
 5. Derive the toroidal interpolation bound and the strong dependence of energy solutions on the mollified coefficients. The checked comparison and limit theorems then apply.
 
 ## What has a Lean proof

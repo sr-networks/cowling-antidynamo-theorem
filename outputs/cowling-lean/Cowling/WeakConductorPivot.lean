@@ -194,21 +194,25 @@ theorem conductor_smooth_probes_dense {G : Set (E 3)} (geo : Geometry G) :
   apply (ae_map_iff squareCoordinates_continuous.measurable.aemeasurable (openMeridianConductor_isOpen geo.isOpen).measurableSet).mpr
   exact conductorDensity_ae.mpr ((ae_restrict_mem geo.isOpen.measurableSet).mono (fun x hx => (squareCoordinates_mem_conductor geo x).mpr hx))
 
-/-- On the bounded conductor a scalar coefficient defines its actual azimuthal
+/-- On a bounded measurable set a scalar coefficient defines its actual azimuthal
 vector potential. -/
-theorem conductorPotential_memLp {G : Set (E 3)} (geo : Geometry G) (w : ScalarField) :
+theorem bounded_generator_memLp {G : Set (E 3)} (hG : MeasurableSet G) (hb : Bornology.IsBounded G) (w : ScalarField) :
     MemLp (G.indicator (fun x : E 3 => w x • rotationGenerator x)) 2 volume := by
-  apply (memLp_indicator_iff_restrict geo.isOpen.measurableSet.nullMeasurableSet).mpr
-  obtain ⟨R,_,hR⟩ := geo.bounded.exists_pos_norm_le
+  apply (memLp_indicator_iff_restrict hG.nullMeasurableSet).mpr
+  obtain ⟨R,_,hR⟩ := hb.exists_pos_norm_le
   apply (((Lp.memLp w).restrict G).norm.const_mul R).mono'
     ((Lp.stronglyMeasurable w).aestronglyMeasurable.smul (by unfold rotationGenerator; fun_prop))
-  filter_upwards [ae_restrict_mem geo.isOpen.measurableSet] with x hx
+  filter_upwards [ae_restrict_mem hG] with x hx
   change ‖w x • rotationGenerator x‖ ≤ R*‖w x‖
   rw [norm_smul,mul_comm]
   apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
   apply le_trans _ (hR x hx)
   apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
   rw [rotationGenerator_norm_sq,norm3_sq]; unfold rhoSquared3; linarith only [sq_nonneg (x 2)]
+
+theorem conductorPotential_memLp {G : Set (E 3)} (geo : Geometry G) (w : ScalarField) :
+    MemLp (G.indicator (fun x : E 3 => w x • rotationGenerator x)) 2 volume :=
+  bounded_generator_memLp geo.isOpen.measurableSet geo.bounded w
 
 def conductorPotential {G : Set (E 3)} (geo : Geometry G) (w : ScalarField) : ConductorPivot G :=
   (conductorProbeLift geo.isOpen.measurableSet).toContinuousLinearMap.adjoint ((conductorPotential_memLp geo w).toLp _)

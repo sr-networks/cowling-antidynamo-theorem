@@ -95,25 +95,27 @@ theorem approximate_nonlinear_toroidal_test {ε : ℝ} (he : 0 < ε) {G : Set (E
   · intro n
     exact smooth_nonlinear_pair he (hf n).coeFn_toLp (hl n).coeFn_toLp (hfs n) (hls n) (hrot n) (hcurl n)
 
+theorem smooth_toroidal_graph_univ {b j : Field} (hs : SmoothToroidalPair b j) : CurlGraph univ b j := by
+  obtain ⟨f,hsm,hf,hk,hd,_⟩ := hs
+  obtain ⟨hdiv,hcurl⟩ := smooth_curl_div_pair hsm
+  refine ⟨fun p => ?_,fun v => ?_,by simp⟩
+  · calc
+     _ = ∫ x, inner ℝ (f x) (gradient p x) := integral_congr_ae (hf.mono (fun _ h => congrArg (fun z => inner ℝ z _) h))
+     _ = _ := (hdiv p).trans (by
+       rw [neg_eq_zero]
+       exact integral_eq_zero_of_ae (hd.mono (fun x h => by change divergence f x*p x = 0; rw [h,zero_mul])))
+  · calc
+     _ = ∫ x, inner ℝ (f x) (curl3 v x) := integral_congr_ae (hf.mono (fun _ h => congrArg (fun z => inner ℝ z _) h))
+     _ = ∫ x, inner ℝ (curl3 f x) (v x) := hcurl v
+     _ = _ := integral_congr_ae (hk.mono (fun _ h => congrArg (fun z => inner ℝ z _) h.symm))
+
 /-- The nonlinear test and its stated current form a physical graph pair at every
 axisymmetric spatial graph pair, including the axis and all conductor interfaces. -/
 theorem nonlinear_toroidal_graph {ε : ℝ} (he : 0 < ε) {G : Set (E 3)} {b j : Field}
     (hg : CurlGraph G b j) (ha : Axisymmetric b) :
     CurlGraph G (nonlinearToroidalTest he b) (nonlinearToroidalCurrent he b j) := by
   obtain ⟨F,K,hF,hK,hs⟩ := approximate_nonlinear_toroidal_test he hg ha
-  have hn (n) : CurlGraph univ (F n) (K n) := by
-    obtain ⟨f,hsm,hf,hk,hd,_⟩ := hs n
-    obtain ⟨hdiv,hcurl⟩ := smooth_curl_div_pair hsm
-    refine ⟨fun p => ?_,fun v => ?_,by simp⟩
-    · calc
-       _ = ∫ x, inner ℝ (f x) (gradient p x) := integral_congr_ae (hf.mono (fun _ h => congrArg (fun z => inner ℝ z _) h))
-       _ = _ := (hdiv p).trans (by
-         rw [neg_eq_zero]
-         exact integral_eq_zero_of_ae (hd.mono (fun x h => by change divergence f x*p x = 0; rw [h,zero_mul])))
-    · calc
-       _ = ∫ x, inner ℝ (f x) (curl3 v x) := integral_congr_ae (hf.mono (fun _ h => congrArg (fun z => inner ℝ z _) h))
-       _ = ∫ x, inner ℝ (curl3 f x) (v x) := hcurl v
-       _ = _ := integral_congr_ae (hk.mono (fun _ h => congrArg (fun z => inner ℝ z _) h.symm))
+  have hn (n) : CurlGraph univ (F n) (K n) := smooth_toroidal_graph_univ (hs n)
   have hg' := (isClosed_curlGraph univ).mem_of_tendsto (hF.prodMk_nhds hK) (Eventually.of_forall hn)
   refine ⟨hg'.solenoidal,hg'.curl_eq,?_⟩
   filter_upwards [ae_restrict_of_ae (s := Gᶜ) (nonlinearToroidalCurrent_ae he b j),hg.vacuum] with x h hx

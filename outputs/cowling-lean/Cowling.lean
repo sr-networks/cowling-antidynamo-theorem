@@ -51,6 +51,8 @@ public import Cowling.WeakPoloidalTimeEquation
 public import Cowling.WeakFaradaySource
 public import Cowling.WeakCavityWeightDamping
 public import Cowling.WeakToroidalRemainder
+public import Cowling.WeakSignedRotation
+public import Cowling.WeakTorsionSign
 
 @[expose] public section
 

@@ -96,11 +96,11 @@ theorem unit_circulation_profile (χ : Test ℝ)
 
 /-- The trace class contains tests realizing every finite vector of prescribed
 circulations. The same physical scalar test vanishes in every other vacuum component. -/
-theorem exists_matching_toroidal_test {n : ℕ} {G : Set (E 3)} (geo : Geometry G) (D : Fin n → Set (E 3))
+theorem exists_invariant_matching_toroidal_test {n : ℕ} {G : Set (E 3)} (geo : Geometry G) (D : Fin n → Set (E 3))
     (hc : ∀ j, D j ∈ vacuumComponents G) (hb : ∀ j, Bornology.IsBounded (D j))
     (hdis : Pairwise fun i j => Disjoint (D i) (D j)) (ha : ∀ j x, x ∈ D j → rhoSquared3 x ≠ 0)
     (k : Fin n → ℝ) : ∃ φ : Test ℝ, ToroidalTraces G D k φ ∧
-      ∀ x : E 3, x 0*partialTest 1 φ x = x 1*partialTest 0 φ x := by
+      (∀ x : E 3, x 0*partialTest 1 φ x = x 1*partialTest 0 φ x) ∧ ∀ θ x, φ (rotate θ x) = φ x := by
   classical
   choose χ hχ haxis hother using fun j => exists_cavity_cutoff geo (hc j) (hb j) (ha j)
   choose g hsm hK hprofile using fun j => unit_circulation_profile (χ j) (haxis j)
@@ -118,7 +118,7 @@ theorem exists_matching_toroidal_test {n : ℕ} {G : Set (E 3)} (geo : Geometry 
       meridianSection (rhoSquared3 x,x 2) ∈ S := by
     obtain ⟨θ,he⟩ := meridianSection_on_orbit x
     rw [he]; exact rotate_vacuum_component geo hS hx _
-  refine ⟨φ,⟨hc,hdis,ha,?_,?_⟩,?_⟩
+  refine ⟨φ,⟨hc,hdis,ha,?_,?_⟩,?_,?_⟩
   · intro j x hx
     have hs := hwhere (hc j) hx
     rw [hφ,Finset.sum_eq_single j]
@@ -136,6 +136,20 @@ theorem exists_matching_toroidal_test {n : ℕ} {G : Set (E 3)} (geo : Geometry 
     have h := meridianLift_partial (hf.differentiable (by simp)) x
     change x 0*spatialPartial 1 (meridianLift f) x = x 1*spatialPartial 0 (meridianLift f) x
     rw [h.1,h.2.1]; ring
+  · intro θ x
+    have hr : rhoSquared3 (rotate θ x) = rhoSquared3 x := by
+      simp only [rhoSquared3,rotate,Matrix.cons_val_zero,Matrix.cons_val_one,WithLp.ofLp_toLp]
+      nlinarith only [congrArg (fun a => a*((x 0)^2+(x 1)^2)) (Real.sin_sq_add_cos_sq θ)]
+    change f (rhoSquared3 (rotate θ x),x 2) = f (rhoSquared3 x,x 2)
+    rw [hr]
+
+theorem exists_matching_toroidal_test {n : ℕ} {G : Set (E 3)} (geo : Geometry G) (D : Fin n → Set (E 3))
+    (hc : ∀ j, D j ∈ vacuumComponents G) (hb : ∀ j, Bornology.IsBounded (D j))
+    (hdis : Pairwise fun i j => Disjoint (D i) (D j)) (ha : ∀ j x, x ∈ D j → rhoSquared3 x ≠ 0)
+    (k : Fin n → ℝ) : ∃ φ : Test ℝ, ToroidalTraces G D k φ ∧
+      ∀ x : E 3, x 0*partialTest 1 φ x = x 1*partialTest 0 φ x := by
+  obtain ⟨φ,hφ,hd,_⟩ := exists_invariant_matching_toroidal_test geo D hc hb hdis ha k
+  exact ⟨φ,hφ,hd⟩
 
 /-- Independent cavity circulation values can be used in the signed Faraday
 balance for every weak solution and for all nonnegative endpoint times. -/
