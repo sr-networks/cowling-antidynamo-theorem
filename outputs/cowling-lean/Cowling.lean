@@ -47,6 +47,9 @@ public import Cowling.WeakToroidalTime
 public import Cowling.WeakToroidalCurrent
 public import Cowling.WeakPhysicalToroidalMass
 public import Cowling.WeakVacuumCirculation
+public import Cowling.WeakPoloidalTimeEquation
+public import Cowling.WeakFaradaySource
+public import Cowling.WeakAllCavityFlux
 
 @[expose] public section
 

@@ -16,12 +16,12 @@ open scoped ContDiff Topology
 
 namespace Cowling.Weak
 
-/-- Integration over a fixed compact interval preserves smooth dependence on the
-two meridional coordinates. All derivative bounds are local in those coordinates. -/
-theorem smooth_meridian_average {Y : Type} [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
-    {F : (ℝ × ℝ) × ℝ → Y} (hF : ContDiff ℝ ∞ F) :
-    ContDiff ℝ ∞ (fun x : ℝ × ℝ => ∫ a in Icc (0 : ℝ) 1, F (x,a)) := by
-  let X := ℝ × ℝ
+/-- Integration over a fixed compact interval preserves smooth dependence on a spatial parameter.
+All derivative bounds are local in the parameter. -/
+theorem smooth_compact_parameter_average {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] [ProperSpace X]
+    {Y : Type} [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
+    {F : X × ℝ → Y} (hF : ContDiff ℝ ∞ F) :
+    ContDiff ℝ ∞ (fun x : X => ∫ a in Icc (0 : ℝ) 1, F (x,a)) := by
   have step (Z : Type) [NormedAddCommGroup Z] [NormedSpace ℝ Z] [CompleteSpace Z]
       (f : X × ℝ → Z) (hf : ContDiff ℝ ∞ f) :
       ∃ d : X × ℝ → (X →L[ℝ] Z), ContDiff ℝ ∞ d ∧ ∀ x : X,
@@ -58,6 +58,11 @@ theorem smooth_meridian_average {Y : Type} [NormedAddCommGroup Y] [NormedSpace �
       have he := funext (fun x => (hd x).fderiv)
       rw [he]; exact ih _ d hsm
   exact contDiff_infty.mpr (fun n => allOrders n Y F hF)
+
+/-- The meridional average is smooth in both coordinates of the meridian plane. -/
+theorem smooth_meridian_average {Y : Type} [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
+    {F : (ℝ × ℝ) × ℝ → Y} (hF : ContDiff ℝ ∞ F) :
+    ContDiff ℝ ∞ (fun x : ℝ × ℝ => ∫ a in Icc (0 : ℝ) 1, F (x,a)) := smooth_compact_parameter_average hF
 
 /-- The squared-radius primitive is smooth in both coordinates and its radial
 derivative is the prescribed test throughout the meridian plane. -/
