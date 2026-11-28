@@ -65,6 +65,7 @@ public import Cowling.WeakPoloidalBarrierTime
 public import Cowling.WeakPoloidalStart
 public import Cowling.WeakTransportDecay
 public import Cowling.WeakCoefficientLimit
+public import Cowling.WeakApproximationDecay
 public import Cowling.WeakScalarEnergyClosure
 public import Cowling.WeakMeanFlowDecay
 

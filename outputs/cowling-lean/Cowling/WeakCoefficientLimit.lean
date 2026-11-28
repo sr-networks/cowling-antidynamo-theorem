@@ -134,6 +134,30 @@ theorem solution_coefficient_stability {G : Set (E 3)} (geo : Geometry G) {a M L
   · simpa using (he.add hX').const_mul (Real.exp (2*Q*T))
   · exact fun n _ ht => solution_stability_budget geo ha hM hL hQ (hc n) hd (u n) v hT ht
 
+/-- At every fixed time, the actual magnetic field converges strongly under a bounded
+coefficient approximation with convergent initial data. -/
+theorem solution_field_tendsto_of_coefficients {G : Set (E 3)} (geo : Geometry G) {a M L : ℝ}
+    (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L) {c : ℕ → Coefficients} {d : Coefficients}
+    (hc : ∀ n, Admissible G (c n) a M L) (hd : Admissible G d a M L)
+    (hcoeff : ∀ᵐ r ∂volume.restrict (Ici (0:ℝ)), ∀ᵐ x ∂volume.restrict G,
+      Tendsto (fun n => (c n).velocity r x) atTop (𝓝 (d.velocity r x)) ∧
+      Tendsto (fun n => (c n).eta (r,x)) atTop (𝓝 (d.eta (r,x))))
+    {B J : ℕ → ℝ → Field} {F K : ℝ → Field} (u : ∀ n, Solution G (c n) (B n) (J n))
+    (v : Solution G d F K) (h₀ : Tendsto (fun n => B n 0) atTop (𝓝 (F 0)))
+    {t : ℝ} (ht : 0 ≤ t) : Tendsto (fun n => B n t) atTop (𝓝 (F t)) := by
+  obtain ⟨H,hH,hbound⟩ := solution_coefficient_stability geo ha hM hL hc hd hcoeff u v h₀ (T := t+1) (by linarith)
+  have hsq : Tendsto (fun n => ‖B n t-F t‖^2) atTop (𝓝 0) := by
+    apply squeeze_zero (fun _ => sq_nonneg _) (g := fun n => 2*H n)
+    · intro n
+      have h := hbound n t ⟨ht,by linarith⟩
+      have hi : 0 ≤ ∫ r in Ioc 0 t, ‖J n r-K r‖^2 := integral_nonneg (fun _ => sq_nonneg _)
+      nlinarith only [h,mul_nonneg ha.le hi]
+    · simpa using hH.const_mul 2
+  have hn : Tendsto (fun n => ‖B n t-F t‖) atTop (𝓝 0) := by
+    simpa only [Function.comp_def,Real.sqrt_sq (norm_nonneg _),Real.sqrt_zero] using
+      ((Real.continuous_sqrt.tendsto 0).comp hsq)
+  exact tendsto_iff_norm_sub_tendsto_zero.mpr hn
+
 /-- A common decay estimate for a coefficient approximation passes to the
 original solution with exactly the same prefactor and decay rate. -/
 theorem decay_of_coefficient_approximation {G : Set (E 3)} (geo : Geometry G) {a M L : ℝ}
@@ -146,18 +170,7 @@ theorem decay_of_coefficient_approximation {G : Set (E 3)} (geo : Geometry G) {a
     (v : Solution G d F K) (h₀ : Tendsto (fun n => B n 0) atTop (𝓝 (F 0)))
     {C σ : ℝ} (hdecay : ∀ n t, 0 ≤ t → ‖B n t‖^2 ≤ C*Real.exp (-σ*t)*‖B n 0‖^2)
     {t : ℝ} (ht : 0 ≤ t) : ‖F t‖^2 ≤ C*Real.exp (-σ*t)*‖F 0‖^2 := by
-  obtain ⟨H,hH,hbound⟩ := solution_coefficient_stability geo ha hM hL hc hd hcoeff u v h₀ (T := t+1) (by linarith)
-  have hsq : Tendsto (fun n => ‖B n t-F t‖^2) atTop (𝓝 0) := by
-    apply squeeze_zero (fun _ => sq_nonneg _) (g := fun n => 2*H n)
-    · intro n
-      have h := hbound n t ⟨ht,by linarith⟩
-      have hi : 0 ≤ ∫ r in Ioc 0 t, ‖J n r-K r‖^2 := integral_nonneg (fun _ => sq_nonneg _)
-      nlinarith only [h,mul_nonneg ha.le hi]
-    · simpa using hH.const_mul 2
-  have hn : Tendsto (fun n => ‖B n t-F t‖) atTop (𝓝 0) := by
-    simpa only [Function.comp_def,Real.sqrt_sq (norm_nonneg _),Real.sqrt_zero] using
-      ((Real.continuous_sqrt.tendsto 0).comp hsq)
-  have hb : Tendsto (fun n => B n t) atTop (𝓝 (F t)) := tendsto_iff_norm_sub_tendsto_zero.mpr hn
+  have hb := solution_field_tendsto_of_coefficients geo ha hM hL hc hd hcoeff u v h₀ ht
   exact le_of_tendsto_of_tendsto' (hb.norm.pow 2) ((h₀.norm.pow 2).const_mul (C*Real.exp (-σ*t)))
     (fun n => hdecay n t ht)
 
