@@ -58,6 +58,33 @@ theorem toroidal_graph_support {G : Set (E 3)} (geo : Geometry G) {v k : Field}
     rw [hy,azimuthalPart,hzero,zero_smul]
   exact cavity_union_support geo v hv
 
+/-- The angular coefficient recovers a toroidal field whose support lies in
+a bounded measurable region. -/
+theorem bounded_angular_recovery {U : Set (E 3)} (hU : MeasurableSet U) (hb : Bornology.IsBounded U)
+    {w : ScalarField} {v : Field} (hw : w =ᵐ[volume] fun x => angularCoefficient x (v x))
+    (ht : azimuthalProjection v = v) (hz : ∀ᵐ x ∂volume, x ∉ U → v x = 0) :
+    boundedAzimuthalLift hU hb w = v := by
+  apply Lp.ext
+  have hv := azimuthalProjection_ae v
+  rw [ht] at hv
+  filter_upwards [boundedAzimuthalLift_ae hU hb w,hw,hv,hz] with x hx hy hpart hzero
+  by_cases h : x ∈ U
+  · rw [hx,indicator_of_mem h,hy,←azimuthalPart_eq_generator,←hpart]
+  · rw [hx,indicator_of_notMem h,hzero h]
+
+/-- One bounded linear operator recovers every axisymmetric toroidal graph
+field from its current on the fixed geometry. -/
+theorem geometry_toroidal_current_recovery {G : Set (E 3)} (geo : Geometry G) :
+    ∃ P : Field →L[ℝ] Field, ∀ {v k}, CurlGraph G v k → Axisymmetric v → azimuthalProjection v = v → P k = v := by
+  let s := toroidalCavities geo
+  let U := G ∪ ⋃ D ∈ s, D
+  have hcomp {D} (h : D ∈ s) := (mem_toroidalCavities geo).mp h
+  have hU : MeasurableSet U := (geo.isOpen.union (isOpen_biUnion (fun D h => (vacuumComponent_open_disjoint (hcomp h).1).1))).measurableSet
+  have hb : Bornology.IsBounded U := geo.bounded.union ((Bornology.isBounded_biUnion_finset s).mpr (fun D h => (hcomp h).2.1))
+  obtain ⟨A,_,hA⟩ := angular_current_operator G
+  exact ⟨(boundedAzimuthalLift hU hb).comp (A.comp (physicalComponent 2)),fun hg ha ht =>
+    bounded_angular_recovery hU hb (hA hg ha) ht (toroidal_graph_support geo hg ha ht)⟩
+
 def regionUnit (D : Set (E 3)) : ScalarField :=
   if h : MeasurableSet D ∧ volume D ≠ ⊤ then
     (memLp_indicator_const 2 h.1.nullMeasurableSet (1:ℝ) (Or.inr h.2)).toLp _ else 0
@@ -116,14 +143,7 @@ theorem geometry_coercive_variational_flux {G : Set (E 3)} (geo : Geometry G)
   · intro v k hg ha ht
     have hrec := hL hg ha
     change A k =ᵐ[volume] _ at hrec
-    have hpk : P k = v := by
-      apply Lp.ext
-      have hv := azimuthalProjection_ae v; rw [ht] at hv
-      filter_upwards [boundedAzimuthalLift_ae hU hbU (A k),hrec,hv,toroidal_graph_support geo hg ha ht] with x hx hy hpart hzero
-      change P k x = _ at hx
-      by_cases h : x ∈ U
-      · rw [hx,indicator_of_mem h,hy,←azimuthalPart_eq_generator,←hpart]
-      · rw [hx,indicator_of_notMem h,hzero h]
+    have hpk : P k = v := bounded_angular_recovery hU hbU hrec ht (toroidal_graph_support geo hg ha ht)
     have hs : k ∈ S := ⟨show CurlGraph G (P k) k by rwa [hpk],show Axisymmetric (P k) by rwa [hpk]⟩
     have hG : inner ℝ (A k) (regionUnit G) = ∫ x in G, angularCoefficient x (v x) :=
       (regionUnit_pair geo.isOpen.measurableSet geo.bounded.measure_lt_top.ne _).trans (integral_congr_ae (ae_restrict_of_ae hrec))

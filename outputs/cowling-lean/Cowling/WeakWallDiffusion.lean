@@ -55,6 +55,21 @@ theorem bounded_diffusivity_representative {G : Set (E 3)} {η : E 3 → ℝ} {a
   filter_upwards [hm.ae_eq_mk,hb] with x hx hh
   rw [←hx,min_eq_right hh.2,max_eq_right hh.1]
 
+/-- A normalized corrector gives the signed physical bulk and cavity losses
+for every graph pair. Only conductor values of the coefficient enter the pairing. -/
+theorem torsion_diffusion_of_representative {G : Set (E 3)} (geo : Geometry G)
+    {η d : E 3 → ℝ} (hm : Measurable d) {M : ℝ} (hb : ∀ x, |d x| ≤ M)
+    (hη : d =ᵐ[volume.restrict G] η) {w : Field} (hw : UnitToroidalTorsion geo (currentMultiplier d hm hb w))
+    {b j : Field} (hg : CurlGraph G b j) (hr : Axisymmetric b) {ε : ℝ} (he : 0 < ε) :
+    -(∫ x in G, η x * inner ℝ (massSlope ε (toroidalAmplitude x (b x)) • (j x-azimuthalPart x (j x))) (w x)) =
+      -(∫ x in G, massDensity ε (toroidalAmplitude x (b x)) ∂angularMeasure) -
+        ∑ D ∈ toroidalCavities geo, cavityCapacity D*massDensity ε (normalizedCavityMoment D b) := by
+  apply Eq.trans _ (prescribed_signed_density_pair geo hw hg hr he)
+  congr 1
+  apply integral_congr_ae
+  filter_upwards [ae_restrict_of_ae (s := G) (currentMultiplier_ae d hm hb w),hη] with x hx hy
+  rw [hx,hy,real_inner_smul_right]
+
 /-- A spatially heterogeneous diffusivity gives exact signed losses at every cavity
 for its variational profile. The coefficient only needs conductor a.e. bounds,
 so its variation along any wall is unrestricted. -/
@@ -79,12 +94,8 @@ theorem geometry_variable_signed_diffusion {G : Set (E 3)} (geo : Geometry G)
     (fun v k hv hvr hp => by simpa only [one_mul,hmj] using hgreen v k hv hvr hp)
   refine ⟨W,Jw,hg,hrot,ht,hsign,?_⟩
   intro b j hg' ha' ε he
-  apply Eq.trans _ (prescribed_signed_density_pair geo
-    (fun v k hv hvrot hp => by simpa only [one_mul] using hgreen v k hv hvrot hp) hg' ha' he)
-  congr 1
-  apply integral_congr_ae
-  filter_upwards [ae_restrict_of_ae (s := G) (currentMultiplier_ae d hd hM Jw),hη] with x hx hy
-  rw [hx,hy,real_inner_smul_right]
+  exact torsion_diffusion_of_representative geo hd hM hη
+    (fun v k hv hvrot hp => by simpa only [one_mul] using hgreen v k hv hvrot hp) hg' ha' he
 
 /-- At almost every time every weak solution admits a spatial corrector for the
 actual diffusivity on that slice. All regularization scales use the same corrector. -/

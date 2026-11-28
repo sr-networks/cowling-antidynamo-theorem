@@ -15,26 +15,31 @@ It has the same three-dimensional normalization as the magnetic cavity moment. -
 def rotationNode (G : Set (E 3)) (Ω : E 3 → ℝ) (g : E 3 → E 3) (m : Field) (χ : Test ℝ) : ℝ :=
   -(∫ x in G, inner ℝ (m x) (Ω x • gradient χ x + χ x • g x))
 
-theorem conductor_norm_integral_bound {G : Set (E 3)} (geo : Geometry G) :
+theorem bounded_region_norm_integral {G : Set (E 3)} (hG : MeasurableSet G) (hb : Bornology.IsBounded G) :
     ∃ V : ℝ, 0 ≤ V ∧ ∀ m : Field, IntegrableOn (fun x => ‖m x‖) G ∧
       (∫ x in G, ‖m x‖) ≤ V*‖m‖ := by
   let e : E 3 := !₂[0,0,1]
   have he : ‖e‖ = 1 := by
     apply (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp
     norm_num [norm3_sq,e]
-  have hi := memLp_indicator_const (μ := volume) 2 geo.isOpen.measurableSet.nullMeasurableSet e (Or.inr geo.bounded.measure_lt_top.ne)
+  have hi := memLp_indicator_const (μ := volume) 2 hG.nullMeasurableSet e (Or.inr hb.measure_lt_top.ne)
   let v : Field := hi.toLp _
-  let : IsFiniteMeasure (volume.restrict G) := ⟨by rw [Measure.restrict_apply_univ]; exact geo.bounded.measure_lt_top⟩
+  let : IsFiniteMeasure (volume.restrict G) := ⟨by rw [Measure.restrict_apply_univ]; exact hb.measure_lt_top⟩
   refine ⟨‖v‖,norm_nonneg _,?_⟩
   intro m
   refine ⟨((Lp.memLp m).restrict G).norm.integrable (by norm_num),?_⟩
   have h : (∫ x in G, ‖m x‖) = ∫ x, ‖v x‖*‖m x‖ := by
-    rw [←integral_indicator geo.isOpen.measurableSet]
+    rw [←integral_indicator hG]
     apply integral_congr_ae
     filter_upwards [hi.coeFn_toLp] with x hx
     change v x = _ at hx
     by_cases hG : x ∈ G <;> simp [hx,hG,he]
   exact h.trans_le (field_norm_product_integral_le v m)
+
+theorem conductor_norm_integral_bound {G : Set (E 3)} (geo : Geometry G) :
+    ∃ V : ℝ, 0 ≤ V ∧ ∀ m : Field, IntegrableOn (fun x => ‖m x‖) G ∧
+      (∫ x in G, ‖m x‖) ≤ V*‖m‖ :=
+  bounded_region_norm_integral geo.isOpen.measurableSet geo.bounded
 
 theorem rotation_cutoff_bound (χ : Test ℝ) :
     ∃ Q : ℝ, 0 ≤ Q ∧ ∀ x, |χ x|+‖gradient χ x‖ ≤ Q := by
