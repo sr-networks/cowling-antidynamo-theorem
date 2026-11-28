@@ -103,20 +103,20 @@ theorem conductor_emf_memLp {G : Set (E 3)} {v : E 3 → E 3} {η : E 3 → ℝ}
     ((norm_cross3_le _ _).trans (mul_le_mul_of_nonneg_right hx (norm_nonneg _)))
     (by rw [norm_smul]; exact mul_le_mul_of_nonneg_right hy (norm_nonneg _)))
 
-/-- The Gårding estimate for the actual Faraday form holds for almost every time of
-every finite-energy weak solution. Its constants depend only on geometry and coefficient bounds. -/
-theorem uniform_faraday_garding {G : Set (E 3)} (geo : Geometry G)
+/-- The physical power satisfies a uniform Gårding inequality at graph times for
+arbitrary field and current trajectories. -/
+theorem graph_faraday_garding {G : Set (E 3)} (geo : Geometry G)
     {η₀ η₁ L : ℝ} (hη : 0 < η₀) (hL : 0 ≤ L) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ c : Coefficients, Admissible G c η₀ η₁ L →
-      ∀ B J : ℝ → Field, Solution G c B J →
+      ∀ B J : ℝ → Field, (∀ᵐ t ∂volume.restrict (Ici (0:ℝ)), CurlGraph G (B t) (J t)) →
         ∀ᵐ t ∂volume.restrict (Ici (0 : ℝ)), emfPair G c B J (J t) t ≤
           M * ‖B t‖^2 - η₀/2 * ‖J t‖^2 := by
   obtain ⟨V, _, hV⟩ := uniform_velocity_bound (η₀ := η₀) (η₁ := η₁) geo.isOpen.measurableSet geo.bounded hL
   let M := V^2/(2*η₀)
   have hM : 0 ≤ M := by dsimp [M]; positivity
   refine ⟨M, hM, ?_⟩
-  intro c hc B J sol
-  filter_upwards [hV c hc, hc.2.2.2.2.2.2, sol.graph, hc.1.1.prodMk_left,
+  intro c hc B J hgraph
+  filter_upwards [hV c hc, hc.2.2.2.2.2.2, hgraph, hc.1.1.prodMk_left,
     hc.2.1.1.prodMk_left, hc.2.2.1.1.prodMk_left, hc.2.2.2.1.1.prodMk_left]
     with t hv hbounds hg hηm ham hzm hωm
   have hvm : AEStronglyMeasurable (c.velocity t) (volume.restrict G) := by
@@ -149,6 +149,17 @@ theorem uniform_faraday_garding {G : Set (E 3)} (geo : Geometry G)
       apply mul_le_mul_of_nonneg_left _ hM
       rw [← field_energy_integral]
       exact setIntegral_le_integral hbi (Eventually.of_forall fun x => sq_nonneg _)
+
+/-- The Gårding estimate for the actual Faraday form holds for almost every time of
+every finite-energy weak solution. Its constants depend only on geometry and coefficient bounds. -/
+theorem uniform_faraday_garding {G : Set (E 3)} (geo : Geometry G)
+    {η₀ η₁ L : ℝ} (hη : 0 < η₀) (hL : 0 ≤ L) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ c : Coefficients, Admissible G c η₀ η₁ L →
+      ∀ B J : ℝ → Field, Solution G c B J →
+        ∀ᵐ t ∂volume.restrict (Ici (0 : ℝ)), emfPair G c B J (J t) t ≤
+          M * ‖B t‖^2 - η₀/2 * ‖J t‖^2 := by
+  obtain ⟨M,hM,h⟩ := graph_faraday_garding geo hη hL (η₁ := η₁)
+  exact ⟨M,hM,fun c hc B J sol => h c hc B J sol.graph⟩
 
 /-- Testing with the field at the final time gives an exact finite-increment energy
 identity for every earlier time, with a nonnegative squared-increment remainder.

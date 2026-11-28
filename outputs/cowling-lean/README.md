@@ -115,12 +115,25 @@ Lean also propagates the ordering from a single starting time when the meridiona
 
 On every allowed geometry the original interior bounds on angular velocity provide a bounded global axisymmetric Lipschitz extension at almost every time. A local path construction near the smooth wall, interior mollification and a global Lipschitz extension give a bound $C_G L$, also for conductors with cavities. The extended weak gradient has zero azimuthal component. Lean applies this extension to the nonlinear Faraday test, proves the signed conductor and cavity splitting, and bounds the absolute physical rotational power by $W_{\max} C_G L\|B_m\|_2$ uniformly in the regularization scale. [Short paths in the conductor](Cowling/WeakConductorPaths.lean) · [Interior extension](Cowling/WeakInteriorExtension.lean) · [Angular extension and physical power](Cowling/WeakAngularExtension.lean)
 
+Lean proves exponential decay of the total magnetic energy for every existing weak solution with axisymmetric initial field when the meridional speed is at most $\eta_0/(4C_G)$ almost everywhere. The geometry determines $C_G\geq1$. The squared field norm, including the vacuum and all cavities, decays at rate $\eta_0/(2C_G^2)$ with a uniform prefactor multiplying the initial energy. Spatially variable diffusivity may depend measurably on time. The rotation can have any size within the prescribed coefficient bounds. [Small meridional flow theorem](Cowling/WeakMeridionalFlowDecay.lean) · [Geometry and component energy identities](Cowling/WeakComponentEnergy.lean)
+
+For unrestricted meridional flow, every $\varepsilon>0$ admits a constant $C_{\varepsilon,G}$ such that the entire toroidal energy satisfies
+\[
+ \|B_\phi\|_2^2\leq\varepsilon\|J_m\|_2^2+C_{\varepsilon,G}N^2,\qquad
+ N=\int W\,|\rho B_\phi|\,d\nu.
+\]
+Here $J_m$ is the meridional current, $d\nu=\rho^{-2}dx$ is the physical angular measure, and $W$ is any admissible bounded test weight with $W\geq1$. The integral includes the cavity circulation. Lean proves the estimate using the whole-space curl identity, the three-dimensional Sobolev inequality, and approximation in the field and curl norms. The weak equation then gives damping inequalities for both component energies. [Whole-space Sobolev estimate](Cowling/WeakCurlSobolev.lean) · [Approximation and interpolation](Cowling/WeakCurlInterpolation.lean) · [Physical toroidal mass](Cowling/WeakToroidalInterpolation.lean) · [Component damping](Cowling/WeakComponentDamping.lean)
+
+The theorem `weak_decay_of_scalar_observations` proves the stated uniform total-energy bound if the squared conductor norm of the recovered poloidal potential and the squared unsigned toroidal mass obey a common exponential bound beginning at some $s\in[0,1]$. Lean supplies the finite-time energy estimate and finds a graph time $0<s<1$ with current norm controlled by initial magnetic energy. [Initial-time estimates](Cowling/WeakInitialWindow.lean) · [Reduction to the two scalar observations](Cowling/WeakScalarEnergyClosure.lean)
+
+For existing solutions under common coefficient bounds, convergence of the velocity and diffusivity almost everywhere in the conductor and strong $L^2$ convergence of the initial fields imply uniform-in-time $L^2$ convergence of the magnetic fields on every finite interval and strong $L^2$ convergence of the space-time currents. Any common exponential energy estimate passes to the limit with the same constants. [Difference energy law](Cowling/WeakCoefficientStability.lean) · [Coefficient stability and passage to the limit](Cowling/WeakCoefficientLimit.lean)
+
 The following analytic steps in the handwritten proof remain to be formalized.
 
-1. Construct a variational solution for every compatible initial field, prove initial-data density, and establish the projected energy inequalities.
+1. Show that every compatible initial field can be approximated in $L^2$ by fields in the global curl graph, and construct its variational solution. Uniqueness already holds for existing solutions.
 2. Prove propagation of the poloidal barrier for the full meridional transport and arbitrary measurable changes of spatial diffusivity, and establish the initial half-Hölder estimate that supplies its amplitude.
 3. Obtain a bounded positive multiplier with controlled spatial gradient, bulk damping under the allowed drift, and positive wall losses throughout general time dependence, or derive the toroidal mass estimate directly. The normalized instantaneous corrector can have infinite time variation.
-4. Derive the toroidal interpolation bound and prove convergence of the energy solutions for the mollified coefficients. The checked comparison and limit theorems then apply.
+4. If using time regularization in the two scalar arguments, construct admissible approximants with the required coefficient convergence and apply the existence result to their initial data. The convergence theorem for existing solutions is now proved.
 
 ## What has a Lean proof
 
