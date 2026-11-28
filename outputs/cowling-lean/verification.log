@@ -2,9 +2,33 @@ $ lake env lean --version
 Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 
 $ lake build
-✔ [3883/3885] Built Cowling.WeakMeanFlowDecay (7.2s)
-✔ [3884/3885] Built Cowling (3.9s)
-Build completed successfully (3885 jobs).
+✔ [3863/3889] Built Cowling.WeakToroidalDrift (3.4s)
+✔ [3864/3889] Built Cowling.WeakToroidalRemainder (2.7s)
+✔ [3865/3889] Built Cowling.WeakVariationalFlux (6.9s)
+✔ [3866/3889] Built Cowling.WeakDensityFlux (4.5s)
+✔ [3867/3889] Built Cowling.WeakRotationalForcing (5.8s)
+✔ [3868/3889] Built Cowling.WeakTorsionSign (5.2s)
+✔ [3869/3889] Built Cowling.WeakCurlInterpolation (4.9s)
+✔ [3870/3889] Built Cowling.WeakRotationTraces (5.0s)
+✔ [3871/3889] Built Cowling.WeakWallDiffusion (6.6s)
+✔ [3872/3889] Built Cowling.WeakConductorPaths (5.8s)
+✔ [3873/3889] Built Cowling.WeakSignedRotation (8.5s)
+✔ [3874/3889] Built Cowling.WeakInteriorExtension (4.5s)
+✔ [3875/3889] Built Cowling.WeakNonlinearRotation (4.4s)
+✔ [3876/3889] Built Cowling.WeakTemporalTorsion (8.7s)
+✔ [3877/3889] Built Cowling.WeakRotationExtension (3.6s)
+✔ [3878/3889] Built Cowling.WeakTorsionJump (3.6s)
+✔ [3879/3889] Built Cowling.WeakCoefficientStability (36s)
+✔ [3880/3889] Built Cowling.WeakAngularExtension (2.0s)
+✔ [3881/3889] Built Cowling.WeakCoefficientLimit (2.6s)
+✔ [3882/3889] Built Cowling.WeakComponentEnergy (4.9s)
+✔ [3883/3889] Built Cowling.WeakToroidalInterpolation (3.2s)
+✔ [3884/3889] Built Cowling.WeakMeridionalFlowDecay (5.6s)
+✔ [3885/3889] Built Cowling.WeakMeanFlowDecay (3.0s)
+✔ [3886/3889] Built Cowling.WeakComponentDamping (4.9s)
+✔ [3887/3889] Built Cowling.WeakScalarEnergyClosure (3.5s)
+✔ [3888/3889] Built Cowling (3.1s)
+Build completed successfully (3889 jobs).
 
 $ lake env lean Audit.lean
 Cowling.NoteTheorem1Target (d : Cowling.PhysicalData) : Prop
@@ -81,8 +105,10 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.angular_average_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.angular_current_operator' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.approximate_nonlinear_toroidal_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.approximate_solenoidal_field_and_curl' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.approximate_toroidal_current' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.axialRotation_preserves_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.axial_sixth_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.axisStrip_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.axisStrip_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.axisymmetric_azimuthal_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -203,6 +229,8 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.curvature_defect_le_mass_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.cutoffGradient_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.cutoffGradient_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.cutoffTest_curl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.cutoffTest_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.cylindricalCurl_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.cylindricalCurl_orthogonal_azimuthal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.cylindricalCurl_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -211,6 +239,8 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.cylindrical_energy_potential_operator' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.cylindrical_energy_potential_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.cylindrical_lintegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.cylindrical_scalar_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.cylindrical_set_integral_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.decay_of_coefficient_approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.decay_of_strong_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.dense_observations_time_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -279,6 +309,7 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.geometry_variable_signed_diffusion' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.graph_faraday_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.graph_faraday_garding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.graph_local_poloidal_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.graph_pair_C1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.hasDerivAt_baseBarrier' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.hasDerivAt_deriv_baseBarrier' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -304,6 +335,8 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.interior_approximation_of_smooth_zero_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.interior_mollified_partial' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.invariant_azimuthalTest_symmetry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.invariant_scalar_meridian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.invariant_vertical_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.isClosed_curlGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.isClosed_solenoidalSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.isOpen_meridianHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -343,6 +376,7 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.meridianVector_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.meridianVector_memLp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.meridianVector_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.meridian_disk_fourth_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.meridian_divergence_of_rotation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.meridian_flux_ibp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.meridian_fold_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -460,6 +494,7 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.radialProfile_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.radial_base_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.radial_curl_from_axial_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.radial_field_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.radial_square_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.radiusHeight_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.radiusHeight_quasi' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -530,6 +565,7 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.smooth_curl_truncation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.smooth_gradient_zero_on_level' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.smooth_inner_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.smooth_local_stream_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.smooth_meridian_average' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.smooth_meridian_field_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.smooth_meridian_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -542,6 +578,9 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.smooth_rotation_shear_split' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.smooth_solenoidal_approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.smooth_solenoidal_hodge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.smooth_stream_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.smooth_test_hodge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.smooth_test_sobolev' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.smooth_toroidal_graph_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.smooth_toroidal_test' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.smooth_vacuum_circulation_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -564,6 +603,7 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.solution_cylindrical_energy_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_difference_energy_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_diffusion_poloidal_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.solution_diffusion_poloidal_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_emf_dual_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_energy_potential_ampere' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_exterior_circulation_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -573,6 +613,7 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.solution_full_meridional_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_identified_poloidal_evolution' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_identified_positive_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.solution_initial_poloidal_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_initial_window' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_interior_rotation_split' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_interval_joule_with_cavities' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -627,6 +668,7 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.streamCoefficient_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.streamPotential_recovers' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.streamPotential_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.stream_bound_of_fourth_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.stream_flux_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.stronglyMeasurable_of_dense_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.switching_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -688,6 +730,7 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.transmissionBarrier_finite_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.transmissionBarrier_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.transmissionBarrier_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.transmission_barrier_lower_on_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.transmission_barrier_positive_part' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.truncationFactor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.truncationFactor_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -709,6 +752,8 @@ Cowling.Weak.WeakEnergyTheoremTarget : Prop
 'Cowling.Weak.variational_torsion_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.variational_weighted_torsion_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.velocity_rotates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.vertical_derivative_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.vertical_fourth_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.weakPoloidalBarrier_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.weakPoloidalBarrier_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.weakPoloidalBarrier_sqrt_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]

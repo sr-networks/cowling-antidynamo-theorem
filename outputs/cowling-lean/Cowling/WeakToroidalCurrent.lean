@@ -181,11 +181,11 @@ theorem angular_average_bound {g : E 3 → ℝ} (hm : Measurable g) (hg : MemLp 
 
 /-- Smooth fields approximate a graph pair in the whole-space curl norm and
 satisfy the full curl identity pointwise. -/
-theorem approximate_toroidal_current {G : Set (E 3)} {b j : Field} (hg : CurlGraph G b j) (ha : Axisymmetric b)
+theorem approximate_solenoidal_field_and_curl {G : Set (E 3)} {b j : Field} (hg : CurlGraph G b j) (ha : Axisymmetric b)
     {ε : ℝ} (he : 0 < ε) :
     ∃ (f l : E 3 → E 3) (hf : MemLp f 2 volume) (hl : MemLp l 2 volume),
       ContDiff ℝ ∞ f ∧ ContDiff ℝ ∞ l ∧ (∀ θ x, f (rotate θ x) = rotate θ (f x)) ∧
-      (∀ x, curl3 f x = l x) ∧ ‖hf.toLp f-b‖ ≤ ε ∧ ‖hl.toLp l-j‖ ≤ ε := by
+      (∀ x, divergence f x = 0) ∧ (∀ x, curl3 f x = l x) ∧ ‖hf.toLp f-b‖ ≤ ε ∧ ‖hl.toLp l-j‖ ≤ ε := by
   obtain ⟨r,hr,hb⟩ := smoothField_approximation_radius b he
   obtain ⟨s,hs,hj⟩ := smoothField_approximation_radius j he
   obtain ⟨κ,hk,hK,hpos,hunit,hsup,hrot⟩ := exists_radial_kernel _ (lt_min hr hs)
@@ -194,7 +194,15 @@ theorem approximate_toroidal_current {G : Set (E 3)} {b j : Field} (hg : CurlGra
   have hsm (v : Field) : ContDiff ℝ ∞ (smoothField κ v) :=
     hK.contDiff_convolution_right _ ((Lp.memLp v).locallyIntegrable (by norm_num)) hk
   exact ⟨_,_,hf,hl,hsm _,hsm _,convolution_equivariant b ha hk.continuous hK hrot,
-    smoothField_curl hg hk hK,hf',hl'⟩
+    convolution_solenoidal b hg.solenoidal hk hK,smoothField_curl hg hk hK,hf',hl'⟩
+
+theorem approximate_toroidal_current {G : Set (E 3)} {b j : Field} (hg : CurlGraph G b j) (ha : Axisymmetric b)
+    {ε : ℝ} (he : 0 < ε) :
+    ∃ (f l : E 3 → E 3) (hf : MemLp f 2 volume) (hl : MemLp l 2 volume),
+      ContDiff ℝ ∞ f ∧ ContDiff ℝ ∞ l ∧ (∀ θ x, f (rotate θ x) = rotate θ (f x)) ∧
+      (∀ x, curl3 f x = l x) ∧ ‖hf.toLp f-b‖ ≤ ε ∧ ‖hl.toLp l-j‖ ≤ ε := by
+  obtain ⟨f,l,hf,hl,hs,hls,hr,_,hc,hb,hj⟩ := approximate_solenoidal_field_and_curl hg ha he
+  exact ⟨f,l,hf,hl,hs,hls,hr,hc,hb,hj⟩
 
 theorem angularCoefficient_measurable {f : E 3 → E 3} (hf : Measurable f) :
     Measurable (fun x => angularCoefficient x (f x)) := by

@@ -10,11 +10,11 @@ open Set Filter MeasureTheory Module
 open scoped Topology NNReal ENNReal ContDiff
 namespace Cowling.Weak
 
-/-- Integrated squared first derivatives of a smooth solenoidal test field
-sum to the squared curl. All integrations take place in physical space. -/
-theorem smooth_solenoidal_hodge (f : Test (E 3)) (hd : ∀ x, divergence f x = 0) :
+/-- A compact smooth field on physical space satisfies the integrated curl and
+    divergence identity, including when it is obtained by cutting off a solenoidal field. -/
+theorem smooth_test_hodge (f : Test (E 3)) :
     ∑ i : Fin 3, ∑ j : Fin 3, testPair (partialTest i (coordTest f j)) (partialTest i (coordTest f j)) =
-      ∫ x, ‖curl3 f x‖^2 := by
+      (∫ x, ‖curl3 f x‖^2)+(∫ x, (divergence f x)^2) := by
   let D := fun i j => partialTest i (coordTest f j)
   have hcross i j : testPair (D i i) (D j j) = testPair (D j i) (D i j) := by
     have h := testPair_partial i (coordTest f i) (D j j)
@@ -22,19 +22,29 @@ theorem smooth_solenoidal_hodge (f : Test (E 3)) (hd : ∀ x, divergence f x = 0
     change testPair _ (partialTest i (partialTest j _)) = _ at h
     rw [mixed_partialTest i j] at h
     linarith only [h,h']
-  have hdiag (i) : ∑ j : Fin 3, testPair (D i i) (D j j) = 0 := by
-    simp only [testPair,←integral_finsetSum Finset.univ (fun j _ => test_product_integrable (D i i) (D j j))]
-    have hz x : ∑ j : Fin 3, D j j x = 0 := hd x
-    simp_rw [←Finset.mul_sum,hz,mul_zero,integral_zero]
-  have hdiag' i : ∑ j : Fin 3, testPair (D j i) (D i j) = 0 := by simpa only [←hcross] using hdiag i
+  have hdiv : (∫ x, (divergence f x)^2) = ∑ i : Fin 3, ∑ j : Fin 3, testPair (D j i) (D i j) := by
+    have heq x : (divergence f x)^2 = ∑ i : Fin 3, ∑ j : Fin 3, D i i x*D j j x := by
+      change (∑ i : Fin 3, D i i x)^2 = _
+      rw [pow_two,Finset.sum_mul]; simp_rw [Finset.mul_sum]
+    simp_rw [heq]
+    rw [integral_finsetSum Finset.univ (fun i _ => integrable_finsetSum Finset.univ (fun j _ => test_product_integrable (D i i) (D j j)))]
+    apply Finset.sum_congr rfl; intro i _
+    rw [integral_finsetSum Finset.univ (fun j _ => test_product_integrable (D i i) (D j j))]
+    exact Finset.sum_congr rfl (fun j _ => hcross i j)
   have hc : (∫ x, ‖curl3 f x‖^2) = ∫ x, inner ℝ (curlTest f x) (curlTest f x) := by
     simp only [curlTest_apply,real_inner_self_eq_norm_sq]
-  rw [hc,integral_test_inner]
+  rw [hc,integral_test_inner,hdiv]
   change (∑ i : Fin 3, ∑ j : Fin 3, testPair (D i j) (D i j)) =
     testPair (D 1 2-D 2 1) (D 1 2-D 2 1)+testPair (D 2 0-D 0 2) (D 2 0-D 0 2)+
-    testPair (D 0 1-D 1 0) (D 0 1-D 1 0)
-  simp only [Fin.sum_univ_three,testPair_sub_left,testPair_sub_right] at hdiag' ⊢
-  linarith only [hdiag' 0,hdiag' 1,hdiag' 2]
+    testPair (D 0 1-D 1 0) (D 0 1-D 1 0)+(∑ i : Fin 3, ∑ j : Fin 3, testPair (D j i) (D i j))
+  simp only [Fin.sum_univ_three,testPair_sub_left,testPair_sub_right]; ring
+
+/-- Integrated squared first derivatives of a smooth solenoidal test field
+sum to the squared curl. All integrations take place in physical space. -/
+theorem smooth_solenoidal_hodge (f : Test (E 3)) (hd : ∀ x, divergence f x = 0) :
+    ∑ i : Fin 3, ∑ j : Fin 3, testPair (partialTest i (coordTest f j)) (partialTest i (coordTest f j)) =
+      ∫ x, ‖curl3 f x‖^2 := by
+  simpa only [hd,zero_pow (by decide : (2:ℕ) ≠ 0),integral_zero,add_zero] using smooth_test_hodge f
 
 /-- The pointwise operator norm of the Jacobian is bounded in terms of its
 Cartesian entries. -/
@@ -76,14 +86,14 @@ theorem integral_norm_nat_pow {Y : Type*} [NormedAddCommGroup Y] {f : E 3 → Y}
   rw [inv_mul_cancel₀ (by exact_mod_cast hn.ne'),Real.rpow_one]
 
 /-- The homogeneous Sobolev inequality on all of three-space bounds the sixth
-moment of a smooth compactly supported solenoidal field by the cube of its
-curl energy. The constant is independent of the support. -/
-theorem smooth_curl_sobolev :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : Test (E 3), (∀ x, divergence f x = 0) →
-      (∫ x, ‖f x‖^6) ≤ C*(∫ x, ‖curl3 f x‖^2)^3 := by
+moment of a smooth compactly supported field by the cube of the
+sum of its curl and divergence energies. The constant is independent of the support. -/
+theorem smooth_test_sobolev :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : Test (E 3),
+      (∫ x, ‖f x‖^6) ≤ C*((∫ x, ‖curl3 f x‖^2)+(∫ x, (divergence f x)^2))^3 := by
   let S : ℝ≥0 := eLpNormLESNormFDerivOfEqInnerConst (volume : Measure (E 3)) 2
   refine ⟨27*(S:ℝ)^6,by positivity,?_⟩
-  intro f hd
+  intro f
   let A := fderiv ℝ (f : E 3 → E 3)
   let D := fun i j => partialTest i (coordTest f j)
   have hA : Continuous A := (f.contDiff.continuous_fderiv (by simp))
@@ -98,7 +108,7 @@ theorem smooth_curl_sobolev :
   have hi i j : Integrable (fun x => (D i j x)^2) volume := by
     simpa only [pow_two] using test_product_integrable (D i j) (D i j)
   have hsum i := integrable_finsetSum Finset.univ (fun j _ => hi i j)
-  have hJac : (lpNorm A 2 volume)^2 ≤ 3*(∫ x, ‖curl3 f x‖^2) := by
+  have hJac : (lpNorm A 2 volume)^2 ≤ 3*((∫ x, ‖curl3 f x‖^2)+(∫ x, (divergence f x)^2)) := by
     have h2 : (lpNorm A 2 volume)^2 = ∫ x, ‖A x‖^2 := by simpa using integral_norm_nat_pow (n := 2) hA.aestronglyMeasurable (by decide)
     rw [h2]
     calc
@@ -107,7 +117,7 @@ theorem smooth_curl_sobolev :
           ((integrable_finsetSum Finset.univ (fun i _ => hsum i)).const_mul 3)
         exact jacobian_entry_bound f
       _ = _ := by
-        rw [integral_const_mul,←smooth_solenoidal_hodge f hd,integral_finsetSum Finset.univ (fun i _ => hsum i)]
+        rw [integral_const_mul,←smooth_test_hodge f,integral_finsetSum Finset.univ (fun i _ => hsum i)]
         simp_rw [integral_finsetSum Finset.univ (fun j _ => hi _ j),pow_two,testPair,D]
   have h6 : (lpNorm (f : E 3 → E 3) 6 volume)^6 = ∫ x, ‖f x‖^6 := by
     simpa using integral_norm_nat_pow f.continuous.aestronglyMeasurable (n := 6) (by decide)
@@ -115,6 +125,15 @@ theorem smooth_curl_sobolev :
   have h₁ := pow_le_pow_left₀ lpNorm_nonneg hnorm 6
   have h₂ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sq_nonneg _) hJac 3) (pow_nonneg S.coe_nonneg 6)
   nlinarith only [h₁,h₂]
+
+/-- The homogeneous Sobolev inequality on all of three-space bounds the sixth
+moment of a smooth compactly supported solenoidal field by the cube of its
+curl energy. The constant is independent of the support. -/
+theorem smooth_curl_sobolev :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : Test (E 3), (∀ x, divergence f x = 0) →
+      (∫ x, ‖f x‖^6) ≤ C*(∫ x, ‖curl3 f x‖^2)^3 := by
+  obtain ⟨C,hC,h⟩ := smooth_test_sobolev
+  exact ⟨C,hC,fun f hd => by simpa only [hd,zero_pow (by decide : (2:ℕ) ≠ 0),integral_zero,add_zero] using h f⟩
 
 /-- Truncating at a fixed positive field strength gives an estimate in terms of
 the first moment and curl energy with constants independent of the field. -/

@@ -44,14 +44,14 @@ theorem smooth_meridian_field_energy {f : E 3 → E 3} (hf : Continuous f) (hE :
   intro p hp
   exact ENNReal.ofReal_mul (le_of_lt hp)
 
-/-- For a smooth axisymmetric solenoidal physical field the recovered curl equals
-its entire radial and vertical part in L² on all of space. No boundary or support
-condition is imposed on the field and the azimuthal component can be nonzero. -/
-theorem smooth_recovered_curl_eq_meridional {f : E 3 → E 3} (hf : ContDiff ℝ ∞ f)
+/-- The radial flux primitive represents the energy potential and its curl
+equals the entire meridional part of a smooth physical field. -/
+theorem smooth_stream_recovery {f : E 3 → E 3} (hf : ContDiff ℝ ∞ f)
     (hE : MemLp f 2 volume) (hrot : ∀ θ x, f (rotate θ x) = rotate θ (f x))
-    (hdiv : ∀ x, divergence f x = 0) {u : poloidalEnergySpace}
-    (hrec : ∀ v, inner ℝ (cylindricalCurl u) (cylindricalCurl v) = inner ℝ (hE.toLp f) (cylindricalCurl v)) :
-    cylindricalCurl u = meridionalProjection (hE.toLp f) := by
+    (hdiv : ∀ x, divergence f x = 0) :
+    ∃ v : poloidalEnergySpace, RepresentsPoloidalJet
+      (streamPotential (fun p => f (meridianLine p) 2)) v.val ∧
+      cylindricalCurl v = meridionalProjection (hE.toLp f) := by
   let b := fun p => f (meridianLine p) 0
   let d := fun p => f (meridianLine p) 2
   have hm : ContDiff ℝ ∞ meridianLine := by unfold meridianLine; fun_prop
@@ -69,9 +69,7 @@ theorem smooth_recovered_curl_eq_meridional {f : E 3 → E 3} (hf : ContDiff ℝ
     apply mul_le_mul_of_nonneg_left _ hr
     dsimp [b,d]; linarith only [sq_nonneg (f (meridianLine p) 1)]
   obtain ⟨v,hv⟩ := finite_energy_stream_jet hb hd hcompat hki
-  apply (recovered_curl_eq_meridional_iff hrec).mpr
-  apply subset_closure
-  use v
+  refine ⟨v,hv,?_⟩
   let j := v.val
   let m := meridionalCurl j
   have hr (i : Fin 3) := radiusHeight_quasi.ae (hv i)
@@ -101,5 +99,15 @@ theorem smooth_recovered_curl_eq_meridional {f : E 3 → E 3} (hf : ContDiff ℝ
   ring_nf
   rw [Real.sq_sqrt hp.le]
   ring
+
+/-- For a smooth axisymmetric solenoidal physical field the recovered curl equals
+its entire radial and vertical part in L² on all of space. -/
+theorem smooth_recovered_curl_eq_meridional {f : E 3 → E 3} (hf : ContDiff ℝ ∞ f)
+    (hE : MemLp f 2 volume) (hrot : ∀ θ x, f (rotate θ x) = rotate θ (f x))
+    (hdiv : ∀ x, divergence f x = 0) {u : poloidalEnergySpace}
+    (hrec : ∀ v, inner ℝ (cylindricalCurl u) (cylindricalCurl v) = inner ℝ (hE.toLp f) (cylindricalCurl v)) :
+    cylindricalCurl u = meridionalProjection (hE.toLp f) := by
+  obtain ⟨v,_,hv⟩ := smooth_stream_recovery hf hE hrot hdiv
+  exact (recovered_curl_eq_meridional_iff hrec).mpr (subset_closure ⟨v,hv⟩)
 
 end Cowling.Weak

@@ -62,6 +62,7 @@ public import Cowling.WeakAngularExtension
 public import Cowling.WeakEnergyAmpere
 public import Cowling.WeakPoloidalIdentification
 public import Cowling.WeakPoloidalBarrierTime
+public import Cowling.WeakPoloidalStart
 public import Cowling.WeakCoefficientLimit
 public import Cowling.WeakScalarEnergyClosure
 public import Cowling.WeakMeanFlowDecay
