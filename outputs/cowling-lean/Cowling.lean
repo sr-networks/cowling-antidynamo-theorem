@@ -53,6 +53,11 @@ public import Cowling.WeakCavityWeightDamping
 public import Cowling.WeakToroidalRemainder
 public import Cowling.WeakSignedRotation
 public import Cowling.WeakTorsionSign
+public import Cowling.WeakWallDiffusion
+public import Cowling.WeakNonlinearRotation
+public import Cowling.WeakRotationExtension
+public import Cowling.WeakEnergyAmpere
+public import Cowling.WeakPoloidalIdentification
 
 @[expose] public section
 

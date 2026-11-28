@@ -1,5 +1,6 @@
 module
 public import Cowling.WeakVariationalTorsion
+public import Mathlib.Analysis.InnerProductSpace.LaxMilgram
 
 @[expose] public section
 noncomputable section
@@ -14,6 +15,25 @@ def toroidalCavities {G : Set (E 3)} (geo : Geometry G) :=
 theorem mem_toroidalCavities {G D : Set (E 3)} (geo : Geometry G) :
     D ∈ toroidalCavities geo ↔ D ∈ vacuumComponents G ∧ isToroidalCavity D := by
   simp [toroidalCavities]
+
+/-- If the field vanishes in each absorbing vacuum component, its essential
+support lies in the bounded union of the conductor and the toroidal cavities. -/
+theorem cavity_union_support {G : Set (E 3)} (geo : Geometry G) (v : Field)
+    (hv : ∀ {D}, D ∈ vacuumComponents G → ¬isToroidalCavity D → ∀ᵐ x ∂volume, x ∈ D → v x = 0) :
+    ∀ᵐ x ∂volume, x ∉ G ∪ ⋃ D ∈ toroidalCavities geo, D → v x = 0 := by
+  have hall : ∀ᵐ x ∂volume, ∀ D ∈ vacuumComponents G, ¬isToroidalCavity D → x ∈ D → v x = 0 := by
+    apply (ae_ball_iff geo.finiteVacuum.countable).mpr
+    intro D hD; by_cases h : isToroidalCavity D
+    · exact ae_of_all _ (fun _ hn => False.elim (hn h))
+    · exact (hv hD h).mono (fun _ hh _ => hh)
+  have hfr : ∀ᵐ x ∂volume, x ∉ frontier G := by simpa [ae_iff] using smoothBoundary_volume_zero geo.isOpen geo.physicalBoundary
+  filter_upwards [hall,hfr] with x hx hb hn
+  have hG : x ∉ G := fun h => hn (Or.inl h)
+  have hO : x ∈ (closure G)ᶜ := fun h => hb (geo.isOpen.frontier_eq.symm ▸ ⟨h,hG⟩)
+  let D := connectedComponentIn (closure G)ᶜ x
+  have hD : D ∈ vacuumComponents G := ⟨x,hO,rfl⟩
+  have hmem : x ∈ D := mem_connectedComponentIn hO
+  exact hx D hD (fun hh => hn (Or.inr (mem_iUnion₂.mpr ⟨D,(mem_toroidalCavities geo).mpr ⟨hD,hh⟩,hmem⟩))) hmem
 
 /-- The support of any physical toroidal graph field lies in the bounded union
 of the conductor and its off-axis cavities, up to a set of volume zero. -/
@@ -36,19 +56,7 @@ theorem toroidal_graph_support {G : Set (E 3)} (geo : Geometry G) {v k : Field}
     rw [ht] at hproj
     filter_upwards [ae_restrict_of_ae hproj,h] with y hy hzero
     rw [hy,azimuthalPart,hzero,zero_smul]
-  have hall : ∀ᵐ x ∂volume, ∀ D ∈ vacuumComponents G, ¬isToroidalCavity D → x ∈ D → v x = 0 := by
-    apply (ae_ball_iff geo.finiteVacuum.countable).mpr
-    intro D hD; by_cases h : isToroidalCavity D
-    · exact ae_of_all _ (fun _ hn => False.elim (hn h))
-    · exact (hv hD h).mono (fun _ hh _ => hh)
-  have hfr : ∀ᵐ x ∂volume, x ∉ frontier G := by simpa [ae_iff] using smoothBoundary_volume_zero geo.isOpen geo.physicalBoundary
-  filter_upwards [hall,hfr] with x hx hb hn
-  have hG : x ∉ G := fun h => hn (Or.inl h)
-  have hO : x ∈ (closure G)ᶜ := fun h => hb (geo.isOpen.frontier_eq.symm ▸ ⟨h,hG⟩)
-  let D := connectedComponentIn (closure G)ᶜ x
-  have hD : D ∈ vacuumComponents G := ⟨x,hO,rfl⟩
-  have hmem : x ∈ D := mem_connectedComponentIn hO
-  exact hx D hD (fun hh => hn (Or.inr (mem_iUnion₂.mpr ⟨D,(mem_toroidalCavities geo).mpr ⟨hD,hh⟩,hmem⟩))) hmem
+  exact cavity_union_support geo v hv
 
 def regionUnit (D : Set (E 3)) : ScalarField :=
   if h : MeasurableSet D ∧ volume D ≠ ⊤ then
@@ -62,15 +70,17 @@ theorem regionUnit_pair {D : Set (E 3)} (hm : MeasurableSet D) (hf : volume D �
   filter_upwards [h] with x hx
   by_cases hh : x ∈ D <;> simp [hx,hh]
 
-/-- On every allowed geometry the unit-diffusivity torsion problem with free
-constant cavity values has a physical energy solution with any prescribed signed
-total conormal flux on each cavity. The equation tests against every toroidal
-graph field and uses the actual normalized cavity moments. -/
-theorem geometry_prescribed_variational_flux {G : Set (E 3)} (geo : Geometry G)
+set_option maxHeartbeats 700000 in
+/-- A coercive diffusion operator on currents admits a torsion profile with any
+prescribed total conormal on each toroidal cavity. The variational identity
+holds on the full toroidal curl graph. -/
+theorem geometry_coercive_variational_flux {G : Set (E 3)} (geo : Geometry G)
+    (M : Field →L[ℝ] Field) {a : ℝ} (ha₀ : 0 < a)
+    (hM : ∀ j, a*‖j‖*‖j‖ ≤ inner ℝ j (M j))
     (source : ℝ) (flux : Set (E 3) → ℝ) :
     ∃ b j : Field, CurlGraph G b j ∧ Axisymmetric b ∧ azimuthalProjection b = b ∧
       ∀ v k : Field, CurlGraph G v k → Axisymmetric v → azimuthalProjection v = v →
-        inner ℝ k j = source*(∫ x in G, angularCoefficient x (v x))+
+        inner ℝ k (M j) = source*(∫ x in G, angularCoefficient x (v x))+
           ∑ D ∈ toroidalCavities geo, flux D*normalizedCavityMoment D v := by
   let s := toroidalCavities geo
   let U := G ∪ ⋃ D ∈ s, D
@@ -86,8 +96,16 @@ theorem geometry_prescribed_variational_flux {G : Set (E 3)} (geo : Geometry G)
     ((isClosed_curlGraph G).preimage pairMap.continuous).inter (axisymmetric_closed.preimage P.continuous)
   have : CompleteSpace S := hclosed.completeSpace_coe
   let F := source • regionUnit G + ∑ D ∈ s, (flux D/cavityCapacity D) • regionUnit D
-  let j := S.starProjection (A.adjoint F)
-  have hj : j ∈ S := (S.orthogonalProjectionOnto _).property
+  let T := S.orthogonalProjectionOnto.comp (M.comp S.subtypeL)
+  let form := (innerSL ℝ).comp T
+  have hform (u v : S) : form u v = inner ℝ (v : Field) (M u) := by
+    change inner ℝ (S.starProjection (M u)) (v : Field) = _
+    rw [S.inner_starProjection_left_eq_right,S.starProjection_eq_self_iff.mpr v.property,real_inner_comm]
+  have hc : IsCoercive form := ⟨a,ha₀,fun u => (hM u).trans_eq (hform u u).symm⟩
+  let target := S.orthogonalProjectionOnto (A.adjoint F)
+  let u := hc.continuousLinearEquivOfBilin.symm target
+  let j : Field := u.val
+  have hj : j ∈ S := u.property
   refine ⟨P j,j,hj.1,hj.2,?_,?_⟩
   · apply Lp.ext
     filter_upwards [azimuthalProjection_ae (P j),boundedAzimuthalLift_ae hU hbU (A j)] with x hx hy
@@ -115,11 +133,28 @@ theorem geometry_prescribed_variational_flux {G : Set (E 3)} (geo : Geometry G)
       apply integral_congr_ae
       filter_upwards [ae_restrict_of_ae (s := D) hrec] with x hx
       rw [hx,inner_unitCavityField]; rfl
-    change inner ℝ k (S.starProjection _) = _
-    rw [←S.inner_starProjection_left_eq_right,S.starProjection_eq_self_iff.mpr hs,ContinuousLinearMap.adjoint_inner_right]
+    have hsolve := hc.continuousLinearEquivOfBilin_apply u (⟨k,hs⟩ : S)
+    rw [hform] at hsolve
+    have hvalue : hc.continuousLinearEquivOfBilin u = target := hc.continuousLinearEquivOfBilin.apply_symm_apply _
+    rw [hvalue] at hsolve
+    change inner ℝ (S.starProjection (A.adjoint F)) k = inner ℝ k (M j) at hsolve
+    have hrep : inner ℝ k (M j) = inner ℝ (A k) F := by
+      rw [←hsolve,S.inner_starProjection_left_eq_right,S.starProjection_eq_self_iff.mpr hs]
+      exact (real_inner_comm ..).trans (ContinuousLinearMap.adjoint_inner_right A k F)
+    rw [hrep]
     dsimp only [F]; rw [inner_add_right,real_inner_smul_right,hG,inner_sum]
     congr 1
     apply Finset.sum_congr rfl
     intro D hd; rw [real_inner_smul_right,hD D hd,normalizedCavityMoment]; ring
+
+/-- Unit diffusivity gives the prescribed-flux profile for the unweighted physical graph. -/
+theorem geometry_prescribed_variational_flux {G : Set (E 3)} (geo : Geometry G)
+    (source : ℝ) (flux : Set (E 3) → ℝ) :
+    ∃ b j : Field, CurlGraph G b j ∧ Axisymmetric b ∧ azimuthalProjection b = b ∧
+      ∀ v k : Field, CurlGraph G v k → Axisymmetric v → azimuthalProjection v = v →
+        inner ℝ k j = source*(∫ x in G, angularCoefficient x (v x))+
+          ∑ D ∈ toroidalCavities geo, flux D*normalizedCavityMoment D v :=
+  geometry_coercive_variational_flux geo (ContinuousLinearMap.id ℝ Field) zero_lt_one
+    (fun j => by simp [pow_two]) source flux
 
 end Cowling.Weak

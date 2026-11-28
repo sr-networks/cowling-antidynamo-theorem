@@ -130,6 +130,39 @@ theorem density_cavity_moment {G D : Set (E 3)} (geo : Geometry G)
   filter_upwards [ae_restrict_of_ae hval,hd] with y hy he
   rw [hy,he,real_inner_smul_left,real_inner_self_eq_norm_sq]
 
+/-- A variational current functional with prescribed bulk and cavity sources can
+be tested against the regularized absolute circulation of every energy field. -/
+theorem prescribed_signed_density_pair {G : Set (E 3)} (geo : Geometry G) {Jw : Field}
+    (hgreen : ∀ v k : Field, CurlGraph G v k → Axisymmetric v → azimuthalProjection v = v →
+      inner ℝ k Jw = (∫ x in G, angularCoefficient x (v x))+
+        ∑ D ∈ toroidalCavities geo, cavityCapacity D*normalizedCavityMoment D v)
+    {b j : Field} (hg : CurlGraph G b j) (hb : Axisymmetric b) {ε : ℝ} (he : 0 < ε) :
+        -(∫ x in G, inner ℝ (massSlope ε (toroidalAmplitude x (b x)) • (j x-azimuthalPart x (j x))) (Jw x)) =
+          -(∫ x in G, massDensity ε (toroidalAmplitude x (b x)) ∂angularMeasure) -
+            ∑ D ∈ toroidalCavities geo, cavityCapacity D*massDensity ε (normalizedCavityMoment D b) := by
+  obtain ⟨v,k,hg',ha',ht',hv,hk⟩ := density_toroidal_graph he hg hb
+  have h := hgreen v k hg' ha' ht'
+  have hpair : inner ℝ k Jw = ∫ x in G, inner ℝ (massSlope ε (toroidalAmplitude x (b x)) • (j x-azimuthalPart x (j x))) (Jw x) := by
+    rw [L2.inner_def,←integral_indicator geo.isOpen.measurableSet]
+    apply integral_congr_ae
+    filter_upwards [hk,(ae_restrict_iff' geo.isOpen.measurableSet.compl).mp hg'.vacuum] with x hx hy
+    by_cases hG : x ∈ G
+    · rw [indicator_of_mem hG,hx]
+    · rw [indicator_of_notMem hG,hy hG,inner_zero_left]
+  have hbulk : (∫ x in G, angularCoefficient x (v x)) =
+      ∫ x in G, massDensity ε (toroidalAmplitude x (b x)) ∂angularMeasure := by
+    rw [←integral_indicator geo.isOpen.measurableSet,←integral_indicator geo.isOpen.measurableSet,angularMeasure_integral]
+    apply integral_congr_ae
+    filter_upwards [hv] with x hx
+    by_cases hG : x ∈ G
+    · simp only [indicator_of_mem hG,hx,angularCoefficient_mode,smul_eq_mul]; ring
+    · simp [hG]
+  rw [hpair,hbulk] at h
+  have hnodes := Finset.sum_congr (s₁ := toroidalCavities geo) rfl
+    (fun D hd => congrArg (cavityCapacity D*·) (density_cavity_moment geo hd hg hb hv))
+  rw [hnodes] at h
+  linarith only [h]
+
 /-- For unit diffusivity the variational weight gives an exact signed diffusion
 identity at energy regularity. Every toroidal cavity contributes its capacity times
 its regularized absolute circulation, with the same negative sign as the bulk. -/
@@ -141,29 +174,8 @@ theorem geometry_signed_density_diffusion {G : Set (E 3)} (geo : Geometry G) :
             ∑ D ∈ toroidalCavities geo, cavityCapacity D*massDensity ε (normalizedCavityMoment D b) := by
   obtain ⟨W,Jw,hw,ha,ht,hgreen⟩ := geometry_prescribed_variational_flux geo 1 cavityCapacity
   refine ⟨W,Jw,hw,ha,ht,?_⟩
-  intro b j hg hb ε he
-  obtain ⟨v,k,hg',ha',ht',hv,hk⟩ := density_toroidal_graph he hg hb
-  have h := hgreen v k hg' ha' ht'
-  have hpair : inner ℝ k Jw = ∫ x in G, inner ℝ (massSlope ε (toroidalAmplitude x (b x)) • (j x-azimuthalPart x (j x))) (Jw x) := by
-    rw [L2.inner_def,←integral_indicator geo.isOpen.measurableSet]
-    apply integral_congr_ae
-    filter_upwards [hk,(ae_restrict_iff' geo.isOpen.measurableSet.compl).mp hw.vacuum] with x hx hy
-    by_cases hG : x ∈ G
-    · rw [indicator_of_mem hG,hx]
-    · rw [indicator_of_notMem hG,hy hG,inner_zero_right]
-  have hbulk : (∫ x in G, angularCoefficient x (v x)) =
-      ∫ x in G, massDensity ε (toroidalAmplitude x (b x)) ∂angularMeasure := by
-    rw [←integral_indicator geo.isOpen.measurableSet,←integral_indicator geo.isOpen.measurableSet,angularMeasure_integral]
-    apply integral_congr_ae
-    filter_upwards [hv] with x hx
-    by_cases hG : x ∈ G
-    · simp only [indicator_of_mem hG,hx,angularCoefficient_mode,smul_eq_mul]; ring
-    · simp [hG]
-  rw [hpair,hbulk,one_mul] at h
-  have hnodes := Finset.sum_congr (s₁ := toroidalCavities geo) rfl
-    (fun D hd => congrArg (cavityCapacity D*·) (density_cavity_moment geo hd hg hb hv))
-  rw [hnodes] at h
-  linarith only [h]
+  exact fun hg hb _ he => prescribed_signed_density_pair geo
+    (fun v k hv hrot hp => by simpa only [one_mul] using hgreen v k hv hrot hp) hg hb he
 
 /-- One geometry-dependent variational profile gives the signed unit-diffusion
 term for all regularization parameters at almost every time of every symmetric

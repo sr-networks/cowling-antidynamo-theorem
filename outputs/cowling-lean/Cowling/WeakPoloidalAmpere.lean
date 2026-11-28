@@ -90,46 +90,53 @@ theorem smooth_azimuthal_jet {g : ℝ × ℝ → ℝ} (hg : ContDiff ℝ ∞ g) 
   have hu : RepresentsPoloidalJet f u := fun i => (hm i).coeFn_toLp
   exact ⟨⟨u,smooth_poloidal_energy_density (hf.of_le (by norm_num)).contDiffOn hu⟩,hu⟩
 
+/-- The physical curl of a cylindrical energy jet has its azimuthal profile
+formula already for differentiable scalar profiles. -/
+theorem cylindricalCurl_profile_ae {g : ℝ × ℝ → ℝ} (hg : Differentiable ℝ g)
+    {v : poloidalEnergySpace} (hv : RepresentsPoloidalJet (azimuthalProfile g) v.val) :
+    cylindricalCurl v =ᵐ[volume] fun x => !₂[-x 0*meridianLift (meridianD (0,1) g) x,
+      -x 1*meridianLift (meridianD (0,1) g) x,2*meridianLift g x+2*rhoSquared3 x*meridianLift (meridianD (1,0) g) x] := by
+  let j := v.val
+  let b := meridionalCurl j
+  have h0 : (b 0 : MeridianL2) =ᵐ[volume.restrict meridianHalf] fun p => -j 1 p := Lp.coeFn_neg (j 1)
+  have h1 : (b 1 : MeridianL2) =ᵐ[volume.restrict meridianHalf] fun p => j 0 p+j 2 p := Lp.coeFn_add (j 0) (j 2)
+  filter_upwards [meridianLiftField_ae b,radiusHeight_quasi.ae h0,radiusHeight_quasi.ae h1,
+    radiusHeight_quasi.ae (hv 0),radiusHeight_quasi.ae (hv 1),radiusHeight_quasi.ae (hv 2),
+    radiusHeight_quasi.ae (ae_restrict_mem isOpen_meridianHalf.measurableSet)] with x hl hbr hbz hjr hjz hvv hx
+  let p := radiusHeight x
+  have hpos : 0 < p.1 := hx
+  have hrho : p.1^2 = rhoSquared3 x := Real.sq_sqrt (by unfold rhoSquared3; positivity)
+  have hcomp (f : ℝ × ℝ → ℝ) : radialProfile f p = meridianLift f x := congrArg (fun s => f (s,x 2)) hrho
+  have hf := azimuthalProfile_derivatives hg p
+  change meridianLiftField b x = _
+  rw [hl]
+  change j 0 p = Real.sqrt p.1*meridianD (1,0) (azimuthalProfile g) p at hjr
+  change j 1 p = Real.sqrt p.1*meridianD (0,1) (azimuthalProfile g) p at hjz
+  change j 2 p = (p.1*radialProfile g p)/Real.sqrt p.1 at hvv
+  change b 0 p = -j 1 p at hbr
+  change b 1 p = j 0 p+j 2 p at hbz
+  change !₂[x 0/p.1*b 0 p/Real.sqrt p.1,x 1/p.1*b 0 p/Real.sqrt p.1,b 1 p/Real.sqrt p.1] = _
+  rw [hbr,hbz,hjr,hjz,hvv,hf.1,hf.2,hcomp g,hcomp _,hcomp _,hrho]
+  ext i
+  fin_cases i <;> simp <;> field_simp [hpos.ne',Real.sqrt_ne_zero'.mpr hpos]
+  ring_nf
+  rw [Real.sq_sqrt hpos.le]
+  ring
+
 /-- On these tests the physical field used for energy recovery is exactly the
 Cartesian curl of the azimuthal vector test used in the global weak equation. -/
 theorem cylindricalCurl_smooth_test {g : ℝ × ℝ → ℝ} (hg : ContDiff ℝ ∞ g) (hk : HasCompactSupport g)
     {v : poloidalEnergySpace} (hv : RepresentsPoloidalJet (azimuthalProfile g) v.val) :
     cylindricalCurl v = azimuthalCurlField (physicalProfileTest hg hk) := by
   let φ := physicalProfileTest hg hk
-  let j := v.val
-  let b := meridionalCurl j
-  have h0 : (b 0 : MeridianL2) =ᵐ[volume.restrict meridianHalf] fun p => -j 1 p := Lp.coeFn_neg (j 1)
-  have h1 : (b 1 : MeridianL2) =ᵐ[volume.restrict meridianHalf] fun p => j 0 p+j 2 p := Lp.coeFn_add (j 0) (j 2)
+  have hphys := meridianLift_partial (hg.differentiable (by simp))
   apply Lp.ext
-  filter_upwards [meridianLiftField_ae b,azimuthalCurlField_ae φ,radiusHeight_quasi.ae h0,radiusHeight_quasi.ae h1,
-    radiusHeight_quasi.ae (hv 0),radiusHeight_quasi.ae (hv 1),radiusHeight_quasi.ae (hv 2),
-    radiusHeight_quasi.ae (ae_restrict_mem isOpen_meridianHalf.measurableSet)] with x hl hr hbr hbz hjr hjz hvv hx
-  let p := radiusHeight x
-  have hpos : 0 < p.1 := hx
-  have hrho : p.1^2 = rhoSquared3 x := Real.sq_sqrt (by unfold rhoSquared3; positivity)
-  have hcomp (f : ℝ × ℝ → ℝ) : radialProfile f p = meridianLift f x := congrArg (fun s => f (s,x 2)) hrho
-  have hf := azimuthalProfile_derivatives (hg.differentiable (by simp)) p
-  have hphys := meridianLift_partial (hg.differentiable (by simp)) x
-  have hE : horizontalEuler φ x = 2*rhoSquared3 x*meridianLift (meridianD (1,0) g) x := by
-    rw [horizontalEuler_apply]; change x 0*spatialPartial 0 (meridianLift g) x+x 1*spatialPartial 1 (meridianLift g) x = _
-    rw [hphys.1,hphys.2.1]; unfold rhoSquared3; ring
-  change meridianLiftField b x = azimuthalCurlField φ x
-  rw [hl,hr,hE]
-  change j 0 p = Real.sqrt p.1*meridianD (1,0) (azimuthalProfile g) p at hjr
-  change j 1 p = Real.sqrt p.1*meridianD (0,1) (azimuthalProfile g) p at hjz
-  change j 2 p = (p.1*radialProfile g p)/Real.sqrt p.1 at hvv
-  change b 0 p = -j 1 p at hbr
-  change b 1 p = j 0 p+j 2 p at hbz
-  have hφ : partialTest 2 φ x = meridianLift (meridianD (0,1) g) x := hphys.2.2
-  change !₂[x 0/p.1*b 0 p/Real.sqrt p.1,x 1/p.1*b 0 p/Real.sqrt p.1,b 1 p/Real.sqrt p.1] = _
-  rw [hbr,hbz,hjr,hjz,hvv,hf.1,hf.2,hφ,hcomp g,hcomp _,hcomp _,hrho]
-  have hval : φ x = meridianLift g x := rfl
-  rw [hval]
-  ext i
-  fin_cases i <;> simp <;> field_simp [hpos.ne',Real.sqrt_ne_zero'.mpr hpos]
-  ring_nf
-  rw [Real.sq_sqrt hpos.le]
-  ring
+  filter_upwards [cylindricalCurl_profile_ae (hg.differentiable (by simp)) hv,azimuthalCurlField_ae φ] with x hx hy
+  rw [hx,hy,horizontalEuler_apply]
+  change _ = !₂[-x 0*spatialPartial 2 (meridianLift g) x,-x 1*spatialPartial 2 (meridianLift g) x,
+    2*meridianLift g x+(x 0*spatialPartial 0 (meridianLift g) x+x 1*spatialPartial 1 (meridianLift g) x)]
+  rw [(hphys x).1,(hphys x).2.1,(hphys x).2.2]
+  ext i; fin_cases i <;> simp [rhoSquared3]; ring
 
 /-- The same energy potential has admissible positive parts and satisfies the
 global Ampère identity for the original current on all compact smooth azimuthal tests. -/

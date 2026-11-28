@@ -117,6 +117,52 @@ theorem physical_test_pair_integrable (b : Field) (v : Test (E 3)) :
     Integrable (fun x => inner ℝ (b x) (v x)) volume :=
   (L2.integrable_inner b (testField v)).congr ((testField_eq_ae v).mono (fun x h => congrArg (inner ℝ (b x)) h))
 
+/-- A bounded weak scalar multiplier obeys the curl product rule on a smooth
+field. This identity uses its distributional gradient on all of physical space. -/
+theorem weighted_smooth_curl_pair {G : Set (E 3)} (W : ToroidalTestWeight G) {F K : Field}
+    {f : E 3 → E 3} (hsm : ContDiff ℝ ∞ f) (hf : F =ᵐ[volume] f) (hk : K =ᵐ[volume] curl3 f)
+    (v : Test (E 3)) :
+    (∫ x, inner ℝ (weightProduct W F x) (curl3 v x)) =
+      ∫ x, inner ℝ ((weightProduct W K+weightCross W F) x) (v x) := by
+  let B := weightProduct W F
+  let J := weightProduct W K
+  let Z := weightCross W F
+  have hB : B =ᵐ[volume] fun x => W.value x • f x := (weightProduct_ae W F).trans (hf.mono (fun x h => congrArg (W.value x • ·) h))
+  have hJ : J =ᵐ[volume] fun x => W.value x • curl3 f x := (weightProduct_ae W K).trans (hk.mono (fun x h => congrArg (W.value x • ·) h))
+  have hZ : Z =ᵐ[volume] fun x => cross3 (W.grad x) (f x) := (weightCross_ae W F).trans (hf.mono (fun x h => congrArg (cross3 (W.grad x)) h))
+  let X := fun x => cross3 (v x) (f x)
+  have hv := v.contDiff
+  have hX : ContDiff ℝ ∞ X := by
+    apply (contDiff_piLp 2).mpr
+    intro i; fin_cases i <;> dsimp [X,cross3] <;> fun_prop (disch := assumption)
+  have hK : HasCompactSupport X := v.hasCompactSupport.of_isClosed_subset (isClosed_tsupport _)
+    (closure_minimal (fun x hx => subset_tsupport _ (fun he => hx (by simp [X,he,cross3]))) (isClosed_tsupport _))
+  let Y : Test (E 3) := ⟨X,hX,hK,subset_univ _⟩
+  have hcurl : Integrable (fun x => inner ℝ (B x) (curl3 v x)) volume := physical_test_pair_integrable B (curlTest v)
+  have h : (∫ x, inner ℝ (B x) (curl3 v x))-(∫ x, inner ℝ (J x) (v x)) = ∫ x, inner ℝ (Z x) (v x) := by
+    calc
+      _ = ∫ x, W.value x*divergence Y x := by
+        rw [←integral_sub hcurl (physical_test_pair_integrable J v)]
+        apply integral_congr_ae
+        filter_upwards [hB,hJ] with x hx h₁
+        have hp := (divergence_test_products (hsm.differentiable (by simp)) 0 v x).2
+        change divergence Y x = _ at hp
+        simp only [hx,h₁,real_inner_smul_left,hp,mul_sub]
+      _ = -(∫ x, inner ℝ (W.grad x) (Y x)) := W.weakGradient Y
+      _ = _ := by
+        rw [←integral_neg]; apply integral_congr_ae
+        filter_upwards [hZ] with x hx
+        change -inner ℝ (W.grad x) (cross3 (v x) (f x)) = _
+        rw [inner_cross_cyclic,neg_neg,hx]
+  calc
+    _ = (∫ x, inner ℝ (J x) (v x))+(∫ x, inner ℝ (Z x) (v x)) := by linarith only [h]
+    _ = _ := by
+      rw [←integral_add (physical_test_pair_integrable J v) (physical_test_pair_integrable Z v)]
+      apply integral_congr_ae
+      filter_upwards [Lp.coeFn_add J Z] with x hx
+      change _ = inner ℝ ((J+Z) x) (v x)
+      rw [hx,Pi.add_apply,inner_add_left]
+
 /-- A bounded weakly differentiable weight multiplies a smooth toroidal test in
 the distributional curl identity, even with a jump in its normal derivative. -/
 theorem weighted_smooth_toroidal_graph {G : Set (E 3)} (W : ToroidalTestWeight G) {F K : Field}
@@ -124,12 +170,8 @@ theorem weighted_smooth_toroidal_graph {G : Set (E 3)} (W : ToroidalTestWeight G
     (hd : ∀ᵐ x ∂volume, divergence f x = 0) (hθ : ∀ x, ∃ a : ℝ, f x = a • unitCavityField x) :
     CurlGraph univ (weightProduct W F) (weightProduct W K+weightCross W F) := by
   let B := weightProduct W F
-  let J := weightProduct W K
-  let Z := weightCross W F
   have hB : B =ᵐ[volume] fun x => W.value x • f x := (weightProduct_ae W F).trans (hf.mono (fun x h => congrArg (W.value x • ·) h))
-  have hJ : J =ᵐ[volume] fun x => W.value x • curl3 f x := (weightProduct_ae W K).trans (hk.mono (fun x h => congrArg (W.value x • ·) h))
-  have hZ : Z =ᵐ[volume] fun x => cross3 (W.grad x) (f x) := (weightCross_ae W F).trans (hf.mono (fun x h => congrArg (cross3 (W.grad x)) h))
-  refine ⟨fun p => ?_,fun v => ?_,by simp⟩
+  refine ⟨fun p => ?_,weighted_smooth_curl_pair W hsm hf hk,by simp⟩
   · let X : Test (E 3) := ⟨fun y => p y • f y,p.contDiff.smul hsm,p.hasCompactSupport.smul_right,subset_univ _⟩
     calc
       _ = ∫ x, W.value x*divergence X x := by
@@ -147,37 +189,5 @@ theorem weighted_smooth_toroidal_graph {G : Set (E 3)} (W : ToroidalTestWeight G
         obtain ⟨a,ha⟩ := hθ x
         change inner ℝ (W.grad x) (p x • f x) = 0
         rw [ha,real_inner_smul_right,real_inner_smul_right,h,mul_zero,mul_zero])
-  · let X := fun x => cross3 (v x) (f x)
-    have hv := v.contDiff
-    have hX : ContDiff ℝ ∞ X := by
-      apply (contDiff_piLp 2).mpr
-      intro i; fin_cases i <;> dsimp [X,cross3] <;> fun_prop (disch := assumption)
-    have hK : HasCompactSupport X := v.hasCompactSupport.of_isClosed_subset (isClosed_tsupport _)
-      (closure_minimal (fun x hx => subset_tsupport _ (fun he => hx (by simp [X,he,cross3]))) (isClosed_tsupport _))
-    let Y : Test (E 3) := ⟨X,hX,hK,subset_univ _⟩
-    have hcurl : Integrable (fun x => inner ℝ (B x) (curl3 v x)) volume := physical_test_pair_integrable B (curlTest v)
-    have h : (∫ x, inner ℝ (B x) (curl3 v x))-(∫ x, inner ℝ (J x) (v x)) = ∫ x, inner ℝ (Z x) (v x) := by
-      calc
-        _ = ∫ x, W.value x*divergence Y x := by
-          rw [←integral_sub hcurl (physical_test_pair_integrable J v)]
-          apply integral_congr_ae
-          filter_upwards [hB,hJ] with x hx h₁
-          have hp := (divergence_test_products (hsm.differentiable (by simp)) 0 v x).2
-          change divergence Y x = _ at hp
-          simp only [hx,h₁,real_inner_smul_left,hp,mul_sub]
-        _ = -(∫ x, inner ℝ (W.grad x) (Y x)) := W.weakGradient Y
-        _ = _ := by
-          rw [←integral_neg]; apply integral_congr_ae
-          filter_upwards [hZ] with x hx
-          change -inner ℝ (W.grad x) (cross3 (v x) (f x)) = _
-          rw [inner_cross_cyclic,neg_neg,hx]
-    calc
-      _ = (∫ x, inner ℝ (J x) (v x))+(∫ x, inner ℝ (Z x) (v x)) := by linarith only [h]
-      _ = _ := by
-        rw [←integral_add (physical_test_pair_integrable J v) (physical_test_pair_integrable Z v)]
-        apply integral_congr_ae
-        filter_upwards [Lp.coeFn_add J Z] with x hx
-        change _ = inner ℝ ((J+Z) x) (v x)
-        rw [hx,Pi.add_apply,inner_add_left]
 
 end Cowling.Weak

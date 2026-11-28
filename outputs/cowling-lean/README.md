@@ -61,7 +61,7 @@ For each physical field $B$, Lean constructs a unique cylindrical energy jet $u$
 
 For every axisymmetric, distributionally solenoidal field in whole-space L², `recovered_curl_eq_full_meridional` identifies the curl of that variational potential with the entire meridional projection. A radial primitive recovers both components for smooth fields. Convolution with radial kernels preserves symmetry and zero divergence and converges in physical L². This proves the identity across the conductor interfaces and in every vacuum component. `solution_full_meridional_recovery` also gives the exact energy decomposition at every nonnegative solution time at which the field is axisymmetric. [Projections and energies](Cowling/WeakMeridionalProjection.lean) · [Radial primitive](Cowling/WeakStreamPrimitive.lean) · [Smooth recovery](Cowling/WeakSmoothRecovery.lean) · [Whole-space smoothing](Cowling/WeakSpatialSmoothing.lean) · [Full identification](Cowling/WeakFieldRecovery.lean)
 
-The positive-part time chain rule holds for the original conductor trajectory recovered from its Cartesian Faraday moments. Smooth squared-radius probes are dense in the weighted conductor space, and their physical sources determine its Bochner derivative on every finite interval. A moving barrier contributes its exact time derivative to the identity. The transmission comparison still requires identifying this conductor representative with the cylindrical potential used in the global energy form. [Conductor space](Cowling/WeakConductorPivot.lean) · [Unaveraged positive-part test](Cowling/WeakPoloidalTimeEquation.lean)
+The positive-part time chain rule holds for the original conductor trajectory recovered from its Cartesian Faraday moments. Smooth squared-radius probes are dense in the weighted conductor space, and their physical sources determine its Bochner derivative on every finite interval. A moving barrier contributes its exact time derivative to the identity. The conductor representative agrees with the restriction of the cylindrical energy potential at every nonnegative time. [Conductor space](Cowling/WeakConductorPivot.lean) · [Unaveraged positive-part test](Cowling/WeakPoloidalTimeEquation.lean)
 
 The original Faraday equation gives a signed toroidal balance for every smooth matching test of the form $(-y\psi,x\psi,0)$. Its circulation is $r^2\psi$. For arbitrary prescribed values on a finite family of distinct bounded off-axis cavities, Lean constructs a single such test and applies the balance on every nonnegative time interval. The conductor pairing and the cavity moments have their physical three-dimensional normalization. The right side contains meridional transport, rotational shear in divergence form and both meridional components of the physical current. Lean proves the distributional radial and axial derivative identities for the toroidal amplitude across all interfaces. [Signed toroidal balance](Cowling/WeakToroidalBalance.lean) · [Construction of simultaneous cavity tests](Cowling/WeakToroidalTraces.lean)
 
@@ -96,12 +96,27 @@ This identity holds at every axisymmetric spatial graph pair and almost every ti
 
 `Cowling/WeakEnergy.lean` proves the integrating-factor comparison for **absolutely continuous** energies with **almost-everywhere** differential inequalities. It proves the poloidal absorption estimate, one domination bound in the weak Kato calculation, and `energy_from_component_inequalities`, which derives the field bound on an interval from the two coupled energy inequalities and their source amplitudes.
 
+The variable-diffusivity construction applies the Lax–Milgram theorem to the closed space of physical toroidal currents. It prescribes the total weighted conormal of each cavity and tests with the regularized absolute circulation. For a fixed spatial coefficient, this gives one nonnegative profile for all graph pairs and all regularization scales. A positive time-dependent scalar multiple of the coefficient preserves the same profile. Under arbitrary time dependence the profile can depend on the time slice. [Heterogeneous diffusion and signed cavity losses](Cowling/WeakWallDiffusion.lean)
+
+For a fixed conductor-side profile with signed outer normal slope $s$ and wall measure $d\mu=2\pi\,d\ell/\rho$, Lean proves
+
+$$
+\int \eta s\,d\mu \;\ge\;
+\eta_0 \int s\,d\mu -(\eta_1-\eta_0)\int \max(-s,0)\,d\mu .
+$$
+
+The lower bound is attained in the class of measurable wall traces between the two ellipticity bounds. This calculation identifies the additional control on the negative slope needed for a time-independent positive flux. [Sharp bound and its extremizer](Cowling/WeakWallDiffusion.lean)
+
+The conductor restriction of the physical cylindrical potential has the unaveraged Faraday derivative at almost every positive time. Restriction commutes with taking a positive part. The conductor time equation recovers the radial and vertical transport terms and the azimuthal current from the physical Faraday source. The global Ampère identity holds for every cylindrical energy test, and the spatial comparison pairs the barrier and the actual conductor current with the same positive part. [Physical current and positive-part test](Cowling/WeakEnergyAmpere.lean) · [Conductor restriction and transmission comparison](Cowling/WeakPoloidalIdentification.lean)
+
+For the nonlinear toroidal test, Lean derives the rotational splitting from the global weak curl equation. A bounded axisymmetric extension of angular velocity with a bounded distributional gradient suffices on each time slice. Its vacuum integral on each cavity equals the signed conductor flux computed with the unit cutoff for that cavity. The finite-energy field can have arbitrary regularity permitted by the original weak solution definition. [Nonlinear curl identity](Cowling/WeakNonlinearRotation.lean) · [Weak extensions and signed nodes](Cowling/WeakRotationExtension.lean)
+
 The following analytic steps in the handwritten proof remain to be formalized.
 
 1. Construct a variational solution for every compatible initial field, prove initial-data density, and establish the projected energy inequalities.
-2. Identify the conductor representative with the restriction of the cylindrical energy potential, pass the weighted source terms in the transmission comparison and prove the initial half-Hölder estimate.
-3. Extend the proved rotational splitting from smooth matching probes to the full energy test, including the nonlinear regularized sign test.
-4. Obtain a bounded positive multiplier with bounded gradient that has uniform bulk damping under the allowed drift and spatially varying diffusivity. Derive its diffusivity-weighted conormal losses from the weak graph. A prescribed positive total flux for unit diffusivity leaves its sign distribution along a cavity boundary undetermined.
+2. Derive the time-dependent poloidal supersolution inequality from the physical drift and diffusivity, prove comparison from ordered initial data, and establish the initial half-Hölder estimate.
+3. Construct the global bounded weak extension of angular velocity on every allowed geometry from its interior distributional derivative bound, or prove the nonlinear splitting using conductor tests alone.
+4. Construct a bounded positive multiplier with bounded gradient, uniform bulk damping under the allowed drift, and uniformly positive wall losses when the spatial diffusivity profile changes with time. The slice-dependent variational identity provides no time-derivative estimate for its multiplier.
 5. Derive the toroidal interpolation bound and the strong dependence of energy solutions on the mollified coefficients. The checked comparison and limit theorems then apply.
 
 ## What has a Lean proof
