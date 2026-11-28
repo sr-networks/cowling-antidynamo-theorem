@@ -143,14 +143,16 @@ theorem solution_interval_joule_with_cavities {G : Set (E 3)} (geo : Geometry G)
     (hR : ∀ D ∈ vacuumComponents G, isToroidalCavity D → ∀ᵐ x ∂volume.restrict D, W.value x = R D)
     {η₀ η₁ L : ℝ} (hη : 0 < η₀) (hη₁ : η₀ ≤ η₁) (hL : 0 ≤ L) :
     ∃ V : ℝ, 0 ≤ V ∧ ∀ c : Coefficients, Admissible G c η₀ η₁ L →
-      ∀ (B J : ℝ → Field), Solution G c B J → (∀ᵐ r ∂volume.restrict (Ici (0:ℝ)), Axisymmetric (B r)) →
+      ∀ (B J : ℝ → Field), Solution G c B J → Axisymmetric (B 0) →
       ∀ s t : ℝ, 0 ≤ s → s ≤ t →
       let bulk := fun r => ∫ x in G, W.value x*massDensity ε (physicalCirculation (B r) x) ∂angularMeasure
       bulk t-bulk s + ∑ D ∈ geo.finiteVacuum.toFinset, (toroidalNodeMass ε R (B t) D-toroidalNodeMass ε R (B s) D) +
         η₀*(∫ r in Ioc s t, ∫ x in G, W.value x*massCurvature ε (toroidalAmplitude x (B r x))*‖J r x-azimuthalPart x (J r x)‖^2)
         ≤ ∫ r in Ioc s t, (W.bound*ε⁻¹)*(V*‖B r‖*‖J r‖+(V*‖B r‖+η₁*‖J r‖)*‖B r‖) := by
   obtain ⟨V,hV,hp⟩ := solution_toroidal_power_bound geo W he hw hη hη₁ hL
-  refine ⟨V,hV,?_⟩; intro c hc B J sol ha s t hs hst
+  refine ⟨V,hV,?_⟩; intro c hc B J sol h₀ s t hs hst
+  have ha : ∀ᵐ r ∂volume.restrict (Ici (0:ℝ)), Axisymmetric (B r) := (ae_restrict_mem measurableSet_Ici).mono
+    (fun _ ht => solution_preserves_initial_symmetry geo hη hη₁ hL hc sol h₀ ht)
   have hsub : Ioc s t ⊆ Ici 0 := fun _ h => hs.trans h.1.le
   have hgm := (Measure.restrict_mono hsub (le_refl volume))
   have hP := (solution_toroidal_mass_identity geo W he hw hη hη₁ hL hc sol ha hs hst).1
@@ -170,7 +172,7 @@ theorem solution_interval_joule_with_cavities {G : Set (E 3)} (geo : Geometry G)
     simp only [Pi.add_apply,Pi.mul_apply] at hi
     rw [integral_add hP (hj.const_mul η₀),integral_const_mul,hJi] at hi
     dsimp only
-    rw [solution_mass_balance_with_cavities geo W he hw R hR hη hη₁ hL hc sol ha hs hst]
+    rw [solution_mass_balance_with_cavities geo W he hw R hR hη hη₁ hL hc sol h₀ hs hst]
     exact hi
   · obtain rfl : s = t := le_antisymm hst (ht.trans hs); simp
 

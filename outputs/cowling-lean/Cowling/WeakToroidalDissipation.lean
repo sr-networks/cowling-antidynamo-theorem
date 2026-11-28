@@ -1,7 +1,7 @@
 module
 
 public import Cowling.WeakAllCavityFlux
-public import Cowling.WeakUnaveragedFaraday
+public import Cowling.WeakSolutionSymmetry
 
 @[expose] public section
 
@@ -163,11 +163,13 @@ theorem solution_mass_balance_with_cavities {G : Set (E 3)} (geo : Geometry G) (
     {ε : ℝ} (he : 0 < ε) (hw : ∀ᵐ x ∂angularMeasure, 0 ≤ W.value x) (R : Set (E 3) → ℝ)
     (hR : ∀ D ∈ vacuumComponents G, isToroidalCavity D → ∀ᵐ x ∂volume.restrict D, W.value x = R D)
     {η₀ η₁ L : ℝ} (hη : 0 < η₀) (hη₁ : η₀ ≤ η₁) (hL : 0 ≤ L) {c : Coefficients} (hc : Admissible G c η₀ η₁ L)
-    {B J : ℝ → Field} (sol : Solution G c B J) (ha : ∀ᵐ r ∂volume.restrict (Ici (0:ℝ)), Axisymmetric (B r))
+    {B J : ℝ → Field} (sol : Solution G c B J) (h₀ : Axisymmetric (B 0))
     {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
     let bulk := fun r => ∫ x in G, W.value x*massDensity ε (physicalCirculation (B r) x) ∂angularMeasure
     bulk t-bulk s+∑ D ∈ geo.finiteVacuum.toFinset, (toroidalNodeMass ε R (B t) D-toroidalNodeMass ε R (B s) D) =
       ∫ r in Ioc s t, emfPair G c B J (weightedToroidalCurrent W he (B r) (J r)) r := by
+  have ha : ∀ᵐ r ∂volume.restrict (Ici (0:ℝ)), Axisymmetric (B r) := (ae_restrict_mem measurableSet_Ici).mono
+    (fun _ ht => solution_preserves_initial_symmetry geo hη hη₁ hL hc sol h₀ ht)
   have h := (solution_toroidal_mass_identity geo W he hw hη hη₁ hL hc sol ha hs hst).2
   dsimp only at h
   rw [solution_mass_all_components geo W he hw R hR sol hs (solution_axisymmetric_at sol ha hs),
@@ -184,5 +186,19 @@ theorem toroidal_power_split {ε : ℝ} (he : 0 < ε) (w η : ℝ) (D v x b j : 
       η*w*massCurvature ε (toroidalAmplitude x b)*‖j-azimuthalPart x j‖^2 := by
   simp only [inner_add_right,real_inner_smul_right,inner_sub_left,real_inner_smul_left,(toroidal_test_joule_density he x b j).1]
   ring
+
+/-- Symmetry of the initial field suffices for nonlinear space-time testing on
+every finite-energy solution. The test has its computed physical curl and its
+matching value on every vacuum component on one full-measure set of times. -/
+theorem solution_nonlinear_test_admissible {G : Set (E 3)} (geo : Geometry G) (W : ToroidalTestWeight G)
+    {ε : ℝ} (he : 0 < ε) (R : Set (E 3) → ℝ)
+    (hR : ∀ D ∈ vacuumComponents G, isToroidalCavity D → ∀ᵐ x ∂volume.restrict D, W.value x = R D)
+    {η₀ η₁ L : ℝ} (hη : 0 < η₀) (hη₁ : η₀ ≤ η₁) (hL : 0 ≤ L) {c : Coefficients} (hc : Admissible G c η₀ η₁ L)
+    {B J : ℝ → Field} (sol : Solution G c B J) (h₀ : Axisymmetric (B 0)) :
+    ∀ᵐ r ∂volume.restrict (Ici (0:ℝ)), CurlGraph G (weightedToroidalTest W he (B r)) (weightedToroidalCurrent W he (B r) (J r)) ∧
+      ∀ D ∈ vacuumComponents G, CarriesMode D (weightedToroidalTest W he (B r)) (cavityTestCoefficient ε R (B r) D) := by
+  filter_upwards [sol.graph,ae_restrict_mem measurableSet_Ici] with r hg hr
+  have ha := solution_preserves_initial_symmetry geo hη hη₁ hL hc sol h₀ hr
+  exact ⟨weighted_nonlinear_toroidal_graph W he hg ha,fun _ hD => solution_all_vacuum_test_values geo W he R hR sol hr ha hD⟩
 
 end Cowling.Weak
