@@ -87,4 +87,24 @@ theorem equivariant_meridian_components {f : E 3 → E 3} (hrot : ∀ θ x, f (r
       fin_cases i <;> simp [rotate,h0,h1,show r ≠ 0 from hr.ne']
       field_simp [show r ≠ 0 from hr.ne']
 
+/-- Norm continuity transfers almost-everywhere axial symmetry to every nonnegative
+time, including the two endpoints in the cavity storage formula. -/
+theorem solution_axisymmetric_at {G : Set (E 3)} {c : Coefficients} {B J : ℝ → Field}
+    (sol : Solution G c B J) (ha : ∀ᵐ r ∂volume.restrict (Ici (0:ℝ)), Axisymmetric (B r))
+    {t : ℝ} (ht : 0 ≤ t) : Axisymmetric (B t) := by
+  intro θ
+  let U : Field → Field := Lp.compMeasurePreserving (rotate θ) (axialRotation_preserves_volume θ)
+  let R := (axialRotation θ).toContinuousLinearEquiv.toContinuousLinearMap
+  let V : Field → Field := R.compLpL 2 volume
+  have hU (b : Field) : U b =ᵐ[volume] b ∘ rotate θ := Lp.coeFn_compMeasurePreserving b _
+  have hV (b : Field) : V b =ᵐ[volume] rotate θ ∘ b := R.coeFn_compLpL b
+  have hab : ∀ᵐ r ∂volume.restrict (Ici (0:ℝ)), U (B r) = V (B r) := by
+    filter_upwards [ha] with r hr
+    exact Lp.ext (((hU _).trans (hr θ)).trans (hV _).symm)
+  have huc : Continuous U := (Lp.isometry_compMeasurePreserving (axialRotation_preserves_volume θ)).continuous
+  have hvc : Continuous V := (R.compLpL 2 volume).continuous
+  have he : U (B t) = V (B t) := Measure.eqOn_of_ae_eq hab (huc.comp_continuousOn sol.continuous)
+    (hvc.comp_continuousOn sol.continuous) (by simp only [interior_Ici,closure_Ioi]; exact Subset.rfl) ht
+  exact (hU _).symm.trans (he ▸ hV _)
+
 end Cowling.Weak

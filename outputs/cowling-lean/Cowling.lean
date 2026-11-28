@@ -49,7 +49,7 @@ public import Cowling.WeakPhysicalToroidalMass
 public import Cowling.WeakVacuumCirculation
 public import Cowling.WeakPoloidalTimeEquation
 public import Cowling.WeakFaradaySource
-public import Cowling.WeakAllCavityFlux
+public import Cowling.WeakToroidalJoule
 
 @[expose] public section
 

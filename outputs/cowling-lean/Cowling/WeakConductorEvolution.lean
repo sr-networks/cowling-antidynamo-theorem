@@ -160,6 +160,13 @@ theorem solution_poloidal_conductor_evolution {G : Set (E 3)} (hm : MeasurableSe
     hp _ _ (solution_vacuumInitial hm sol hs).1 (hw s).2] at h
   exact h
 
+theorem field_norm_product_integral_le (b k : Field) : (∫ x, ‖b x‖*‖k x‖) ≤ ‖b‖*‖k‖ := by
+  have h := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := (volume : Measure (E 3))) (p := 2) (q := 2)
+    Real.HolderConjugate.two_two (f := fun x => ‖b x‖) (g := fun x => ‖k x‖)
+    (ae_of_all _ (fun _ => norm_nonneg _)) (ae_of_all _ (fun _ => norm_nonneg _))
+    (by simpa using (Lp.memLp b).norm) (by simpa using (Lp.memLp k).norm)
+  simpa only [Real.rpow_two,←Real.sqrt_eq_rpow,field_energy_integral,Real.sqrt_sq (norm_nonneg _)] using h
+
 /-- The conductor electromotive pairing is bounded uniformly over physical L²
 test currents at almost every time, with a square-integrable time envelope. -/
 theorem solution_emf_dual_bound {G : Set (E 3)} (geo : Geometry G)
@@ -179,13 +186,7 @@ theorem solution_emf_dual_bound {G : Set (E 3)} (geo : Geometry G)
     have hB : MemLp B 2 (volume.restrict (Icc 0 T)) := MemLp.of_bound
       (hcont.aestronglyMeasurable measurableSet_Icc) C (ae_restrict_of_forall_mem measurableSet_Icc hC)
     exact (hB.norm.const_mul V).add ((sol.currentL2 T hT).norm.const_mul η₁)
-  · have hCS (b k : Field) : (∫ x, ‖b x‖*‖k x‖) ≤ ‖b‖*‖k‖ := by
-      have h := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := (volume : Measure (E 3))) (p := 2) (q := 2)
-        Real.HolderConjugate.two_two (f := fun x => ‖b x‖) (g := fun x => ‖k x‖)
-        (ae_of_all _ (fun _ => norm_nonneg _)) (ae_of_all _ (fun _ => norm_nonneg _))
-        (by simpa using (Lp.memLp b).norm) (by simpa using (Lp.memLp k).norm)
-      simpa only [Real.rpow_two,←Real.sqrt_eq_rpow,field_energy_integral,Real.sqrt_sq (norm_nonneg _)] using h
-    filter_upwards [hv c hc,hc.2.2.2.2.2.2] with t hv' hb
+  · filter_upwards [hv c hc,hc.2.2.2.2.2.2] with t hv' hb
     intro K
     let f := fun x : E 3 => V*(‖B t x‖*‖K x‖)+η₁*(‖J t x‖*‖K x‖)
     have h₀ : 0 ≤ η₁ := hη.le.trans hη₁
@@ -208,8 +209,8 @@ theorem solution_emf_dual_bound {G : Set (E 3)} (geo : Geometry G)
         rw [integral_add ((hI (B t)).const_mul V) ((hI (J t)).const_mul η₁),integral_const_mul,integral_const_mul]
       _ ≤ _ := by
         rw [add_mul]
-        exact add_le_add ((mul_le_mul_of_nonneg_left (hCS _ _) hV).trans_eq (mul_assoc _ _ _).symm)
-          ((mul_le_mul_of_nonneg_left (hCS _ _) h₀).trans_eq (mul_assoc _ _ _).symm)
+        exact add_le_add ((mul_le_mul_of_nonneg_left (field_norm_product_integral_le _ _) hV).trans_eq (mul_assoc _ _ _).symm)
+          ((mul_le_mul_of_nonneg_left (field_norm_product_integral_le _ _) h₀).trans_eq (mul_assoc _ _ _).symm)
 
 /-- Each smooth conductor moment of the recovered coefficient has the physical
 Faraday source as its square-integrable time derivative on every finite interval. -/

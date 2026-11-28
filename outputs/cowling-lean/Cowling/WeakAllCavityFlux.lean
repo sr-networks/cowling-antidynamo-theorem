@@ -14,16 +14,16 @@ open scoped Topology
 
 namespace Cowling.Weak
 
-/-- A smooth conductor has a null boundary, so integration separates into the conductor
-and all its vacuum components. The family comes from the geometry itself. -/
-theorem integral_all_vacuum_components {G : Set (E 3)} (geo : Geometry G) {f : E 3 → ℝ} (hf : Integrable f volume) :
-    (∫ x, f x) = (∫ x in G, f x)+∑ D ∈ geo.finiteVacuum.toFinset, ∫ x in D, f x := by
+/-- A measure which gives zero mass to the conductor boundary splits over the conductor
+and the actual vacuum components of the geometry. -/
+theorem integral_all_components_of_null_boundary {G : Set (E 3)} (geo : Geometry G) {μ : Measure (E 3)}
+    (hfr : ∀ᵐ x ∂μ, x ∉ frontier G) {f : E 3 → ℝ} (hf : Integrable f μ) :
+    (∫ x, f x ∂μ) = (∫ x in G, f x ∂μ)+∑ D ∈ geo.finiteVacuum.toFinset, ∫ x in D, f x ∂μ := by
   classical
   let S := geo.finiteVacuum.toFinset
   have hD {D} (h : D ∈ S) : D ∈ vacuumComponents G := geo.finiteVacuum.mem_toFinset.mp h
   have hm {D} (h : D ∈ S) := (vacuumComponent_open_disjoint (hD h)).1.measurableSet
-  have hfr : ∀ᵐ x ∂volume, x ∉ frontier G := by simpa [ae_iff] using smoothBoundary_volume_zero geo.isOpen geo.physicalBoundary
-  have hsplit : f =ᵐ[volume] fun x => G.indicator f x+∑ D ∈ S, D.indicator f x := by
+  have hsplit : f =ᵐ[μ] fun x => G.indicator f x+∑ D ∈ S, D.indicator f x := by
     filter_upwards [hfr] with x hbd
     by_cases hx : x ∈ G
     · have hz (D) (h : D ∈ S) : D.indicator f x = 0 :=
@@ -44,6 +44,11 @@ theorem integral_all_vacuum_components {G : Set (E 3)} (geo : Geometry G) {f : E
   congr 1
   apply Finset.sum_congr rfl
   intro D h; exact integral_indicator (hm h)
+
+/-- The physical volume integral includes every vacuum component of a smooth conductor. -/
+theorem integral_all_vacuum_components {G : Set (E 3)} (geo : Geometry G) {f : E 3 → ℝ} (hf : Integrable f volume) :
+    (∫ x, f x) = (∫ x in G, f x)+∑ D ∈ geo.finiteVacuum.toFinset, ∫ x in D, f x :=
+  integral_all_components_of_null_boundary geo (by simpa [ae_iff] using smoothBoundary_volume_zero geo.isOpen geo.physicalBoundary) hf
 
 def isToroidalCavity (D : Set (E 3)) := Bornology.IsBounded D ∧ ∀ x ∈ D, rhoSquared3 x ≠ 0
 

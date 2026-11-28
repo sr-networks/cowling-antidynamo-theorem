@@ -23,10 +23,9 @@ def conductorEmf (G : Set (E 3)) (c : Coefficients) (B J : ℝ → Field) (r : �
   classical
   exact if h : MemLp (conductorEmfFun G c B J r) 2 volume then h.toLp _ else 0
 
-theorem conductorEmf_pair {G : Set (E 3)} (geo : Geometry G) {η₀ η₁ L : ℝ} (hη : 0 < η₀)
+theorem conductorEmf_ae {G : Set (E 3)} (geo : Geometry G) {η₀ η₁ L : ℝ} (hη : 0 < η₀)
     (hL : 0 ≤ L) {c : Coefficients} (hc : Admissible G c η₀ η₁ L) (B J : ℝ → Field) :
-    ∀ᵐ r ∂volume.restrict (Ici (0:ℝ)), ∀ K : Field,
-      inner ℝ K (conductorEmf G c B J r) = emfPair G c B J K r := by
+    ∀ᵐ r ∂volume.restrict (Ici (0:ℝ)), conductorEmf G c B J r =ᵐ[volume] conductorEmfFun G c B J r := by
   obtain ⟨V,_,hV⟩ := uniform_velocity_bound (η₀ := η₀) (η₁ := η₁) geo.isOpen.measurableSet geo.bounded hL
   filter_upwards [hV c hc,hc.2.2.2.2.2.2,hc.1.1.prodMk_left,hc.2.1.1.prodMk_left,
     hc.2.2.1.1.prodMk_left,hc.2.2.2.1.1.prodMk_left] with r hv hb hηm ham hzm hωm
@@ -40,10 +39,17 @@ theorem conductorEmf_pair {G : Set (E 3)} (geo : Geometry G) {η₀ η₁ L : �
   have hi : MemLp (conductorEmfFun G c B J r) 2 volume :=
     (memLp_indicator_iff_restrict geo.isOpen.measurableSet.nullMeasurableSet).mpr
       (conductor_emf_memLp hvm hηm hv (hb.mono (fun _ h => (abs_of_pos (hη.trans_le h.1)).symm ▸ h.2.1)) _ _)
+  simpa only [conductorEmf,dite_eq_left hi] using hi.coeFn_toLp
+
+theorem conductorEmf_pair {G : Set (E 3)} (geo : Geometry G) {η₀ η₁ L : ℝ} (hη : 0 < η₀)
+    (hL : 0 ≤ L) {c : Coefficients} (hc : Admissible G c η₀ η₁ L) (B J : ℝ → Field) :
+    ∀ᵐ r ∂volume.restrict (Ici (0:ℝ)), ∀ K : Field,
+      inner ℝ K (conductorEmf G c B J r) = emfPair G c B J K r := by
+  filter_upwards [conductorEmf_ae geo hη hL hc B J] with r hi
   intro K
-  rw [conductorEmf,dite_eq_left hi,L2.inner_def,emfPair,←integral_indicator geo.isOpen.measurableSet]
+  rw [L2.inner_def,emfPair,←integral_indicator geo.isOpen.measurableSet]
   apply integral_congr_ae
-  filter_upwards [hi.coeFn_toLp] with x hx
+  filter_upwards [hi] with x hx
   rw [hx]
   by_cases h : x ∈ G
   · simp only [conductorEmfFun,indicator_of_mem h]; exact real_inner_comm _ _
