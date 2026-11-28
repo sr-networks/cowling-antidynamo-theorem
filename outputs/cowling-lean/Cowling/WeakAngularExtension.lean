@@ -94,6 +94,26 @@ theorem lipschitz_axis_test_weight {F : E 3 → ℝ} {K : ℝ≥0} {L : ℝ} (hf
       ext i; fin_cases i <;> simp [unitCavityField,rotationGenerator,div_eq_mul_inv,mul_comm]
     rw [hpair,hu,map_smul,he,smul_zero]
 
+/-- A continuous representative of an axisymmetric scalar in the open conductor
+agrees almost everywhere there with its restriction to the meridian. -/
+theorem meridian_fold_represents {G : Set (E 3)} (geo : Geometry G) {f u : E 3 → ℝ}
+    (hf : Continuous f) (he : f =ᵐ[volume.restrict G] u)
+    (hrot : ∀ θ, ∀ᵐ x ∂volume.restrict G, u (rotate θ x) = u x) :
+    (fun x => f (meridianSection (squareCoordinates x))) =ᵐ[volume.restrict G] u := by
+  have hr (θ) : EqOn (fun x => f (rotate θ x)) f G := by
+    apply Measure.eqOn_open_of_ae_eq (μ := volume) _ geo.isOpen
+      ((hf.comp (axialRotation θ).continuous).continuousOn) hf.continuousOn
+    have hθ := (axialRotation_preserves_volume θ).quasiMeasurePreserving.ae
+      ((ae_restrict_iff' geo.isOpen.measurableSet).mp he)
+    filter_upwards [ae_restrict_of_ae (s := G) hθ,ae_restrict_mem geo.isOpen.measurableSet,
+      he,hrot θ] with x hx hxG he' hr'
+    exact (hx ((geo.rotational θ x).mpr hxG)).trans (hr'.trans he'.symm)
+  filter_upwards [he,ae_restrict_mem geo.isOpen.measurableSet] with x hx hG
+  obtain ⟨θ,hθ⟩ := meridianSection_on_orbit x
+  change f (meridianSection (rhoSquared3 x,x 2)) = _
+  rw [hθ]
+  exact (hr θ hG).trans hx
+
 /-- Every admissible angular velocity has the bounded axisymmetric weak
 extension required by nonlinear Faraday testing on almost every time slice.
 The bound is uniform over the whole coefficient class on the geometry. -/
@@ -107,14 +127,6 @@ theorem admissible_angular_extension {G : Set (E 3)} (geo : Geometry G) :
   filter_upwards [admissible_rotation_slices hc,hc.2.2.2.1.2] with t ht hrot
   obtain ⟨g,hg⟩ := ht
   obtain ⟨f,hf,hb,he⟩ := hC hL hg
-  have hr (θ) : EqOn (fun x => f (rotate θ x)) f G := by
-    apply Measure.eqOn_open_of_ae_eq (μ := volume) _ geo.isOpen
-      ((hf.continuous.comp (axialRotation θ).continuous).continuousOn) hf.continuous.continuousOn
-    have hθ := (axialRotation_preserves_volume θ).quasiMeasurePreserving.ae
-      ((ae_restrict_iff' geo.isOpen.measurableSet).mp he)
-    filter_upwards [ae_restrict_of_ae (s := G) hθ,ae_restrict_mem geo.isOpen.measurableSet,
-      he,hrot θ] with x hx hxG he' hr'
-    exact (hx ((geo.rotational θ x).mpr hxG)).trans (hr'.trans he'.symm)
   let F := fun x => f (meridianSection (squareCoordinates x))
   have hF : LipschitzWith (C*Real.toNNReal L) F := by simpa only [F,Function.comp_def,mul_one] using hf.comp meridian_fold_lipschitz
   have hrotF (θ x) : F (rotate θ x) = F x := by
@@ -127,11 +139,8 @@ theorem admissible_angular_extension {G : Set (E 3)} (geo : Geometry G) :
   · rw [hbound,NNReal.coe_mul,Real.coe_toNNReal _ hL,max_le_iff]
     exact ⟨by simpa using (mul_le_mul_of_nonneg_right (le_max_left 1 (C:ℝ)) hL),
       mul_le_mul_of_nonneg_right (le_max_right 1 (C:ℝ)) hL⟩
-  · filter_upwards [he,ae_restrict_mem geo.isOpen.measurableSet] with x hx hG
-    obtain ⟨θ,hθ⟩ := meridianSection_on_orbit x
-    rw [hval]
-    change _ = f (meridianSection (rhoSquared3 x,x 2))
-    rw [hθ]; exact hx.symm.trans (hr θ hG).symm
+  · rw [hval]
+    exact (meridian_fold_represents geo hf.continuous he hrot).symm
 
 /-- The nonlinear rotational power splits on every allowed geometry under the
 original interior coefficient bounds, with one uniformly bounded extension

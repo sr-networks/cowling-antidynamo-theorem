@@ -68,11 +68,15 @@ public import Cowling.WeakCoefficientLimit
 public import Cowling.WeakApproximationDecay
 public import Cowling.WeakScalarEnergyClosure
 public import Cowling.WeakMeanFlowDecay
+public import Cowling.WeakGeneralPoloidalBarrier
+public import Cowling.WeakUniformMagneticEnergy
+public import Cowling.WeakToroidalInitialDensity
 
 @[expose] public section
 
 /-!
 This is a partial formalization of `cowling-energy-proof.tex`.
-The principal PDE theorem is a target, and its analytic bridges are not proved.
-See README.md for the precise distinction between statements and checked proofs.
+The package proves meridional exponential decay and a uniform total-energy bound
+for every allowed weak solution. The README describes the remaining steps for
+uniform exponential decay of total energy and existence for every compatible datum.
 -/

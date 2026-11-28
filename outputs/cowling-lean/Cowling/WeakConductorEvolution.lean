@@ -30,6 +30,15 @@ theorem isClosed_solenoidalSpace : IsClosed (solenoidalSpace : Set Field) := by
   rw [solenoidalSpace,Submodule.coe_iInf]
   exact isClosed_iInter (fun φ => (innerSL ℝ (testField (gradTest φ))).isClosed_ker)
 
+theorem curl3_grad_test_zero (φ : Test ℝ) (x : E 3) : curl3 (gradTest φ) x = 0 := by
+  have he (i j : Fin 3) : spatialPartial i (fun y => gradTest φ y j) x =
+      spatialPartial j (fun y => gradTest φ y i) x := congrArg (fun q : Test ℝ => q x) (mixed_partialTest i j φ)
+  ext i
+  fin_cases i
+  · exact sub_eq_zero.mpr (he 1 2)
+  · exact sub_eq_zero.mpr (he 2 0)
+  · exact sub_eq_zero.mpr (he 0 1)
+
 /-- The curl of a compact smooth vector test is distributionally solenoidal. -/
 theorem solenoidal_curl_test (v : Test (E 3)) : Solenoidal (testField (curlTest v)) := by
   intro φ
@@ -42,15 +51,7 @@ theorem solenoidal_curl_test (v : Test (E 3)) : Solenoidal (testField (curlTest 
     _ = ∫ x, inner ℝ (v x) (curl3 (gradTest φ) x) := (integral_test_curl _ _).symm
     _ = 0 := by
       apply integral_eq_zero_of_ae; filter_upwards with x
-      have he (i j : Fin 3) : spatialPartial i (fun y => gradTest φ y j) x =
-          spatialPartial j (fun y => gradTest φ y i) x := congrArg (fun q : Test ℝ => q x) (mixed_partialTest i j φ)
-      have hz : curl3 (gradTest φ) x = 0 := by
-        ext i
-        fin_cases i
-        · exact sub_eq_zero.mpr (he 1 2)
-        · exact sub_eq_zero.mpr (he 2 0)
-        · exact sub_eq_zero.mpr (he 0 1)
-      simp [hz]
+      simp [curl3_grad_test_zero]
 
 /-- Every compact smooth vector field whose curl vanishes in the vacuum has a
 solenoidal representative with the same curl and the same pairings with solenoidal fields. -/

@@ -175,16 +175,7 @@ theorem admissible_measurable_signed_weight {G : Set (E 3)} (geo : Geometry G)
   obtain ⟨C,hC,h⟩ := geometry_measurable_torsion (M := M) geo ha
   refine ⟨C,hC,?_⟩
   intro L c hc
-  let η := hc.1.1.mk c.eta
-  let d := fun p => max a (min M (η p))
-  have hm : Measurable d := measurable_const.max (measurable_const.min hc.1.1.stronglyMeasurable_mk.measurable)
-  have hb t x : a ≤ d (t,x) ∧ d (t,x) ≤ M := ⟨le_max_left ..,max_le hab (min_le_left ..)⟩
-  have he : ∀ᵐ t ∂volume.restrict (Ici (0:ℝ)), (fun x => d (t,x)) =ᵐ[volume.restrict G] fun x => c.eta (t,x) := by
-    filter_upwards [Measure.ae_ae_of_ae_prod hc.1.1.ae_eq_mk,hc.2.2.2.2.2.2] with t ht ht'
-    filter_upwards [ht,ht'] with x hx hb'
-    change max a (min M (η (t,x))) = c.eta (t,x)
-    change c.eta (t,x) = η (t,x) at hx
-    rw [←hx,min_eq_right hb'.2.1,max_eq_right hb'.1]
+  obtain ⟨d,hm,hb,he⟩ := bounded_spacetime_diffusivity hab hc
   obtain ⟨b,j,hmb,hmj,hprofile⟩ := h d hm hb
   refine ⟨b,j,hmb,hmj,fun t => ⟨(hprofile t).2.2.2.1,(hprofile t).1,(hprofile t).2.1,(hprofile t).2.2.1⟩,?_⟩
   filter_upwards [he] with t ht

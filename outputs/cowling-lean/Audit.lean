@@ -58,6 +58,9 @@ import Cowling
 #print axioms Cowling.PhysicalData.poloidalFrom_dot_toroidalFrom
 #print axioms Cowling.PhysicalData.poloidalFrom_inner_toroidalFrom
 #print axioms Cowling.PhysicalData.scalarEnergy5_nonneg
+#print axioms Cowling.Weak.DiffusionProfile.measurable_physical
+#print axioms Cowling.Weak.DiffusionProfile.normalized_scale
+#print axioms Cowling.Weak.DiffusionProfile.rotation
 #print axioms Cowling.Weak.IntervalSolution.congr
 #print axioms Cowling.Weak.IntervalSolution.field_in_graph_closure
 #print axioms Cowling.Weak.IntervalSolution.join
@@ -66,9 +69,13 @@ import Cowling
 #print axioms Cowling.Weak.PoloidalDiffusionScale.inner_pair
 #print axioms Cowling.Weak.PoloidalDiffusionScale.pivotMap_ae
 #print axioms Cowling.Weak.PoloidalDiffusionScale.posPart
+#print axioms Cowling.Weak.Solution.after
 #print axioms Cowling.Weak.ac_damped_comparison
 #print axioms Cowling.Weak.ac_forced_energy_bound
+#print axioms Cowling.Weak.admissible_after
 #print axioms Cowling.Weak.admissible_angular_extension
+#print axioms Cowling.Weak.admissible_diffusion_profiles
+#print axioms Cowling.Weak.admissible_grid_diffusivity_approximation
 #print axioms Cowling.Weak.admissible_measurable_signed_weight
 #print axioms Cowling.Weak.admissible_rotation_slices
 #print axioms Cowling.Weak.angularCoefficient_measurable
@@ -81,12 +88,15 @@ import Cowling
 #print axioms Cowling.Weak.angular_current_operator
 #print axioms Cowling.Weak.approximate_nonlinear_toroidal_test
 #print axioms Cowling.Weak.approximate_solenoidal_field_and_curl
+#print axioms Cowling.Weak.approximate_time_profiles
+#print axioms Cowling.Weak.approximate_time_profiles_ae
 #print axioms Cowling.Weak.approximate_toroidal_current
 #print axioms Cowling.Weak.axialRotation_preserves_volume
 #print axioms Cowling.Weak.axial_sixth_moment
 #print axioms Cowling.Weak.axisStrip_measurable
 #print axioms Cowling.Weak.axisStrip_volume
 #print axioms Cowling.Weak.axisymmetric_azimuthal_projection
+#print axioms Cowling.Weak.axisymmetric_azimuthal_solenoidal
 #print axioms Cowling.Weak.axisymmetric_closed
 #print axioms Cowling.Weak.axisymmetric_component_graphs
 #print axioms Cowling.Weak.axisymmetric_meridional_projection
@@ -105,6 +115,7 @@ import Cowling
 #print axioms Cowling.Weak.azimuthalTest_eq_generator
 #print axioms Cowling.Weak.azimuthalTest_pair
 #print axioms Cowling.Weak.azimuthalTest_solenoidal
+#print axioms Cowling.Weak.azimuthal_initial_in_graph_closure
 #print axioms Cowling.Weak.azimuthal_projection_fixed
 #print axioms Cowling.Weak.azimuthal_test_duality
 #print axioms Cowling.Weak.backward_energy_increment
@@ -124,6 +135,7 @@ import Cowling
 #print axioms Cowling.Weak.bounded_graph_curl_interpolation
 #print axioms Cowling.Weak.bounded_graph_curl_truncation
 #print axioms Cowling.Weak.bounded_region_norm_integral
+#print axioms Cowling.Weak.bounded_spacetime_diffusivity
 #print axioms Cowling.Weak.cartesian_linear_apply
 #print axioms Cowling.Weak.cavityBoundaryMeasure_ne_zero
 #print axioms Cowling.Weak.cavityMeridianBoundary_measurable
@@ -141,6 +153,7 @@ import Cowling
 #print axioms Cowling.Weak.cavity_moment_faraday
 #print axioms Cowling.Weak.cavity_storage_time_law
 #print axioms Cowling.Weak.cavity_union_support
+#print axioms Cowling.Weak.chain_across_time_grid
 #print axioms Cowling.Weak.choose_at_good_times
 #print axioms Cowling.Weak.circulationField_ae
 #print axioms Cowling.Weak.circulationField_energy
@@ -192,6 +205,7 @@ import Cowling
 #print axioms Cowling.Weak.cross_weight_rotation
 #print axioms Cowling.Weak.curl3_congr_near
 #print axioms Cowling.Weak.curl3_fderiv
+#print axioms Cowling.Weak.curl3_grad_test_zero
 #print axioms Cowling.Weak.curl3_scalar_multiple
 #print axioms Cowling.Weak.curlGraph_current_unique
 #print axioms Cowling.Weak.curlGraph_iff_hilbert_tests
@@ -215,6 +229,7 @@ import Cowling
 #print axioms Cowling.Weak.cylindricalCurl_pair
 #print axioms Cowling.Weak.cylindricalCurl_profile_ae
 #print axioms Cowling.Weak.cylindricalCurl_smooth_test
+#print axioms Cowling.Weak.cylindrical_curl_solenoidal
 #print axioms Cowling.Weak.cylindrical_energy_potential_operator
 #print axioms Cowling.Weak.cylindrical_energy_potential_unique
 #print axioms Cowling.Weak.cylindrical_lintegral
@@ -303,7 +318,11 @@ import Cowling
 #print axioms Cowling.Weak.graph_faraday_chain
 #print axioms Cowling.Weak.graph_faraday_garding
 #print axioms Cowling.Weak.graph_local_poloidal_bound
+#print axioms Cowling.Weak.graph_orthogonal_vanishes_inside
 #print axioms Cowling.Weak.graph_pair_C1
+#print axioms Cowling.Weak.grid_diffusivity_admissible
+#print axioms Cowling.Weak.grid_diffusivity_separable
+#print axioms Cowling.Weak.grid_distance
 #print axioms Cowling.Weak.hasDerivAt_baseBarrier
 #print axioms Cowling.Weak.hasDerivAt_deriv_baseBarrier
 #print axioms Cowling.Weak.hasFDerivAt_radiusSquared
@@ -317,6 +336,7 @@ import Cowling
 #print axioms Cowling.Weak.infinitesimal_rotation
 #print axioms Cowling.Weak.inner_cross_cyclic
 #print axioms Cowling.Weak.inner_unitCavityField
+#print axioms Cowling.Weak.integrable_profile_distance
 #print axioms Cowling.Weak.integral_against_test
 #print axioms Cowling.Weak.integral_all_components_of_null_boundary
 #print axioms Cowling.Weak.integral_all_vacuum_components
@@ -324,6 +344,7 @@ import Cowling
 #print axioms Cowling.Weak.integral_norm_nat_pow
 #print axioms Cowling.Weak.integral_projected_power
 #print axioms Cowling.Weak.integral_test_curl
+#print axioms Cowling.Weak.integral_test_divergence
 #print axioms Cowling.Weak.integral_test_inner
 #print axioms Cowling.Weak.integrated_form_coercivity
 #print axioms Cowling.Weak.interior_approximation_of_smooth_zero_trace
@@ -348,6 +369,7 @@ import Cowling
 #print axioms Cowling.Weak.mass_chain_from_endpoint_flux
 #print axioms Cowling.Weak.mass_multipliers
 #print axioms Cowling.Weak.measurable_coercive_minimizer
+#print axioms Cowling.Weak.measurable_grid_profile
 #print axioms Cowling.Weak.memLp_bounded_multiplier
 #print axioms Cowling.Weak.mem_solenoidalSpace
 #print axioms Cowling.Weak.mem_toroidalCavities
@@ -376,6 +398,7 @@ import Cowling
 #print axioms Cowling.Weak.meridian_divergence_of_rotation
 #print axioms Cowling.Weak.meridian_flux_ibp
 #print axioms Cowling.Weak.meridian_fold_lipschitz
+#print axioms Cowling.Weak.meridian_fold_represents
 #print axioms Cowling.Weak.meridian_green_identity
 #print axioms Cowling.Weak.meridian_mixed_partials
 #print axioms Cowling.Weak.meridian_pair_integral
@@ -390,12 +413,14 @@ import Cowling
 #print axioms Cowling.Weak.meridionalPart_rotate
 #print axioms Cowling.Weak.meridionalProjection_ae
 #print axioms Cowling.Weak.meridional_azimuthal_inner
+#print axioms Cowling.Weak.meridional_pair_rotation
 #print axioms Cowling.Weak.meridional_shear_pair
 #print axioms Cowling.Weak.meridional_speed_le
 #print axioms Cowling.Weak.mixed_partialTest
 #print axioms Cowling.Weak.mollified_curl_pair
 #print axioms Cowling.Weak.multiplyL2_ae
 #print axioms Cowling.Weak.multiplyL2_tendsto
+#print axioms Cowling.Weak.near_minimum_profile
 #print axioms Cowling.Weak.nonlinearToroidalCurrent_ae
 #print axioms Cowling.Weak.nonlinearToroidalCurrent_continuous
 #print axioms Cowling.Weak.nonlinearToroidalTest_ae
@@ -454,6 +479,7 @@ import Cowling
 #print axioms Cowling.Weak.poloidalValue_measurable
 #print axioms Cowling.Weak.poloidal_barrier_current
 #print axioms Cowling.Weak.poloidal_barrier_drift_le
+#print axioms Cowling.Weak.poloidal_bound_of_field_limit
 #print axioms Cowling.Weak.poloidal_coefficient_axial
 #print axioms Cowling.Weak.poloidal_coefficient_curl
 #print axioms Cowling.Weak.poloidal_comparison_energy_tests
@@ -490,10 +516,13 @@ import Cowling
 #print axioms Cowling.Weak.positive_part_admissible
 #print axioms Cowling.Weak.positive_part_test_energy
 #print axioms Cowling.Weak.positive_poloidal_drift_split
+#print axioms Cowling.Weak.positive_time_translation
 #print axioms Cowling.Weak.powerExcess_integrable
 #print axioms Cowling.Weak.prescribed_signed_density_pair
 #print axioms Cowling.Weak.probability_translation_error
 #print axioms Cowling.Weak.product_test_integrable
+#print axioms Cowling.Weak.profileDistance_comm
+#print axioms Cowling.Weak.profileDistance_triangle
 #print axioms Cowling.Weak.projected_cross_work
 #print axioms Cowling.Weak.projected_poloidal_energy_identity
 #print axioms Cowling.Weak.radialFluxOp_baseBarrier
@@ -630,6 +659,7 @@ import Cowling
 #print axioms Cowling.Weak.solution_identified_positive_test
 #print axioms Cowling.Weak.solution_initial_poloidal_barrier
 #print axioms Cowling.Weak.solution_initial_window
+#print axioms Cowling.Weak.solution_integrated_meridional_field
 #print axioms Cowling.Weak.solution_interior_rotation_split
 #print axioms Cowling.Weak.solution_interval_joule_with_cavities
 #print axioms Cowling.Weak.solution_magnetic_energy_identity
@@ -670,7 +700,9 @@ import Cowling
 #print axioms Cowling.Weak.solution_toroidal_observation_estimate
 #print axioms Cowling.Weak.solution_toroidal_power_bound
 #print axioms Cowling.Weak.solution_unaveraged_positive_test
+#print axioms Cowling.Weak.solution_uniform_unsigned_circulation
 #print axioms Cowling.Weak.solution_unique
+#print axioms Cowling.Weak.solution_unsigned_circulation_increment
 #print axioms Cowling.Weak.solution_unsigned_mass_spacetime
 #print axioms Cowling.Weak.solution_unsigned_mass_time_limit
 #print axioms Cowling.Weak.solution_vacuumInitial
@@ -689,6 +721,7 @@ import Cowling
 #print axioms Cowling.Weak.stream_bound_of_fourth_moment
 #print axioms Cowling.Weak.stream_flux_primitive
 #print axioms Cowling.Weak.stronglyMeasurable_of_dense_inner
+#print axioms Cowling.Weak.supported_solenoidal_in_graph_closure
 #print axioms Cowling.Weak.switching_admissible
 #print axioms Cowling.Weak.switching_torsion_not_continuous
 #print axioms Cowling.Weak.testField_eq_ae
@@ -773,9 +806,14 @@ import Cowling
 #print axioms Cowling.Weak.unitCavityField_norm_sq
 #print axioms Cowling.Weak.unit_circulation_profile
 #print axioms Cowling.Weak.unit_toroidal_load_nonzero
+#print axioms Cowling.Weak.unit_weight_mass_limit
+#print axioms Cowling.Weak.unit_weight_remainder_bound
+#print axioms Cowling.Weak.unsigned_circulation_current_bound
 #print axioms Cowling.Weak.vacuumComponent_open_disjoint
 #print axioms Cowling.Weak.vacuumInitial_of_graph
+#print axioms Cowling.Weak.vacuum_azimuthal_graph_match
 #print axioms Cowling.Weak.vacuum_circulation_constant
+#print axioms Cowling.Weak.vacuum_match_in_graph_closure
 #print axioms Cowling.Weak.vacuum_mollified_curl
 #print axioms Cowling.Weak.variational_evolution_primitive
 #print axioms Cowling.Weak.variational_torsion_nonnegative
@@ -791,10 +829,15 @@ import Cowling
 #print axioms Cowling.Weak.weak_energy_bound_integrated_speed
 #print axioms Cowling.Weak.weak_energy_decay_mean_meridional_flow
 #print axioms Cowling.Weak.weak_energy_decay_small_meridional_flow
+#print axioms Cowling.Weak.weak_energy_of_unsigned_circulation
 #print axioms Cowling.Weak.weak_meridional_decay_of_coefficient_approximation
 #print axioms Cowling.Weak.weak_meridional_energy_decay
+#print axioms Cowling.Weak.weak_meridional_energy_decay_general
+#print axioms Cowling.Weak.weak_poloidal_comparison_all_times
 #print axioms Cowling.Weak.weak_rotation_bulk
 #print axioms Cowling.Weak.weak_solution_of_graph_closure
+#print axioms Cowling.Weak.weak_solution_of_toroidal_initial
+#print axioms Cowling.Weak.weak_total_magnetic_energy_bounded
 #print axioms Cowling.Weak.weightCross_ae
 #print axioms Cowling.Weak.weightCross_continuous
 #print axioms Cowling.Weak.weightCross_memLp

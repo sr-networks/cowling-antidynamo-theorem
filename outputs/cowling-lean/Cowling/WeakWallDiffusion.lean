@@ -55,6 +55,24 @@ theorem bounded_diffusivity_representative {G : Set (E 3)} {η : E 3 → ℝ} {a
   filter_upwards [hm.ae_eq_mk,hb] with x hx hh
   rw [←hx,min_eq_right hh.2,max_eq_right hh.1]
 
+/-- A jointly measurable representative of the physical diffusivity obeys the
+ellipticity bounds everywhere and agrees on almost every conductor slice. -/
+theorem bounded_spacetime_diffusivity {G : Set (E 3)} {a M L : ℝ} (hab : a ≤ M)
+    {c : Coefficients} (hc : Admissible G c a M L) :
+    ∃ d : ℝ × E 3 → ℝ, Measurable d ∧ (∀ t x, a ≤ d (t,x) ∧ d (t,x) ≤ M) ∧
+      ∀ᵐ t ∂volume.restrict (Ici (0:ℝ)), (fun x => d (t,x)) =ᵐ[volume.restrict G] fun x => c.eta (t,x) := by
+  let η := hc.1.1.mk c.eta
+  let d := fun p => max a (min M (η p))
+  have hm : Measurable d := measurable_const.max (measurable_const.min hc.1.1.stronglyMeasurable_mk.measurable)
+  have hb t x : a ≤ d (t,x) ∧ d (t,x) ≤ M := ⟨le_max_left ..,max_le hab (min_le_left ..)⟩
+  have he : ∀ᵐ t ∂volume.restrict (Ici (0:ℝ)), (fun x => d (t,x)) =ᵐ[volume.restrict G] fun x => c.eta (t,x) := by
+    filter_upwards [Measure.ae_ae_of_ae_prod hc.1.1.ae_eq_mk,hc.2.2.2.2.2.2] with t ht ht'
+    filter_upwards [ht,ht'] with x hx hb'
+    change max a (min M (η (t,x))) = c.eta (t,x)
+    change c.eta (t,x) = η (t,x) at hx
+    rw [←hx,min_eq_right hb'.2.1,max_eq_right hb'.1]
+  exact ⟨d,hm,hb,he⟩
+
 /-- A normalized corrector gives the signed physical bulk and cavity losses
 for every graph pair. Only conductor values of the coefficient enter the pairing. -/
 theorem torsion_diffusion_of_representative {G : Set (E 3)} (geo : Geometry G)
