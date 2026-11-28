@@ -71,12 +71,13 @@ public import Cowling.WeakMeanFlowDecay
 public import Cowling.WeakGeneralPoloidalBarrier
 public import Cowling.WeakUniformMagneticEnergy
 public import Cowling.WeakToroidalInitialDensity
+public import Cowling.WeakInitialApproximation
 
 @[expose] public section
 
 /-!
 This is a partial formalization of `cowling-energy-proof.tex`.
 The package proves meridional exponential decay and a uniform total-energy bound
-for every allowed weak solution. The README describes the remaining steps for
-uniform exponential decay of total energy and existence for every compatible datum.
+for every allowed weak solution, and existence and uniqueness for every compatible
+initial field. Uniform exponential decay of the full energy remains a target.
 -/
