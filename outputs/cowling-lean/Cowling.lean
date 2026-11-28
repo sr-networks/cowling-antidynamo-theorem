@@ -17,6 +17,14 @@ public import Cowling.WeakForm
 public import Cowling.WeakGraph
 public import Cowling.WeakTime
 public import Cowling.WeakEnergy
+public import Cowling.WeakTransmission
+public import Cowling.WeakMeridian
+public import Cowling.WeakBarrierEnergy
+public import Cowling.WeakPoloidalTests
+public import Cowling.WeakToroidalMass
+public import Cowling.WeakToroidalFlux
+public import Cowling.WeakToroidalAxis
+public import Cowling.WeakToroidalWeight
 
 @[expose] public section
 
