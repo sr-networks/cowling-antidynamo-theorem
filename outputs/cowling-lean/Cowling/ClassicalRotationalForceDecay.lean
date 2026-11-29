@@ -47,6 +47,29 @@ theorem lifted_rotational_source_bound {u angular : E 5 → ℝ} {x : E 5} {m k 
     exact mul_le_mul sum (om 4) (abs_nonneg _) (mul_nonneg (by norm_num) hm)
   exact ((abs_add_le ..).trans (add_le_add first second)).trans_eq (by ring)
 
+/-- Angular shear times the already bounded poloidal field controls the
+physical source in the toroidal equation throughout the closed conductor. -/
+theorem PhysicalData.toroidal_forcing_from_weighted_potential (d : PhysicalData) (geo : Geometry d.conductor)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (htr : d.TransmissionRegularity)
+    (hm : d.InteriorExtensionsAgree) (hw : ∀ t ≥ (2:ℝ), ∀ x ∈ closure d.conductor5, ContDiffAt ℝ 1 (d.wInterior t) x)
+    (pot : ∃ C σ : ℝ, 0 ≤ C ∧ 0 < σ ∧ ∀ t ≥ (2:ℝ), ∀ x : E 5,
+      |d.w t x| ≤ C*Real.exp (-σ*t) ∧
+        ∀ i : Fin 5, (1+‖x‖)*|spatialPartial i (d.w t) x| ≤ C*Real.exp (-σ*t)) :
+    UniformExpBoundFrom d.forcing5 (closure d.conductor5) 2 := by
+  obtain ⟨C,σ,hC,hσ,bound⟩ := pot
+  have hG := d.lifted_conductor_open_bounded geo
+  refine ⟨10*C*k,σ,mul_nonneg (mul_nonneg (by norm_num) hC) hc.bound_nonneg,hσ,?_⟩
+  intro t ht x hx
+  have hp : 0 < t := by linarith
+  have eq := open_side_first_jet hG.1 hx (hw t ht x hx) (htr t hp.le).1.contDiffAt
+    (mem_of_superset self_mem_nhdsWithin (fun y hy => (hm t hp.le y (subset_closure hy)).1))
+  have hu := bound t ht x
+  have dh (i : Fin 5) : spatialPartial i (d.wInterior t) x = spatialPartial i (d.w t) x := by
+    unfold spatialPartial; rw [eq.2]
+  have force := lifted_rotational_source_bound (mul_nonneg hC (Real.exp_pos _).le) hc.bound_nonneg ((congrArg abs eq.1).le.trans hu.1)
+    (fun i => (dh i).symm ▸ hu.2 i) (hc.omega_gradient t hp.le x hx)
+  exact force.trans_eq (by ring)
+
 /-- The differential-rotation source in the toroidal equation decays
 uniformly to and including the conductor wall. It requires only the stated
 gradient bound on angular velocity. -/
@@ -56,18 +79,8 @@ theorem PhysicalData.toroidal_forcing_decay_of_poloidal_current (d : PhysicalDat
     (hr : ∀ s > (0:ℝ), d.CurrentSliceRegularity s)
     (hz : UniformExpBoundFrom (fun t => laplacian (d.wInterior t)) (closure d.conductor5) 2) :
     UniformExpBoundFrom d.forcing5 (closure d.conductor5) 2 := by
-  obtain ⟨C,σ,hC,hσ,bound⟩ := d.poloidal_weighted_derivatives_decay geo htr hm hi hv hr hz
-  have hG := d.lifted_conductor_open_bounded geo
-  refine ⟨10*C*k,σ,mul_nonneg (mul_nonneg (by norm_num) hC) hc.bound_nonneg,hσ,?_⟩
-  intro t ht x hx
-  have hp : 0 < t := by linarith
-  have eq := open_side_first_jet hG.1 hx (((hr t hp).spatial x hx).of_le (by decide)) (htr t hp.le).1.contDiffAt
-    (mem_of_superset self_mem_nhdsWithin (fun y hy => (hm t hp.le y (subset_closure hy)).1))
-  have hu := bound t ht x
-  have dh (i : Fin 5) : spatialPartial i (d.wInterior t) x = spatialPartial i (d.w t) x := by
-    unfold spatialPartial; rw [eq.2]
-  have force := lifted_rotational_source_bound (mul_nonneg hC (Real.exp_pos _).le) hc.bound_nonneg ((congrArg abs eq.1).le.trans hu.1)
-    (fun i => (dh i).symm ▸ hu.2 i) (hc.omega_gradient t hp.le x hx)
-  exact force.trans_eq (by ring)
+  exact d.toroidal_forcing_from_weighted_potential geo hc htr hm
+    (fun t ht x hx => ((hr t (by linarith)).spatial x hx).of_le (by decide))
+    (d.poloidal_weighted_derivatives_decay geo htr hm hi hv hr hz)
 
 end Cowling

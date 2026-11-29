@@ -19,23 +19,23 @@ theorem moser_conjugate_energy_product {a b p q : ℝ} (ha : 0 ≤ a) (hb : 0 �
   have ratio : p/q = p-1 := (div_eq_iff pq.symm.ne_zero).mpr pq.sub_one_mul_conj.symm
   exact (mul_le_mul_of_nonneg_left h pq.nonneg).trans_eq (by rw [←ratio]; field_simp [pq.ne_zero,pq.symm.ne_zero])
 
-/-- Every positive classical time slice supplies a variational normal
-density for the nonlinear power test. All three wall data are handled
-by the exterior energy equation and the physical transmission law. -/
-theorem PhysicalData.variational_test_work (d : PhysicalData) (geo : Geometry d.conductor)
+/-- A signed bound on the boundary error gives an admissible variational
+density for each nonlinear current test. Only the conductor jets are needed
+to construct the boundary data and apply the convexity inequalities. -/
+theorem PhysicalData.variational_test_work_from_current_norms (d : PhysicalData) (geo : Geometry d.conductor)
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary) {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
-    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
-    (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity) :
-    ∃ B : ℝ, 0 < B ∧ ∃ D : ℝ, 0 ≤ D ∧ ∀ {t ε p : ℝ}, d.CurrentSliceRegularity t → 0 < ε → 2 ≤ p →
+    {T : ℝ → Prop} (slice : ∀ t, T t → d.InteriorCurrentSlice t)
+    {B : ℝ} (hB : 0 < B) (force : ∀ {t p q : ℝ}, 2 ≤ p → p.HolderConjugate q → T t → d.CurrentForcingNorms A B k t p q) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ {t ε p : ℝ}, T t → 0 < ε → 2 ≤ p →
       ∃ N : E 5 → ℝ, d.PoloidalTestWork A k B D t ε p N := by
   obtain ⟨ho,hb⟩ := d.lifted_conductor_open_bounded geo
   obtain ⟨x,hx⟩ := geo.connected.nonempty
   have hn : d.conductor5.Nonempty := ⟨liftPhysical x,(d.mem_lift_conductor geo x).mpr hx⟩
-  obtain ⟨B,hB,force⟩ := d.variational_current_forcing geo A
   obtain ⟨D,hD,extη⟩ := d.diffusivity_core_flux geo A
   obtain ⟨X⟩ := vacuum_core_exhaustion_exists ho
-  refine ⟨B,hB,D,hD.le,?_⟩
-  intro t ε p hr hε hp
+  refine ⟨D,hD.le,?_⟩
+  intro t ε p mem hε hp
+  have hr := slice t mem
   let G := d.conductor5
   let μ := volume.restrict G
   let ν : Measure (E 5) := A.measure
@@ -112,7 +112,7 @@ theorem PhysicalData.variational_test_work (d : PhysicalData) (geo : Geometry d.
   have Fme : AEStronglyMeasurable F μ := ContinuousOn.aestronglyMeasurable (s := G) (fun x hx =>
     (poloidal_forcing_continuousAt (fun i => (hc.velocity_c2 t ht.le i).1.contDiffAt) (hc.a_c2 t ht.le).1.contDiffAt
       ((hr.spatial x (subset_closure hx)).of_le (by decide))).continuousWithinAt) ho.measurableSet
-  obtain ⟨iF,normF,wall⟩ := force hp pq hc hm htr hi he hv hr
+  obtain ⟨iF,normF,wall⟩ := force hp pq mem
   have kb : B*k*p ≤ K := mul_le_mul_of_nonneg_right (le_add_of_nonneg_left zero_le_one) pq.nonneg
   have kp : 0 < K := mul_pos (add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hB.le hc.bound_nonneg)) pq.pos
   have blk := moser_power_signed_work hε hp kp h₀ zme Fme (intG (Φreg.continuous.comp_continuousOn zc)) iF
@@ -122,7 +122,8 @@ theorem PhysicalData.variational_test_work (d : PhysicalData) (geo : Geometry d.
     have hy := frontier_subset_closure hx
     have dZ := ((zreg x hy).fderiv_right (m := 0) (by decide)).continuousAt.clm_apply A.normal_continuous.continuousAt
     have dη := ((hc.eta_c2 t ht.le).1.continuous_fderiv (by decide)).clm_apply A.normal_continuous
-    have co := dη.continuousAt.sub (A.normal_continuous.continuousAt.inner (𝕜 := ℝ) (hr.wall.velocity ⟨x,hx⟩).continuousAt)
+    have vc : Continuous (d.liftedVelocity t) := ((contDiff_piLp 2).mpr (fun i => (hc.velocity_c2 t ht.le i).1)).continuous
+    have co := (dη.continuousAt (x := x)).sub (A.normal_continuous.continuousAt.inner (𝕜 := ℝ) vc.continuousAt)
     exact (((hc.eta_c2 t ht.le).1.continuous.continuousAt.mul dZ).add (co.mul (zreg x hy).continuousAt)).continuousWithinAt
   have iC := intΓ ((fcreg.continuous.comp_continuousOn (zc.mono frontier_subset_closure)).mul Creg)
   change Integrable (fun x => deriv Φ (z x)*C x) ν at iC
@@ -141,6 +142,20 @@ theorem PhysicalData.variational_test_work (d : PhysicalData) (geo : Geometry d.
   have w₃ : |∫ x, face x ∂ν| ≤ K*((p-1)*EΓ+E₀) := w₁.trans ((le_of_eq (by ring)).trans w₂)
   refine ⟨N,blk.1,ifac,iN,?_,iW⟩
   exact (add_le_add blk.2 w₃).trans_eq (by ring)
+
+/-- Every positive classical time slice supplies a variational normal
+density for the nonlinear power test. All three wall data are handled
+by the exterior energy equation and the physical transmission law. -/
+theorem PhysicalData.variational_test_work (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary) {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
+    (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity) :
+    ∃ B : ℝ, 0 < B ∧ ∃ D : ℝ, 0 ≤ D ∧ ∀ {t ε p : ℝ}, d.CurrentSliceRegularity t → 0 < ε → 2 ≤ p →
+      ∃ N : E 5 → ℝ, d.PoloidalTestWork A k B D t ε p N := by
+  obtain ⟨B,hB,H⟩ := d.variational_current_forcing geo A
+  obtain ⟨D,hD,work⟩ := d.variational_test_work_from_current_norms geo A hc (T := d.CurrentSliceRegularity)
+    (fun _ h => h.interiorSlice) hB (fun hp pq hr => H hp pq hc hm htr hi he hv hr)
+  exact ⟨B,hB,D,hD,work⟩
 
 /-- The nonlinear differential estimate follows from the physical equations,
 local regularity and the geometry of the vacuum. -/

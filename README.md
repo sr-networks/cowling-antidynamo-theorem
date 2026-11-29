@@ -1,6 +1,6 @@
 # Cowling’s axisymmetric antidynamo theorem
 
-**Work in progress.** This repository documents an experiment with GPT Astra 6.2 and the Lean theorem prover. Lean verifies the finite-energy Theorem 2. The classical Theorem 1 remains partially formalized.
+**Work in progress.** This repository documents an experiment with GPT Astra 6.2 and the Lean theorem prover. Lean verifies the energy and pointwise conclusions for classical solutions in Theorem 1 and exponential energy decay for every finite-energy weak solution in Theorem 2 under their respective hypotheses. [Classical theorem](outputs/cowling-lean/Cowling/ClassicalPhysicalTheoremOne.lean) · [Weak theorem](outputs/cowling-lean/Cowling/WeakPhysicalTheoremTwo.lean)
 
 [Read the paper (PDF)](outputs/cowling-energy-proof.pdf) · [LaTeX source](outputs/cowling-energy-proof.tex) · [Lean project](outputs/cowling-lean/) · [Download the Lean sources (ZIP)](outputs/cowling-lean.zip)
 

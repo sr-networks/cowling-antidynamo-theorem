@@ -85,6 +85,8 @@ public import Cowling.ClassicalParabolicEnergy
 public import Cowling.ClassicalWallTimePair
 public import Cowling.ClassicalWallHessianFlux
 public import Cowling.ClassicalConductorWallForcing
+public import Cowling.ClassicalConductorCurrentDecay
+public import Cowling.ClassicalPhysicalTheoremOne
 public import Cowling.ClassicalSurfaceFaraday
 public import Cowling.ClassicalSurfaceFluxBound
 public import Cowling.ClassicalVariationalWallWork
@@ -104,11 +106,10 @@ public import Cowling.ClassicalScalarEnergy
 The package proves Theorem 2 of `cowling-energy-proof.tex` for the global Faraday
 problem. Every compatible axisymmetric initial field has a unique weak solution,
 and every such solution satisfies a uniform exponential bound on its total energy.
-The scalar equations and physical cavity laws give the energy and full pointwise
-conclusions of Theorem 1 under the explicit classical coefficient, geometry,
-initial-data and regularity hypotheses in ClassicalOneSidedTheorem. The energy clause
-also follows from classical parabolic regularity in ClassicalParabolicEnergy. Each actual vacuum
-component uses its own outward surface flux and its physical circulation. The
-variational flux supplies every auxiliary wall test in the current iteration.
-The pointwise theorem specifies the local spatial and mixed derivatives on both sides.
+The energy clause of Theorem 1 follows from classical parabolic regularity in
+ClassicalParabolicEnergy. The physical scalar equations and the signed law on
+each cavity give the full field and current estimates in ClassicalPhysicalTheoremOne.
+The current estimate uses the higher local solution derivatives in the conductor
+and two spatial derivatives on the vacuum side of each interface. Compatible smooth
+initial data give the pointwise estimate from time zero in ClassicalSmoothInitialCurrent.
 -/

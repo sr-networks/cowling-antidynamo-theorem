@@ -40,12 +40,11 @@ theorem PhysicalCavityParametrization.toroidal_data_from_poloidal_current {d : P
   P.sections.toroidal_data_from_poloidal_current (fun t j => c.boundaryFlux j (d.sourceFlux t)) vac htr hm hs hc reg eq hi hv hr
     (P.cavity_shear_decay law hc (fun t ht y hy => ((hr t (by linarith)).spatial y hy).of_le (by decide)) hΩ) energy hz
 
-/-- Pointwise control of the toroidal scalar and its first derivatives on a
-lifted set controls its reconstructed current on the corresponding physical
-set. The estimate includes points on the rotation axis. -/
-theorem PhysicalData.current_decay_from_toroidal_gradient (d : PhysicalData) (geo : Geometry d.conductor)
+/-- The full conductor current follows from its poloidal and toroidal
+reconstructions, including their one-sided values on the wall. -/
+theorem PhysicalData.current_from_spatial_toroidal_gradient (d : PhysicalData) (geo : Geometry d.conductor)
     {D : Set (E 5)} {S : Set (E 3)} (map : MapsTo liftPhysical S D) (sub : D ⊆ closure d.conductor5)
-    (hs : d.AxisymmetricData) (hw : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) (reg : d.ToroidalPowerRegularity)
+    (hs : d.AxisymmetricData) (hw : ∀ t ≥ (2:ℝ), ∀ x ∈ closure d.conductor5, ContDiffAt ℝ 2 (d.wInterior t) x) (reg : d.ToroidalPowerRegularity)
     (az : UniformExpBoundFrom (fun t => curl3 (PhysicalData.poloidalFrom (d.wInterior t))) S 2)
     (q : UniformExpBoundFrom d.qInterior (closure d.conductor5) 2)
     (g : UniformExpBoundFrom (fun t => gradient (d.qInterior t)) D 2) : UniformExpBoundFrom d.conductorCurrent S 2 := by
@@ -72,12 +71,24 @@ theorem PhysicalData.current_decay_from_toroidal_gradient (d : PhysicalData) (ge
   intro t ht x hx
   have tpos : 0 < t := by linarith
   have hz := sub (map hx)
-  have hW := ((hw t tpos).spatial _ hz).of_le (by decide : (2:WithTop ℕ∞) ≤ 4)
+  have hW := hw t ht _ hz
   have rot := (hs t tpos.le).2.2.1
   have split := (classical_current_decomposition d rot hW ((reg.spatial t tpos _ hz).differentiableAt (by decide))).1
   rw [←curl_poloidal_reconstruction rot hW] at split
   rw [split]
   exact (norm_add_le ..).trans ((add_le_add ((both t ht).1 x hx) ((both t ht).2 x hx)).trans_eq (by ring))
+
+/-- Pointwise control of the toroidal scalar and its first derivatives on a
+lifted set controls its reconstructed current on the corresponding physical
+set. The estimate includes points on the rotation axis. -/
+theorem PhysicalData.current_decay_from_toroidal_gradient (d : PhysicalData) (geo : Geometry d.conductor)
+    {D : Set (E 5)} {S : Set (E 3)} (map : MapsTo liftPhysical S D) (sub : D ⊆ closure d.conductor5)
+    (hs : d.AxisymmetricData) (hw : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) (reg : d.ToroidalPowerRegularity)
+    (az : UniformExpBoundFrom (fun t => curl3 (PhysicalData.poloidalFrom (d.wInterior t))) S 2)
+    (q : UniformExpBoundFrom d.qInterior (closure d.conductor5) 2)
+    (g : UniformExpBoundFrom (fun t => gradient (d.qInterior t)) D 2) : UniformExpBoundFrom d.conductorCurrent S 2 := by
+  exact d.current_from_spatial_toroidal_gradient geo map sub hs
+    (fun t ht x hx => ((hw t (by linarith)).spatial x hx).of_le (by decide)) reg az q g
 
 /-- With the stated classical regularity and the physical circulation equations,
 the entire magnetic field decays on all of space, the entire conductor-side

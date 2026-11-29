@@ -9,6 +9,26 @@ open scoped Topology ContDiff Classical
 namespace Cowling
 open Weak
 
+/-- The unit-window dissipation bounds start the iteration at exponent two
+and give pointwise exponential decay of the conductor current scalar. -/
+theorem PhysicalData.current_decay_from_moser_steps (d : PhysicalData) (geo : Geometry d.conductor)
+    (budget : ∃ P γ : ℝ, 0 < P ∧ 0 < γ ∧ ∀ s ≥ (0:ℝ),
+      (∫ t in Ioc s (s+1), d.poloidalDissipation5 t) ≤ P*Real.exp (-γ*s)*d.magneticEnergy 0)
+    (reg : ∀ t > (0:ℝ), d.InteriorCurrentSlice t) {C : ℝ} (hC : 0 < C) (steps : ∀ t > (1:ℝ), ∀ ε > (0:ℝ), MoserStepOn d.conductor5 t C
+      (fun q => moserMagnitude ε (laplacian (d.wInterior q.1) q.2))) :
+    UniformExpBoundFrom (fun t => laplacian (d.wInterior t)) (closure d.conductor5) 2 := by
+  obtain ⟨ho,hb⟩ := d.lifted_conductor_open_bounded geo
+  obtain ⟨P,γ,hP,hγ,hwin⟩ := budget
+  have h₀ : 0 ≤ d.magneticEnergy 0 := integral_nonneg (fun _ => sq_nonneg _)
+  let Z (q : ℝ × E 5) := laplacian (d.wInterior q.1) q.2
+  have regular (t : ℝ) (ht : 2 ≤ t) : ContinuousOn Z (Icc (t-1) t ×ˢ closure d.conductor5) := by
+    intro q hq
+    exact ((reg q.1 (by linarith only [ht,hq.1.1])).laplacian_c1 hq.2).continuousAt.continuousWithinAt
+  obtain ⟨K,hK,bound⟩ := exponential_of_moser_windows_from ho hb (by norm_num : (1:ℝ) ≤ 2) hC
+    (A := P*d.magneticEnergy 0) (mul_nonneg hP.le h₀) regular (fun t ht => steps t (by linarith))
+    (fun s hs₀ => (hwin s hs₀).trans_eq (by ring))
+  exact ⟨K,γ/2,hK,half_pos hγ,bound⟩
+
 /-- Pointwise exponential decay of the lifted current follows from the
 classical Faraday trajectory, the conductor equation and all wall fluxes. The
 initial energy supplies the base of the iteration, and the variational
@@ -24,16 +44,7 @@ theorem PhysicalData.poloidal_current_decay_from_dissipation (d : PhysicalData) 
   obtain ⟨ho,hb⟩ := d.lifted_conductor_open_bounded geo
   obtain ⟨A⟩ := smooth_conductor_gauss_green ho geo.liftedBoundary hb
   obtain ⟨C,hC,steps⟩ := d.poloidal_current_moser_steps_from_equations geo A hc hm htr hi he hv hr
-  obtain ⟨P,γ,hP,hγ,hwin⟩ := budget
-  have h₀ : 0 ≤ d.magneticEnergy 0 := integral_nonneg (fun _ => sq_nonneg _)
-  let Z (q : ℝ × E 5) := laplacian (d.wInterior q.1) q.2
-  have regular (t : ℝ) (ht : 2 ≤ t) : ContinuousOn Z (Icc (t-1) t ×ˢ closure d.conductor5) := by
-    intro q hq
-    exact (d.current_joint_regular (hr q.1 (by linarith only [ht,hq.1.1])) hq.2).continuousAt.continuousWithinAt
-  obtain ⟨K,hK,bound⟩ := exponential_of_moser_windows_from ho hb (by norm_num : (1:ℝ) ≤ 2) hC
-    (A := P*d.magneticEnergy 0) (mul_nonneg hP.le h₀) regular (fun t ht => steps t (by linarith))
-    (fun s hs₀ => (hwin s hs₀).trans_eq (by ring))
-  exact ⟨K,γ/2,hK,half_pos hγ,bound⟩
+  exact d.current_decay_from_moser_steps geo budget (fun t ht => (hr t ht).interiorSlice) hC steps
 
 /-- The global Faraday solution supplies the sliding dissipation estimate. -/
 theorem PhysicalData.poloidal_current_pointwise_decay_from_equations (d : PhysicalData) (geo : Geometry d.conductor)
@@ -76,11 +87,10 @@ theorem PhysicalData.poloidal_current_pointwise_decay (d : PhysicalData) (geo : 
     type_of% (@PhysicalData.poloidal_current_pointwise_decay_of_slice_profiles d geo realization hs a M L ha hM hL hweak) :=
   @PhysicalData.poloidal_current_pointwise_decay_of_slice_profiles d geo realization hs a M L ha hM hL hweak
 
-/-- Reconstructing the azimuthal electric current from the lifted Laplacian
-preserves its pointwise exponential rate on the closed physical conductor,
-including points of the rotation axis. -/
-theorem PhysicalData.poloidal_curl_decay_of_laplacian (d : PhysicalData) (geo : Geometry d.conductor)
-    (hs : d.AxisymmetricData) (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t)
+/-- The azimuthal current reconstruction uses only two spatial derivatives
+in the closed conductor at each time being estimated. -/
+theorem PhysicalData.poloidal_curl_from_spatial_laplacian (d : PhysicalData) (geo : Geometry d.conductor)
+    (hs : d.AxisymmetricData) (hw : ∀ t ≥ (2:ℝ), ∀ x ∈ closure d.conductor5, ContDiffAt ℝ 2 (d.wInterior t) x)
     (hz : UniformExpBoundFrom (fun t => laplacian (d.wInterior t)) (closure d.conductor5) 2) :
     UniformExpBoundFrom (fun t => curl3 (PhysicalData.poloidalFrom (d.wInterior t))) (closure d.conductor) 2 := by
   obtain ⟨K,σ,hK,hσ,decay⟩ := hz
@@ -98,7 +108,17 @@ theorem PhysicalData.poloidal_curl_decay_of_laplacian (d : PhysicalData) (geo : 
     unfold rhoSquared3
     linarith only [sq_nonneg (x 2)]
   change ‖curl3 (PhysicalData.poloidalFrom (d.wInterior t)) x‖ ≤ _
-  rw [curl_poloidal_reconstruction (hs t hp.le).2.2.1 (((hr t hp).spatial _ (map hx)).of_le (by decide)),norm_smul,norm_neg]
+  rw [curl_poloidal_reconstruction (hs t hp.le).2.2.1 (hw t ht _ (map hx)),norm_smul,norm_neg]
   exact (mul_le_mul H (rnorm.trans (wall x hx)) (norm_nonneg _) (mul_nonneg hK (Real.exp_pos _).le)).trans_eq (by ring)
+
+/-- Reconstructing the azimuthal electric current from the lifted Laplacian
+preserves its pointwise exponential rate on the closed physical conductor,
+including points of the rotation axis. -/
+theorem PhysicalData.poloidal_curl_decay_of_laplacian (d : PhysicalData) (geo : Geometry d.conductor)
+    (hs : d.AxisymmetricData) (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t)
+    (hz : UniformExpBoundFrom (fun t => laplacian (d.wInterior t)) (closure d.conductor5) 2) :
+    UniformExpBoundFrom (fun t => curl3 (PhysicalData.poloidalFrom (d.wInterior t))) (closure d.conductor) 2 := by
+  exact d.poloidal_curl_from_spatial_laplacian geo hs
+    (fun t ht x hx => ((hr t (by linarith)).spatial x hx).of_le (by decide)) hz
 
 end Cowling

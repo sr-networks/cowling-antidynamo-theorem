@@ -22,6 +22,17 @@ structure PhysicalData.CurrentSliceRegularity (d : PhysicalData) (t : ℝ) : Pro
   far : Tendsto (d.w t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0)
   timeFar : Tendsto (fun x => deriv (fun s => d.w s x) t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0)
 
+/-- These are the conductor-side spatial derivatives and the compact time slab
+used when integrating the nonlinear current equation. -/
+structure PhysicalData.InteriorCurrentSlice (d : PhysicalData) (t : ℝ) : Prop where
+  positive : 0 < t
+  spatial : ∀ x ∈ closure d.conductor5, ContDiffAt ℝ 4 (d.wInterior t) x
+  joint : ∃ a b : ℝ, a < t ∧ t < b ∧ ∀ s ∈ Icc a b, ∀ x ∈ closure d.conductor5,
+    SpatialTimeThreeAt (fun m : ℝ × E 5 => d.wInterior m.1 m.2) (s,x)
+
+theorem PhysicalData.CurrentSliceRegularity.interiorSlice {d : PhysicalData} {t : ℝ} (h : d.CurrentSliceRegularity t) :
+    d.InteriorCurrentSlice t := ⟨h.positive,h.spatial,h.joint⟩
+
 /-- At one time and exponent, these are the integrability and signed work
 bounds for the actual bulk forcing, the vacuum normal density, and the
 remaining wall forcing in the differentiated current equation. -/
@@ -43,15 +54,12 @@ def PhysicalData.PoloidalTestWork (d : PhysicalData) {hw : SmoothBoundary d.cond
     |∫ x, bulk x ∂μ| + |∫ x, face x ∂ν| ≤ (1+B*k)*p*((p+1)*E₀+(p-1)*EΓ) ∧
     (∫ x, vac x ∂ν) ≤ D*k*(p+1)*EΓ
 
-/-- Before applying the geometric trace inequality, the nonlinear current-energy
-derivative and its positive bulk dissipation are controlled by the sum of the
-conductor and wall energies. The coefficient grows quadratically in the exponent
-and is uniform over positive times and regularizations. -/
-theorem PhysicalData.poloidal_energy_from_test_work (d : PhysicalData) (geo : Geometry d.conductor)
+/-- The bulk differential energy estimate uses the current derivatives on the conductor side. -/
+theorem PhysicalData.poloidal_energy_from_interior_test_work (d : PhysicalData) (geo : Geometry d.conductor)
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (he : d.PoloidalEquation) {B D : ℝ} (hB : 0 < B) (hD : 0 ≤ D) :
-    ∃ C : ℝ, 0 < C ∧ ∀ {t ε p : ℝ}, d.CurrentSliceRegularity t → 0 < ε → 2 ≤ p →
+    ∃ C : ℝ, 0 < C ∧ ∀ {t ε p : ℝ}, d.InteriorCurrentSlice t → 0 < ε → 2 ≤ p →
       let z (s : ℝ) := laplacian (d.wInterior s)
       let Φ := moserPower ε p
       let U := moserPower ε (p/2) ∘ z t
@@ -184,6 +192,29 @@ theorem PhysicalData.poloidal_energy_from_test_work (d : PhysicalData) (geo : Ge
       mul_nonneg hT (sq_nonneg p),mul_nonneg hc.bound_nonneg (sub_nonneg.mpr hpp),mul_nonneg hc.bound_nonneg (sq_nonneg p),
       mul_nonneg hDk (sub_nonneg.mpr hpp),mul_nonneg hDk (sub_nonneg.mpr h1)]
   exact sumBound.trans (by linarith only [mul_le_mul_of_nonneg_right h₁ epos,mul_le_mul_of_nonneg_right h₂ bpos])
+
+/-- Before applying the geometric trace inequality, the nonlinear current-energy
+derivative and its positive bulk dissipation are controlled by the sum of the
+conductor and wall energies. The coefficient grows quadratically in the exponent
+and is uniform over positive times and regularizations. -/
+theorem PhysicalData.poloidal_energy_from_test_work (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (he : d.PoloidalEquation) {B D : ℝ} (hB : 0 < B) (hD : 0 ≤ D) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {t ε p : ℝ}, d.CurrentSliceRegularity t → 0 < ε → 2 ≤ p →
+      let z (s : ℝ) := laplacian (d.wInterior s)
+      let Φ := moserPower ε p
+      let U := moserPower ε (p/2) ∘ z t
+      let μ := volume.restrict d.conductor5
+      let ν : Measure (E 5) := A.measure
+      let E₀ (s : ℝ) := ∫ x, Φ (z s x) ∂μ
+      let EΓ := ∫ x, Φ (z t x) ∂ν
+      ∀ N : E 5 → ℝ, d.PoloidalTestWork A k B D t ε p N →
+        deriv E₀ t+η₀*(∫ x, ‖gradient U x‖^2 ∂μ) ≤ C*p^2*(E₀ t+EΓ) := by
+  obtain ⟨C,hC,H⟩ := d.poloidal_energy_from_interior_test_work geo A hc he hB hD
+  refine ⟨C,hC,?_⟩
+  intro t ε p hr hε hp
+  exact H hr.interiorSlice hε hp
 
 /-- The classical exterior profiles supply one realization of the test work. -/
 theorem PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests (d : PhysicalData) (geo : Geometry d.conductor)

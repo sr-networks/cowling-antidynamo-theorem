@@ -41,11 +41,12 @@ theorem poloidal_reconstruction_weighted_bound {u : E 5 → ℝ} {x : E 3} {m : 
   simp only [sq_abs] at h₀ h₁ h₂
   nlinarith only [h₀,h₁,h₂,sq_nonneg m]
 
-/-- The value and all radius-weighted derivatives of the transmission potential
-inherit the exponential rate of its current scalar. -/
-theorem PhysicalData.poloidal_weighted_derivatives_decay (d : PhysicalData) (geo : Geometry d.conductor)
-    (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree) (hi : d.InteriorClassicalRegularity)
-    (hv : d.VacuumHarmonicity) (hr : ∀ s > (0:ℝ), d.CurrentSliceRegularity s)
+/-- Pointwise control of the conductor Laplacian bounds the global potential
+and radius-weighted first derivatives by the Newton representation. -/
+theorem PhysicalData.weighted_poloidal_derivatives_from_spatial_slices (d : PhysicalData) (geo : Geometry d.conductor)
+    (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree) (hv : d.VacuumHarmonicity)
+    (slices : ∀ t ≥ (2:ℝ), MatchedSpatialExtensions 2 d.conductor5 (d.w t) ∧
+      Tendsto (d.w t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0))
     (hz : UniformExpBoundFrom (fun t => laplacian (d.wInterior t)) (closure d.conductor5) 2) :
     ∃ C σ : ℝ, 0 ≤ C ∧ 0 < σ ∧ ∀ t ≥ (2:ℝ), ∀ x : E 5,
       |d.w t x| ≤ C*Real.exp (-σ*t) ∧
@@ -55,11 +56,25 @@ theorem PhysicalData.poloidal_weighted_derivatives_decay (d : PhysicalData) (geo
   refine ⟨C*K,σ,mul_nonneg hC.le hK,hσ,?_⟩
   intro t ht x
   have hp : 0 < t := by linarith
-  have hs := hr t hp
-  have wall := (d.poloidal_matched_spatial_slices geo hm htr hi hp hs.wall hs.vacuum).2
-  have h := estimate hp.le (mul_nonneg hK (Real.exp_pos _).le) wall hs.far
+  obtain ⟨wall,far⟩ := slices t ht
+  have h := estimate hp.le (mul_nonneg hK (Real.exp_pos _).le) wall far
     (fun y hy => decay t ht y (subset_closure hy)) x
   simpa only [mul_assoc] using h
+
+/-- The value and all radius-weighted derivatives of the transmission potential
+inherit the exponential rate of its current scalar. -/
+theorem PhysicalData.poloidal_weighted_derivatives_decay (d : PhysicalData) (geo : Geometry d.conductor)
+    (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree) (hi : d.InteriorClassicalRegularity)
+    (hv : d.VacuumHarmonicity) (hr : ∀ s > (0:ℝ), d.CurrentSliceRegularity s)
+    (hz : UniformExpBoundFrom (fun t => laplacian (d.wInterior t)) (closure d.conductor5) 2) :
+    ∃ C σ : ℝ, 0 ≤ C ∧ 0 < σ ∧ ∀ t ≥ (2:ℝ), ∀ x : E 5,
+      |d.w t x| ≤ C*Real.exp (-σ*t) ∧
+        ∀ i : Fin 5, (1+‖x‖)*|spatialPartial i (d.w t) x| ≤ C*Real.exp (-σ*t) := by
+  apply d.weighted_poloidal_derivatives_from_spatial_slices geo htr hm hv _ hz
+  intro t ht
+  have hp : 0 < t := by linarith
+  have H := hr t hp
+  exact ⟨(d.poloidal_matched_spatial_slices geo hm htr hi hp H.wall H.vacuum).2,H.far⟩
 
 /-- A uniform decay estimate for the poloidal current scalar implies the same
 rate for the physical poloidal field on all of space, including each vacuum
