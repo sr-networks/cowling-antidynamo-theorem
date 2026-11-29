@@ -8,23 +8,11 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 namespace Cowling
 
-/-- Opposite displacements in a direction tangent to a lifted radius have the
-same squared radius and height. The derivative of an axisymmetric scalar in
-each such direction therefore vanishes, including on the axis. -/
-theorem lifted_angular_derivative {u : E 5 → ℝ} (hs : Axisymmetric5 u) {z : E 5}
-    (hd : DifferentiableAt ℝ u z) (i j : Fin 4) :
-    z i.castSucc*spatialPartial j.castSucc u z-z j.castSucc*spatialPartial i.castSucc u z = 0 := by
-  let e := fun k : Fin 4 => EuclideanSpace.single k.castSucc (1:ℝ)
-  let v := z i.castSucc • e j-z j.castSucc • e i
-  have hv (k : Fin 4) : v k.castSucc =
-      (if j=k then z i.castSucc else 0)-(if i=k then z j.castSucc else 0) := by
-    by_cases h : j=k <;> by_cases h' : i=k <;> simp [v,e,EuclideanSpace.single,h,h']
-  have hor : ∑ k : Fin 4, z k.castSucc*v k.castSucc = 0 := by
-    simp only [hv,mul_sub,mul_ite,mul_zero,Finset.sum_sub_distrib]
-    simp [mul_comm]
-  have h4 : v 4 = 0 := by
-    have h (k : Fin 4) : k.castSucc ≠ (4 : Fin 5) := Fin.castSucc_ne_last k
-    simp [v,e,EuclideanSpace.single,h]
+/-- A horizontal direction orthogonal to the lifted radius has zero directional
+ derivative for any differentiable axisymmetric scalar, including at zero radius. -/
+theorem lifted_tangent_derivative {u : E 5 → ℝ} (hs : Axisymmetric5 u) {z v : E 5}
+    (hd : DifferentiableAt ℝ u z) (hor : ∑ k : Fin 4, z k.castSucc*v k.castSucc = 0) (h4 : v 4 = 0) :
+    fderiv ℝ u z v = 0 := by
   have heq (s : ℝ) : u (z+s•v) = u (z-s•v) := by
     apply hs
     · have hdiff : rhoSquared5 (z+s•v)-rhoSquared5 (z-s•v) =
@@ -49,9 +37,27 @@ theorem lifted_angular_derivative {u : E 5 → ℝ} (hs : Axisymmetric5 u) {z : 
       HasFDerivAt u (fderiv ℝ u z) (z-(0:ℝ)•v)).comp_hasDerivAt 0 hn
   simp only [heq] at hplus
   have h := hplus.unique hminus
-  simp only [v,map_neg,map_sub,map_smul,smul_eq_mul,e] at h
-  unfold spatialPartial
+  rw [map_neg] at h
   linarith only [h]
+
+/-- Opposite displacements in a direction tangent to a lifted radius have the
+same squared radius and height. The derivative of an axisymmetric scalar in
+each such direction therefore vanishes, including on the axis. -/
+theorem lifted_angular_derivative {u : E 5 → ℝ} (hs : Axisymmetric5 u) {z : E 5}
+    (hd : DifferentiableAt ℝ u z) (i j : Fin 4) :
+    z i.castSucc*spatialPartial j.castSucc u z-z j.castSucc*spatialPartial i.castSucc u z = 0 := by
+  let e := fun k : Fin 4 => EuclideanSpace.single k.castSucc (1:ℝ)
+  let v := z i.castSucc • e j-z j.castSucc • e i
+  have hv (k : Fin 4) : v k.castSucc =
+      (if j=k then z i.castSucc else 0)-(if i=k then z j.castSucc else 0) := by
+    by_cases h : j=k <;> by_cases h' : i=k <;> simp [v,e,EuclideanSpace.single,h,h']
+  have hor : ∑ k : Fin 4, z k.castSucc*v k.castSucc = 0 := by
+    simp only [hv,mul_sub,mul_ite,mul_zero,Finset.sum_sub_distrib]
+    simp [mul_comm]
+  have h4 : v 4 = 0 := by
+    have h (k : Fin 4) : k.castSucc ≠ (4 : Fin 5) := Fin.castSucc_ne_last k
+    simp [v,e,EuclideanSpace.single,h]
+  simpa only [v,e,map_sub,map_smul,smul_eq_mul,spatialPartial] using lifted_tangent_derivative hs hd hor h4
 
 /-- Differentiating the vanishing angular derivative gives the relations
 between the Hessian and the first derivatives in every horizontal plane. -/
