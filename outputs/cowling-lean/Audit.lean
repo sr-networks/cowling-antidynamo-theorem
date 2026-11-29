@@ -180,6 +180,9 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.circulation_mode_symmetry
 #print axioms Cowling.Weak.circulation_of_mode
 #print axioms Cowling.Weak.circulation_partials
+#print axioms Cowling.Weak.classical_current_slab
+#print axioms Cowling.Weak.classical_magnetic_trajectory
+#print axioms Cowling.Weak.closed_slab_difference
 #print axioms Cowling.Weak.coefficient_residual_convergence
 #print axioms Cowling.Weak.compact_field_displacement
 #print axioms Cowling.Weak.compact_meridian_primitive
@@ -311,6 +314,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.field_energy_integral
 #print axioms Cowling.Weak.field_norm_domination
 #print axioms Cowling.Weak.field_norm_product_integral_le
+#print axioms Cowling.Weak.field_tendsto_of_dominated_error
 #print axioms Cowling.Weak.field_toLp_energy
 #print axioms Cowling.Weak.finite_cavity_energy_budget
 #print axioms Cowling.Weak.finite_energy_stream_jet
@@ -571,6 +575,9 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.radiusHeight_quasi
 #print axioms Cowling.Weak.radiusHeight_volume_map
 #print axioms Cowling.Weak.real_L2_norm_sq
+#print axioms Cowling.Weak.realizedField_rep
+#print axioms Cowling.Weak.realized_continuousOn
+#print axioms Cowling.Weak.realized_hasDerivAt
 #print axioms Cowling.Weak.recover_meridional_energy_potential
 #print axioms Cowling.Weak.recovered_curl_eq_full_meridional
 #print axioms Cowling.Weak.recovered_curl_eq_meridional_iff
@@ -633,6 +640,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.shiftedField_zero
 #print axioms Cowling.Weak.shrinking_time_average
 #print axioms Cowling.Weak.single_scale_time_balance
+#print axioms Cowling.Weak.slab_field_memLp
 #print axioms Cowling.Weak.smoothBoundary_volume_zero
 #print axioms Cowling.Weak.smoothField_approximation_radius
 #print axioms Cowling.Weak.smoothField_curl
@@ -795,6 +803,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.time_comp_adjoint
 #print axioms Cowling.Weak.time_component_norm_sq
 #print axioms Cowling.Weak.time_constant_pair
+#print axioms Cowling.Weak.time_derivative_spatially_measurable
 #print axioms Cowling.Weak.time_endpoint_energy
 #print axioms Cowling.Weak.time_past_future_pair
 #print axioms Cowling.Weak.time_shift_integral
@@ -931,6 +940,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.auxiliaryProfile_timeDerivative_eq_extendedReaction
 #print axioms Cowling.auxiliaryProfile_timeDerivative_eq_radialReaction
 #print axioms Cowling.auxiliaryProfile_zero
+#print axioms Cowling.classical_energy_from_profiles
 #print axioms Cowling.classical_energy_of_differential_maxwell
 #print axioms Cowling.classical_field_rotates
 #print axioms Cowling.energy_decay_of_analytic_estimates
@@ -941,6 +951,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.exp_neg_mul_le_of_rate_le
 #print axioms Cowling.exp_neg_mul_le_of_time_le
 #print axioms Cowling.exponential_forced_bound
+#print axioms Cowling.exterior_poloidal_envelope
+#print axioms Cowling.exterior_profile_memLp
 #print axioms Cowling.inner_eq_dot
 #print axioms Cowling.le_radialDiffusivity
 #print axioms Cowling.lifted_poloidal_derivatives_rotate
@@ -948,7 +960,9 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.meridianSlicePoint_coords
 #print axioms Cowling.meridianSlicePoint_rotation
 #print axioms Cowling.one_le_auxiliaryProfile
+#print axioms Cowling.physical_norm_le_components
 #print axioms Cowling.poloidal_decay_of_analytic_estimates
+#print axioms Cowling.poloidal_reconstruction_bound
 #print axioms Cowling.radialDerivativeRatio_agrees
 #print axioms Cowling.radialDerivativeRatio_contDiff
 #print axioms Cowling.radialDerivativeRatio_zero
