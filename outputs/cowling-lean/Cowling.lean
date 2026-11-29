@@ -82,6 +82,9 @@ public import Cowling.ClassicalOneSidedTheorem
 public import Cowling.ClassicalSmoothInitialCurrent
 public import Cowling.ClassicalPotentialTesting
 public import Cowling.ClassicalParabolicEnergy
+public import Cowling.ClassicalWallTimePair
+public import Cowling.ClassicalWallHessianFlux
+public import Cowling.ClassicalConductorWallForcing
 public import Cowling.ClassicalSurfaceFaraday
 public import Cowling.ClassicalSurfaceFluxBound
 public import Cowling.ClassicalVariationalWallWork
