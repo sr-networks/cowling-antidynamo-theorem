@@ -27,6 +27,29 @@ theorem poloidal_forcing_continuousAt {V : E 5 → E 5} {a w : E 5 → ℝ} {x :
     (tendsto_finsetSum _ (fun j _ => h₂ j))).sub (continuousAt_const.mul h₃)).sub
     ((continuousAt_const.mul (lifted_laplacian_continuousAt ha)).mul hw.continuousAt)
 
+/-- The signed boundary forcing has a continuous one-sided representative at every
+wall point, including the walls of bounded cavities. -/
+theorem PhysicalData.poloidal_wall_forcing_continuousAt (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary) {t : ℝ} (hs : d.PoloidalWallSmoothness t)
+    (H : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*laplacian (d.wInterior t) x))
+    {x : E 5} (hx : x ∈ frontier d.conductor5) :
+    let hG := d.lifted_conductor_open_bounded geo
+    let z := laplacian (d.wInterior t)
+    ContinuousAt (fun y => d.eta t y*fderiv ℝ z y (A.normal y)+
+      (fderiv ℝ (d.eta t) y (A.normal y)-inner ℝ (A.normal y) (d.liftedVelocity t y))*z y-H.normalDerivative A hG.1 hG.2 y) x := by
+  intro hG z
+  let y : ↥(frontier d.conductor5) := ⟨x,hx⟩
+  have hw : ContDiffAt ℝ 3 (d.wInterior t) x :=
+    (hs.interior y).comp (f := fun q : E 5 => (t,q)) x (contDiffAt_const.prodMk contDiffAt_id)
+  have hz := cartesian_laplacian_c1_at hw
+  have hη := hs.diffusivity y
+  have hN := A.normal_continuous.continuousAt (x := x)
+  have hzN := ((hz.fderiv_right (m := 0) (by decide)).continuousAt).clm_apply hN
+  have hηN := ((hη.fderiv_right (m := 0) (by decide)).continuousAt).clm_apply hN
+  have hV := (hs.velocity y).continuousAt
+  exact ((hη.continuousAt.mul hzN).add
+    ((hηN.sub (hN.inner hV)).mul hz.continuousAt)).sub (H.normalDerivative_spec A hG.1 hG.2).1.continuousAt
+
 /-- The signed interior forcing and the flux into the complete vacuum have finite
 power integrals. Their combined norm grows at most linearly with the exponent.
 The constant depends on the geometry and is uniform in the solution time. -/
@@ -63,20 +86,8 @@ theorem PhysicalData.poloidal_power_forcing_from_current (d : PhysicalData) (geo
     have hcF := poloidal_forcing_continuousAt (fun i => (hc.velocity_c2 t ht.le i).1.contDiffAt)
       (hc.a_c2 t ht.le).1.contDiffAt (hin x hx)
     exact ((Real.continuous_rpow_const hp0.le).continuousAt.comp hcF.abs).continuousWithinAt
-  have hgF : ContinuousOn (fun x => |g x|^p) (frontier d.conductor5) := by
-    intro x hx
-    let y : ↥(frontier d.conductor5) := ⟨x,hx⟩
-    have hw : ContDiffAt ℝ 3 (d.wInterior t) x :=
-      (hs.interior y).comp (f := fun q : E 5 => (t,q)) x (contDiffAt_const.prodMk contDiffAt_id)
-    have hz := cartesian_laplacian_c1_at hw
-    have hη := hs.diffusivity y
-    have hN := A.normal_continuous.continuousAt (x := x)
-    have hzN := ((hz.fderiv_right (m := 0) (by decide)).continuousAt).clm_apply hN
-    have hηN := ((hη.fderiv_right (m := 0) (by decide)).continuousAt).clm_apply hN
-    have hV := (hs.velocity y).continuousAt
-    have hg : ContinuousAt g x := ((hη.continuousAt.mul hzN).add
-      ((hηN.sub (hN.inner hV)).mul hz.continuousAt)).sub (H.normalDerivative_spec A hG.1 hG.2).1.continuousAt
-    exact ((Real.continuous_rpow_const hp0.le).continuousAt.comp hg.abs).continuousWithinAt
+  have hgF : ContinuousOn (fun x => |g x|^p) (frontier d.conductor5) := fun x hx =>
+    ((Real.continuous_rpow_const hp0.le).continuousAt.comp (d.poloidal_wall_forcing_continuousAt geo A hs H hx).abs).continuousWithinAt
   have hΓ := hG.2.isCompact_closure.of_isClosed_subset isClosed_frontier (frontier_subset_closure (s := d.conductor5))
   have hgI := hgF.integrableOn_compact (μ := (A.measure : Measure (E 5))) hΓ
   rw [IntegrableOn,Measure.restrict_eq_self_of_ae_mem A.carried] at hgI

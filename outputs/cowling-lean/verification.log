@@ -2,13 +2,13 @@ $ lake env lean --version
 Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 
 $ lake build
-⚠ [4047/4265] Replayed PDEFoundation.Sobolev.H1.ZeroExtension
+⚠ [4090/4443] Replayed PDEFoundation.Sobolev.H1.ZeroExtension
 warning: PDEFoundation/Sobolev/H1/ZeroExtension.lean:92:7: `MeasureTheory.eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm` has been deprecated: Use `MeasureTheory.eLpNorm_le_eLpNorm_mul_eLpNorm` instead
 
 Hint: Replace the deprecated name:
   eLpNorm_le_eLpNorm_mul_eLpNorm_̵o̵f̵_̵n̵n̵n̵o̵r̵m̵
-✔ [4530/4531] Built Cowling (10s)
-Build completed successfully (4531 jobs).
+✔ [4533/4534] Built Cowling (6.8s)
+Build completed successfully (4534 jobs).
 
 $ lake env lean Audit.lean
 Cowling.NoteTheorem1Target (d : Cowling.PhysicalData) : Prop
@@ -116,6 +116,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.PhysicalData.poloidalFrom_dot_toroidalFrom' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidalFrom_inner_toroidalFrom' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_bulk_forcing_from_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.PhysicalData.poloidal_current_power_work' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_current_wall_flux' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_current_wall_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_hessian_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -131,6 +132,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.PhysicalData.poloidal_square_forcing_from_current' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_vacuum_first_jets' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_wall_first_jets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.PhysicalData.poloidal_wall_forcing_continuousAt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_wall_forcing_from_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_wall_forcing_from_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_wall_forcing_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1315,9 +1317,16 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.moserRadius_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moser_endpoint_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moser_power_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.moser_power_curvature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.moser_power_deriv_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.moser_power_diffusion_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moser_power_magnitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.moser_power_signed_work' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moser_power_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.moser_power_slope_absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moser_power_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.moser_power_sqrt_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.moser_power_work_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moser_sequence_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moser_slab_memLp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moser_smoothing_of_regularized_steps' depends on axioms: [propext, Classical.choice, Quot.sound]

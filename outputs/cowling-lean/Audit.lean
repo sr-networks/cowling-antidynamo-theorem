@@ -108,6 +108,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidalFrom_dot_toroidalFrom
 #print axioms Cowling.PhysicalData.poloidalFrom_inner_toroidalFrom
 #print axioms Cowling.PhysicalData.poloidal_bulk_forcing_from_potential
+#print axioms Cowling.PhysicalData.poloidal_current_power_work
 #print axioms Cowling.PhysicalData.poloidal_current_wall_flux
 #print axioms Cowling.PhysicalData.poloidal_current_wall_jump
 #print axioms Cowling.PhysicalData.poloidal_hessian_energy
@@ -123,6 +124,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidal_square_forcing_from_current
 #print axioms Cowling.PhysicalData.poloidal_vacuum_first_jets
 #print axioms Cowling.PhysicalData.poloidal_wall_first_jets
+#print axioms Cowling.PhysicalData.poloidal_wall_forcing_continuousAt
 #print axioms Cowling.PhysicalData.poloidal_wall_forcing_from_potential
 #print axioms Cowling.PhysicalData.poloidal_wall_forcing_from_volume
 #print axioms Cowling.PhysicalData.poloidal_wall_forcing_norm
@@ -1305,9 +1307,16 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.moserRadius_gap
 #print axioms Cowling.moser_endpoint_bound
 #print axioms Cowling.moser_power_convex
+#print axioms Cowling.moser_power_curvature
+#print axioms Cowling.moser_power_deriv_eq
+#print axioms Cowling.moser_power_diffusion_lower
 #print axioms Cowling.moser_power_magnitude
+#print axioms Cowling.moser_power_signed_work
 #print axioms Cowling.moser_power_slope
+#print axioms Cowling.moser_power_slope_absolute
 #print axioms Cowling.moser_power_smooth
+#print axioms Cowling.moser_power_sqrt_deriv
+#print axioms Cowling.moser_power_work_pointwise
 #print axioms Cowling.moser_sequence_bound
 #print axioms Cowling.moser_slab_memLp
 #print axioms Cowling.moser_smoothing_of_regularized_steps
