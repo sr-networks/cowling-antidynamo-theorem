@@ -75,7 +75,7 @@ public import Cowling.WeakInitialApproximation
 public import Cowling.WeakEnergyTheorem
 public import Cowling.ClassicalMoser
 public import Cowling.ClassicalNewtonSource
-public import Cowling.ClassicalPoloidalWall
+public import Cowling.ClassicalDiffusivityFlux
 public import Cowling.ClassicalScalarEnergy
 
 @[expose] public section

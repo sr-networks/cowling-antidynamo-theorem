@@ -10,16 +10,16 @@ namespace Cowling.Weak
 /-- Near a regular boundary point, two short segments in the conductor join
 any two interior points. Their total length is bounded by their separation
 times a constant depending only on the local defining function. -/
-theorem regular_side_segments {G : Set (E 3)} (geo : Geometry G) (x : closure G) :
+theorem smooth_side_segments {n : ℕ} {G : Set (E n)} (ho : IsOpen G) (hw : SmoothBoundary G) (x : closure G) :
     ∃ r C : ℝ, 0 < r ∧ 0 ≤ C ∧ ∀ y ∈ G ∩ ball x.val r, ∀ z ∈ G ∩ ball x.val r,
-      ∃ p : E 3, segment ℝ y p ⊆ G ∧ segment ℝ z p ⊆ G ∧
+      ∃ p : E n, segment ℝ y p ⊆ G ∧ segment ℝ z p ⊆ G ∧
         dist y p + dist z p ≤ C * dist y z := by
   by_cases hx : x.val ∈ G
-  · obtain ⟨r,hr,hball⟩ := Metric.isOpen_iff.mp geo.isOpen _ hx
+  · obtain ⟨r,hr,hball⟩ := Metric.isOpen_iff.mp ho _ hx
     refine ⟨r,1,hr,zero_le_one,fun y hy z hz => ⟨z,((convex_ball _ _).segment_subset hy.2 hz.2).trans hball,?_,by simp⟩⟩
-    simpa using (singleton_subset_iff.mpr hz.1 : ({z} : Set (E 3)) ⊆ G)
-  have hfr : x.val ∈ frontier G := geo.isOpen.frontier_eq.symm ▸ ⟨x.property,hx⟩
-  obtain ⟨U,hU,hxU,f,hf,_,hA,hside⟩ := geo.physicalBoundary _ hfr
+    simpa using (singleton_subset_iff.mpr hz.1 : ({z} : Set (E n)) ⊆ G)
+  have hfr : x.val ∈ frontier G := ho.frontier_eq.symm ▸ ⟨x.property,hx⟩
+  obtain ⟨U,hU,hxU,f,hf,_,hA,hside⟩ := hw _ hfr
   let A := fderiv ℝ f x.val
   obtain ⟨w,hw⟩ : ∃ w, A w ≠ 0 := by
     by_contra! h
@@ -59,7 +59,7 @@ theorem regular_side_segments {G : Set (E 3)} (geo : Geometry G) (x : closure G)
     rw [dist_eq_norm p y,hny] at h
     nlinarith only [h,hyr,hr',hr,mul_le_mul_of_nonneg_right hd2.le (norm_nonneg v)]
   have heq : e*(‖v‖+1) = 1 := div_mul_cancel₀ _ (by positivity)
-  have inward (a : E 3) (ha : a ∈ G ∩ ball x.val r)
+  have inward (a : E n) (ha : a ∈ G ∩ ball x.val r)
       (hdirection : A (p-a)+e*‖p-a‖ ≤ 0) : segment ℝ a p ⊆ G := by
     have hab : a ∈ ball x.val b := ball_subset_ball hrb.le ha.2
     have hc := (convex_ball x.val b).segment_subset hab hpb
@@ -88,16 +88,17 @@ theorem regular_side_segments {G : Set (E 3)} (geo : Geometry G) (x : closure G)
 
 /-- The compact conductor closure gives uniform constants in the two-segment
 path estimate for all sufficiently close interior points. -/
-theorem geometry_short_segments {G : Set (E 3)} (geo : Geometry G) :
+theorem smooth_short_segments {n : ℕ} {G : Set (E n)} (ho : IsOpen G) (hw : SmoothBoundary G)
+    (hb : Bornology.IsBounded G) :
     ∃ δ C : ℝ, 0 < δ ∧ 0 ≤ C ∧ ∀ y ∈ G, ∀ z ∈ G, dist y z < δ →
-      ∃ p : E 3, segment ℝ y p ⊆ G ∧ segment ℝ z p ⊆ G ∧
+      ∃ p : E n, segment ℝ y p ⊆ G ∧ segment ℝ z p ⊆ G ∧
         dist y p + dist z p ≤ C * dist y z := by
   classical
-  choose r C hr hC hp using regular_side_segments geo
+  choose r C hr hC hp using smooth_side_segments ho hw
   let U := fun x : closure G => ball x.val (r x)
   have hcover : closure G ⊆ ⋃ i, U i := fun x hx =>
     mem_iUnion.mpr ⟨⟨x,hx⟩,mem_ball_self (hr _)⟩
-  have hcompact := geo.bounded.isCompact_closure
+  have hcompact := hb.isCompact_closure
   obtain ⟨s,hs⟩ := hcompact.elim_finite_subcover U (fun _ => isOpen_ball) hcover
   have hs' : closure G ⊆ ⋃ i : (s : Set (closure G)), U i.val := by
     intro x hx
@@ -110,5 +111,17 @@ theorem geometry_short_segments {G : Set (E 3)} (geo : Geometry G) :
   obtain ⟨p,hp1,hp2,hlen⟩ := hp i.val y ⟨hy,hi (mem_ball_self hδ)⟩ z ⟨hz,hi (by rwa [mem_ball,dist_comm])⟩
   exact ⟨p,hp1,hp2,hlen.trans (mul_le_mul_of_nonneg_right
     (Finset.single_le_sum (fun j (_ : j ∈ s) => hC j) i.property) dist_nonneg)⟩
+
+/-- The physical conductor admits short connecting segments locally. -/
+theorem regular_side_segments {G : Set (E 3)} (geo : Geometry G) (x : closure G) :
+    ∃ r C : ℝ, 0 < r ∧ 0 ≤ C ∧ ∀ y ∈ G ∩ ball x.val r, ∀ z ∈ G ∩ ball x.val r,
+      ∃ p : E 3, segment ℝ y p ⊆ G ∧ segment ℝ z p ⊆ G ∧
+        dist y p + dist z p ≤ C * dist y z := smooth_side_segments geo.isOpen geo.physicalBoundary x
+
+/-- The physical conductor has uniform path constants for nearby interior points. -/
+theorem geometry_short_segments {G : Set (E 3)} (geo : Geometry G) :
+    ∃ δ C : ℝ, 0 < δ ∧ 0 ≤ C ∧ ∀ y ∈ G, ∀ z ∈ G, dist y z < δ →
+      ∃ p : E 3, segment ℝ y p ⊆ G ∧ segment ℝ z p ⊆ G ∧
+        dist y p + dist z p ≤ C * dist y z := smooth_short_segments geo.isOpen geo.physicalBoundary geo.bounded
 
 end Cowling.Weak
