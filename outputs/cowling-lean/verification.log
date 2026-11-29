@@ -2,8 +2,8 @@ $ lake env lean --version
 Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 
 $ lake build
-✔ [4079/4080] Built Cowling (10s)
-Build completed successfully (4080 jobs).
+✔ [4081/4082] Built Cowling (10s)
+Build completed successfully (4082 jobs).
 
 $ lake env lean Audit.lean
 Cowling.NoteTheorem1Target (d : Cowling.PhysicalData) : Prop
@@ -114,6 +114,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.PhysicalData.poloidal_current_wall_flux' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_current_wall_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_laplacian_equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.PhysicalData.poloidal_newton_first_order_power' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_newton_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_newton_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_vacuum_first_jets' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1085,6 +1086,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.azimuthal_of_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.bounded_cavity_total_flux_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.bounded_conductor_vacuum_infinity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.bounded_source_newton_first_order_power' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.bounded_source_newton_partial' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.bounded_source_newton_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.bounded_symmetric_vacuum_section' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1300,9 +1302,16 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.newton_difference_partial_converges' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.newton_difference_shell_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.newton_expanding_gradient_shell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.newton_first_order_majorized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.newton_first_order_size_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.newton_flux_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.newton_flux_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.newton_inverse_power_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.newton_kernel_holder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.newton_local_convolution_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.newton_lower_majorant_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.newton_lower_majorant_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.newton_lower_majorant_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.newton_profile_deriv_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.newton_profile_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.newton_profile_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -111,6 +111,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidal_current_wall_flux
 #print axioms Cowling.PhysicalData.poloidal_current_wall_jump
 #print axioms Cowling.PhysicalData.poloidal_laplacian_equation
+#print axioms Cowling.PhysicalData.poloidal_newton_first_order_power
 #print axioms Cowling.PhysicalData.poloidal_newton_gradient
 #print axioms Cowling.PhysicalData.poloidal_newton_representation
 #print axioms Cowling.PhysicalData.poloidal_vacuum_first_jets
@@ -1080,6 +1081,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.azimuthal_of_moment
 #print axioms Cowling.bounded_cavity_total_flux_zero
 #print axioms Cowling.bounded_conductor_vacuum_infinity
+#print axioms Cowling.bounded_source_newton_first_order_power
 #print axioms Cowling.bounded_source_newton_partial
 #print axioms Cowling.bounded_source_newton_representation
 #print axioms Cowling.bounded_symmetric_vacuum_section
@@ -1295,9 +1297,16 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.newton_difference_partial_converges
 #print axioms Cowling.newton_difference_shell_integral
 #print axioms Cowling.newton_expanding_gradient_shell
+#print axioms Cowling.newton_first_order_majorized
+#print axioms Cowling.newton_first_order_size_continuous
 #print axioms Cowling.newton_flux_derivative
 #print axioms Cowling.newton_flux_outside
 #print axioms Cowling.newton_inverse_power_integrable
+#print axioms Cowling.newton_kernel_holder
+#print axioms Cowling.newton_local_convolution_bound
+#print axioms Cowling.newton_lower_majorant_integrable
+#print axioms Cowling.newton_lower_majorant_measurable
+#print axioms Cowling.newton_lower_majorant_nonneg
 #print axioms Cowling.newton_profile_deriv_outside
 #print axioms Cowling.newton_profile_outside
 #print axioms Cowling.newton_profile_smooth
