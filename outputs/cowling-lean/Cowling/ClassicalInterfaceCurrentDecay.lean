@@ -11,6 +11,23 @@ open Weak
 
 /-- The pointwise poloidal current estimate, total-energy decay and the
 physical cavity law supply all four toroidal data bounds on each unit window. -/
+theorem PhysicalCavitySections.toroidal_data_from_poloidal_current {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (g : ℝ → Fin c.count → ℝ) (vac : c.VacuumToroidalValues d)
+    (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree) (hs : d.AxisymmetricData)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (reg : d.ToroidalPowerRegularity) (eq : d.ToroidalEquation)
+    (hi : d.InteriorClassicalRegularity) (hv : d.VacuumHarmonicity) (hr : ∀ s > (0:ℝ), d.CurrentSliceRegularity s)
+    (shear : UniformExpBoundFrom d.wInterior (closure d.conductor5) 2 → UniformExpBoundFrom g univ 2)
+    (energy : EnergyConclusion d) (hz : UniformExpBoundFrom (fun t => laplacian (d.wInterior t)) (closure d.conductor5) 2) :
+    UniformExpBoundFrom d.qInterior (closure d.conductor5) 2 ∧
+      ∃ C σ : ℝ, 0 ≤ C ∧ 0 < σ ∧ ∀ a ≥ (2:ℝ), d.ToroidalWindowBounds c a (C*Real.exp (-σ*a)) g := by
+  obtain ⟨C,σ,hC,hσ,pot⟩ := d.poloidal_weighted_derivatives_decay geo htr hm hi hv hr hz
+  have W : UniformExpBoundFrom d.wInterior (closure d.conductor5) 2 := ⟨C,σ,hC,hσ,fun t ht y hy => by
+    rw [(hm t (by linarith) y hy).1]; exact (pot t ht y).1⟩
+  have f := d.toroidal_forcing_decay_of_poloidal_current geo hc htr hm hi hv hr hz
+  have q := d.toroidal_scalar_decay geo hs htr hm hc reg eq energy (P.toroidal_wall_decay vac htr hm energy) f
+  exact ⟨q,P.toroidal_window_data_decay g vac energy q f (shear W)⟩
+
+/-- The signed curve integral gives the rotational estimate on any oriented physical parametrization. -/
 theorem PhysicalCavityParametrization.toroidal_data_from_poloidal_current {d : PhysicalData} {geo : Geometry d.conductor}
     {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d) (law : c.FaradayEquation d)
     (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree) (hs : d.AxisymmetricData)
@@ -19,14 +36,9 @@ theorem PhysicalCavityParametrization.toroidal_data_from_poloidal_current {d : P
     (hΩ : ∀ t ≥ (2:ℝ), ∀ y ∈ frontier d.conductor5, ContDiffAt ℝ 1 (d.omega t) y)
     (energy : EnergyConclusion d) (hz : UniformExpBoundFrom (fun t => laplacian (d.wInterior t)) (closure d.conductor5) 2) :
     UniformExpBoundFrom d.qInterior (closure d.conductor5) 2 ∧
-      ∃ C σ : ℝ, 0 ≤ C ∧ 0 < σ ∧ ∀ a ≥ (2:ℝ), d.ToroidalWindowBounds c a (C*Real.exp (-σ*a)) := by
-  obtain ⟨C,σ,hC,hσ,pot⟩ := d.poloidal_weighted_derivatives_decay geo htr hm hi hv hr hz
-  have W : UniformExpBoundFrom d.wInterior (closure d.conductor5) 2 := ⟨C,σ,hC,hσ,fun t ht y hy => by
-    rw [(hm t (by linarith) y hy).1]; exact (pot t ht y).1⟩
-  have shear := P.cavity_shear_decay law hc (fun t ht y hy => ((hr t (by linarith)).spatial y hy).of_le (by decide)) hΩ W
-  have f := d.toroidal_forcing_decay_of_poloidal_current geo hc htr hm hi hv hr hz
-  have q := d.toroidal_scalar_decay geo hs htr hm hc reg eq energy (P.toroidal_wall_decay vac htr hm energy) f
-  exact ⟨q,P.toroidal_window_data_decay vac energy q f shear⟩
+      ∃ C σ : ℝ, 0 ≤ C ∧ 0 < σ ∧ ∀ a ≥ (2:ℝ), d.ToroidalWindowBounds c a (C*Real.exp (-σ*a)) :=
+  P.sections.toroidal_data_from_poloidal_current (fun t j => c.boundaryFlux j (d.sourceFlux t)) vac htr hm hs hc reg eq hi hv hr
+    (P.cavity_shear_decay law hc (fun t ht y hy => ((hr t (by linarith)).spatial y hy).of_le (by decide)) hΩ) energy hz
 
 /-- Pointwise control of the toroidal scalar and its first derivatives on a
 lifted set controls its reconstructed current on the corresponding physical

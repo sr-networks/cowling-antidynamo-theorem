@@ -13,8 +13,8 @@ open Weak
 the bounded physical radius. In an active vacuum cavity its magnitude is the
 circulation amplitude divided by the radius. These estimates cover all of
 physical space, including the axis, walls and unbounded exterior. -/
-theorem PhysicalCavityParametrization.toroidal_field_decay {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+theorem PhysicalCavitySections.toroidal_field_decay {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (vac : c.VacuumToroidalValues d)
     (hm : d.InteriorExtensionsAgree) (energy : EnergyConclusion d)
     (interior : UniformExpBoundFrom d.qInterior (closure d.conductor5) 2) : UniformExpBoundFrom d.toroidalField univ 2 := by
   classical
@@ -22,7 +22,7 @@ theorem PhysicalCavityParametrization.toroidal_field_decay {d : PhysicalData} {g
   have amp₂ : UniformExpBoundFrom (fun t j => c.amplitude j t) univ 2 :=
     ⟨C,τ,hC,hτ,fun t ht j _ => amp t (by linarith) j⟩
   obtain ⟨K,σ,hK,hσ,dec⟩ := uniformExpBounds_common_constants (by norm_num : (0:ℝ) ≤ 2) interior amp₂
-  choose δ hδ gap using P.orientedMeridianVacuum.gap
+  choose δ hδ gap using P.domains.gap
   let S := ∑ j, (δ j)⁻¹
   have hS : 0 ≤ S := Finset.sum_nonneg (fun j _ => inv_nonneg.mpr (hδ j).le)
   have hr : Continuous rho5 := by unfold rho5 rhoSquared5; fun_prop
@@ -59,10 +59,17 @@ theorem PhysicalCavityParametrization.toroidal_field_decay {d : PhysicalData} {g
       rw [zero (not_exists.mp active),abs_zero,zero_mul]
       positivity
 
+/-- The physical boundary parametrization supplies these section data. -/
+theorem PhysicalCavityParametrization.toroidal_field_decay {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (hm : d.InteriorExtensionsAgree) (energy : EnergyConclusion d)
+    (interior : UniformExpBoundFrom d.qInterior (closure d.conductor5) 2) : UniformExpBoundFrom d.toroidalField univ 2 :=
+  P.sections.toroidal_field_decay (d := d) vac hm energy interior
+
 /-- Under the stated classical transmission and local
 regularity hypotheses the complete magnetic field decays pointwise on all of
 space, and the azimuthal current decays on the closed conductor. -/
-theorem PhysicalData.magnetic_field_decay_from_poloidal_current (d : PhysicalData) (geo : Geometry d.conductor)
+theorem PhysicalData.magnetic_field_decay_from_section_data (d : PhysicalData) (geo : Geometry d.conductor)
     (hs : d.AxisymmetricData) (energy : EnergyConclusion d)
     (hz : UniformExpBoundFrom (fun t => laplacian (d.wInterior t)) (closure d.conductor5) 2)
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
@@ -70,7 +77,7 @@ theorem PhysicalData.magnetic_field_decay_from_poloidal_current (d : PhysicalDat
     (hv : d.VacuumHarmonicity)
     (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t)
     (reg : d.ToroidalPowerRegularity) (equation : d.ToroidalEquation)
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d) :
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (vac : c.VacuumToroidalValues d) :
     UniformExpBoundFrom d.magneticField univ 2 ∧
       UniformExpBoundFrom (fun t => curl3 (PhysicalData.poloidalFrom (d.wInterior t))) (closure d.conductor) 2 := by
   have force := d.toroidal_forcing_decay_of_poloidal_current geo hc htr hm hi hv hr hz
@@ -81,6 +88,20 @@ theorem PhysicalData.magnetic_field_decay_from_poloidal_current (d : PhysicalDat
   refine ⟨⟨2*C,σ,by positivity,hσ,?_⟩,d.poloidal_curl_decay_of_laplacian geo hs hr hz⟩
   intro t ht x hx
   exact (norm_add_le ..).trans ((add_le_add ((h t ht).1 x hx) ((h t ht).2 x hx)).trans_eq (by ring))
+
+/-- Oriented curve data give the same field reconstruction on the associated physical sections. -/
+theorem PhysicalData.magnetic_field_decay_from_poloidal_current (d : PhysicalData) (geo : Geometry d.conductor)
+    (hs : d.AxisymmetricData) (energy : EnergyConclusion d)
+    (hz : UniformExpBoundFrom (fun t => laplacian (d.wInterior t)) (closure d.conductor5) 2)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
+    (hv : d.VacuumHarmonicity)
+    (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t)
+    (reg : d.ToroidalPowerRegularity) (equation : d.ToroidalEquation)
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d) :
+    UniformExpBoundFrom d.magneticField univ 2 ∧
+      UniformExpBoundFrom (fun t => curl3 (PhysicalData.poloidalFrom (d.wInterior t))) (closure d.conductor) 2 :=
+  d.magnetic_field_decay_from_section_data geo hs energy hz hc hm htr hi hv hr reg equation P.sections vac
 
 /-- The Faraday realization supplies the energy and poloidal current estimates for the magnetic reconstruction. -/
 theorem PhysicalData.magnetic_field_and_azimuthal_current_decay_from_equations (d : PhysicalData) (geo : Geometry d.conductor)

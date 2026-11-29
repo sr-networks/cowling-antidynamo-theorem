@@ -12,11 +12,11 @@ open Weak
 
 /-- Four physical estimates give one pair of constants on every unit window.
 The time used in the exponential is the start of the window. -/
-theorem PhysicalCavityParametrization.toroidal_window_data_decay {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d) (energy : EnergyConclusion d)
+theorem PhysicalCavitySections.toroidal_window_data_decay {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (g : ℝ → Fin c.count → ℝ) (vac : c.VacuumToroidalValues d) (energy : EnergyConclusion d)
     (scalar : UniformExpBoundFrom d.qInterior (closure d.conductor5) 2) (force : UniformExpBoundFrom d.forcing5 (closure d.conductor5) 2)
-    (shear : UniformExpBoundFrom (fun t j => c.boundaryFlux j (d.sourceFlux t)) univ 2) :
-    ∃ C σ : ℝ, 0 ≤ C ∧ 0 < σ ∧ ∀ a ≥ (2:ℝ), d.ToroidalWindowBounds c a (C*Real.exp (-σ*a)) := by
+    (shear : UniformExpBoundFrom g univ 2) :
+    ∃ C σ : ℝ, 0 ≤ C ∧ 0 < σ ∧ ∀ a ≥ (2:ℝ), d.ToroidalWindowBounds c a (C*Real.exp (-σ*a)) g := by
   obtain ⟨C₁,σ₁,h₁,p₁,b₁⟩ := uniformExpBounds_common_constants (by norm_num : (0:ℝ) ≤ 2) scalar force
   obtain ⟨U,τ,hU,hτ,amp⟩ := P.amplitude_decay vac energy
   have amps : UniformExpBoundFrom (fun t j => c.amplitude j t) univ 2 := ⟨U,τ,hU,hτ,fun t ht j _ => amp t (by linarith) j⟩
@@ -34,18 +34,26 @@ theorem PhysicalCavityParametrization.toroidal_window_data_decay {d : PhysicalDa
     fun t ht j => ((b₂ t (ha.trans ht.1)).1 j (mem_univ _)).trans (right ht.1),
     fun t ht j => ((b₂ t (ha.trans ht.1)).2 j (mem_univ _)).trans (right ht.1)⟩
 
+/-- Oriented wall curves provide the physical signed rotational flux in this estimate. -/
+theorem PhysicalCavityParametrization.toroidal_window_data_decay {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d) (energy : EnergyConclusion d)
+    (scalar : UniformExpBoundFrom d.qInterior (closure d.conductor5) 2) (force : UniformExpBoundFrom d.forcing5 (closure d.conductor5) 2)
+    (shear : UniformExpBoundFrom (fun t j => c.boundaryFlux j (d.sourceFlux t)) univ 2) :
+    ∃ C σ : ℝ, 0 ≤ C ∧ 0 < σ ∧ ∀ a ≥ (2:ℝ), d.ToroidalWindowBounds c a (C*Real.exp (-σ*a)) :=
+  P.sections.toroidal_window_data_decay (fun t j => c.boundaryFlux j (d.sourceFlux t)) vac energy scalar force shear
+
 /-- The toroidal conductor-side gradient on every wall and the time
 derivatives of all the physical circulations decay exponentially.
 Continuity on the first compact interval extends the result to time two. -/
-theorem PhysicalCavityParametrization.toroidal_wall_and_circulation_decay {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d) (law : c.FaradayEquation d)
+theorem PhysicalCavitySections.toroidal_wall_and_circulation_decay {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (g : ℝ → Fin c.count → ℝ) (vac : c.VacuumToroidalValues d) (odeBound : d.CavityRateEstimate c g)
     (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree)
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (reg : d.ToroidalPowerRegularity) (eq : d.ToroidalEquation)
-    (data : ∃ C σ : ℝ, 0 ≤ C ∧ 0 < σ ∧ ∀ a ≥ (2:ℝ), d.ToroidalWindowBounds c a (C*Real.exp (-σ*a))) :
+    (data : ∃ C σ : ℝ, 0 ≤ C ∧ 0 < σ ∧ ∀ a ≥ (2:ℝ), d.ToroidalWindowBounds c a (C*Real.exp (-σ*a)) g) :
     UniformExpBoundFrom (fun t => gradient (d.qInterior t)) (frontier d.conductor5) 2 ∧
       UniformExpBoundFrom (fun t j => deriv (c.amplitude j) t) univ 2 := by
   obtain ⟨C,σ,hC,hσ,windows⟩ := data
-  obtain ⟨K,hK,endpoint⟩ := P.toroidal_window_wall_and_nodes vac law htr hm hc reg eq
+  obtain ⟨K,hK,endpoint⟩ := P.toroidal_window_wall_and_nodes g vac odeBound htr hm hc reg eq
   let M := K*C*Real.exp σ
   have hM : 0 ≤ M := mul_nonneg (mul_nonneg hK.le hC) (Real.exp_pos _).le
   have each (t : ℝ) (ht : 3 ≤ t) : (∀ y ∈ frontier d.conductor5, ‖gradient (d.qInterior t) y‖ ≤ M*Real.exp (-σ*t)) ∧
@@ -71,5 +79,15 @@ theorem PhysicalCavityParametrization.toroidal_wall_and_circulation_decay {d : P
     filter_upwards [fixed] with p hp
     change deriv (c.amplitude p.2) p.1 = deriv (c.amplitude q.2) p.1
     rw [hp]
+
+/-- Oriented wall curves provide the physical signed rotational flux in this estimate. -/
+theorem PhysicalCavityParametrization.toroidal_wall_and_circulation_decay {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d) (law : c.FaradayEquation d)
+    (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (reg : d.ToroidalPowerRegularity) (eq : d.ToroidalEquation)
+    (data : ∃ C σ : ℝ, 0 ≤ C ∧ 0 < σ ∧ ∀ a ≥ (2:ℝ), d.ToroidalWindowBounds c a (C*Real.exp (-σ*a))) :
+    UniformExpBoundFrom (fun t => gradient (d.qInterior t)) (frontier d.conductor5) 2 ∧
+      UniformExpBoundFrom (fun t j => deriv (c.amplitude j) t) univ 2 :=
+  P.sections.toroidal_wall_and_circulation_decay (fun t j => c.boundaryFlux j (d.sourceFlux t)) vac (P.cavity_derivative_wall_bound law hc reg) htr hm hc reg eq data
 
 end Cowling

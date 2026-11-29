@@ -26,36 +26,36 @@ theorem loop_flux_integrand_scalar_multiple (F : E 2 → E 2) (γ : ℝ → E 2)
     loopFluxIntegrand (fun p => a • F p) γ s = a*loopFluxIntegrand F γ s := by
   simp [loopFluxIntegrand]; ring
 
+/-- This estimate bounds the cavity rates from the actual toroidal wall
+values, conductor gradients and signed rotational fluxes at each time. -/
+def PhysicalData.CavityRateEstimate (d : PhysicalData) (c : CavityFamily) (g : ℝ → Fin c.count → ℝ) : Prop :=
+  ∃ H : ℝ, 1 ≤ H ∧ ∀ t > (0:ℝ), ∀ χ U J F : ℝ, 0 ≤ U → 0 ≤ J → 0 ≤ F →
+    (∀ y ∈ frontier d.conductor5, |χ*d.qInterior t y| ≤ U ∧ ‖χ • gradient (d.qInterior t) y‖ ≤ J) →
+    (∀ j, |χ*g t j| ≤ F) → ∀ j, |χ*deriv (c.amplitude j) t| ≤ H*(U+J+F)
+
 /-- The actual Faraday node equations bound the time derivatives of all
 circulations in terms of the conductor-side gradient, the scalar wall
 values and the signed rotational wall integrals. An arbitrary common
 scalar multiplier allows direct testing with a smooth time cutoff. -/
-theorem PhysicalCavityParametrization.cavity_derivative_wall_bound {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (law : c.FaradayEquation d)
-    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (reg : d.ToroidalPowerRegularity) :
-    ∃ H : ℝ, 1 ≤ H ∧ ∀ t > (0:ℝ), ∀ χ U J F : ℝ, 0 ≤ U → 0 ≤ J → 0 ≤ F →
-      (∀ y ∈ frontier d.conductor5, |χ*d.qInterior t y| ≤ U ∧ ‖χ • gradient (d.qInterior t) y‖ ≤ J) →
-      (∀ j, |χ*c.boundaryFlux j (d.sourceFlux t)| ≤ F) →
-      ∀ j, |χ*deriv (c.amplitude j) t| ≤ H*(U+J+F) := by
+theorem PhysicalCavitySections.cavity_derivative_bound_of_flux {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (caps : c.FinitePositiveCapacities)
+    (g work : ℝ → Fin c.count → ℝ)
+    (period : ∀ t > (0:ℝ), ∀ j, c.capacity j*deriv (c.amplitude j) t = work t j+g t j)
+    {V : ℝ} (hV : 0 ≤ V)
+    (flux : ∀ t > (0:ℝ), ∀ j (χ m : ℝ), 0 ≤ m → (∀ p ∈ frontier (c.crossSection j),
+      |(χ • d.toroidalFlux t p) 1| ≤ m ∧ |(χ • d.toroidalFlux t p) 0| ≤ m) → |χ*work t j| ≤ m*V)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (reg : d.ToroidalPowerRegularity) : d.CavityRateEstimate c g := by
   obtain ⟨R,hR,rad⟩ := (d.lifted_conductor_open_bounded geo).2.closure.exists_pos_norm_le
   let A := |η₁| * R+2*|η₁|+R*k
-  let V := ∑ j, cavityCoordinateVariation (c.curve j)
   let N := ∑ j, (c.capacity j)⁻¹
   have hA : 0 ≤ A := by dsimp only [A]; have hk := hc.bound_nonneg; positivity
-  have hV : 0 ≤ V := Finset.sum_nonneg (fun _ _ => cavity_coordinate_variation_nonnegative _)
-  have hN : 0 ≤ N := Finset.sum_nonneg (fun j _ => inv_nonneg.mpr (law.1 j).2.le)
+  have hN : 0 ≤ N := Finset.sum_nonneg (fun j _ => inv_nonneg.mpr (caps j).2.le)
   let H := 1+N*(1+A*V)
   refine ⟨H,le_add_of_nonneg_right (mul_nonneg hN (by positivity)),?_⟩
   intro t ht χ U J F hU hJ hF wall shear j
   let B := fun p => χ • d.toroidalFlux t p
   let m := A*(U+J)
   have hm : 0 ≤ m := mul_nonneg hA (add_nonneg hU hJ)
-  have eq := law.2 j t ht
-  have hi (i : Fin (c.curveCount j)) : LoopFluxIntegrable B (c.curve j i) := by
-    have h : loopFluxIntegrand B (c.curve j i) = fun s => χ*loopFluxIntegrand (d.toroidalFlux t) (c.curve j i) s := funext (loop_flux_integrand_scalar_multiple _ _ χ)
-    rw [LoopFluxIntegrable,h]; exact (eq.2.1 i).1.const_mul χ
-  have prodFlux : c.boundaryFlux j B = χ*c.boundaryFlux j (d.toroidalFlux t) := by
-    simp only [CavityFamily.boundaryFlux,loopFlux,B,loop_flux_integrand_scalar_multiple,integral_const_mul,Finset.mul_sum]
   have point (p : E 2) (hp : p ∈ frontier (c.crossSection j)) : |B p 1| ≤ m ∧ |B p 0| ≤ m := by
     let y := meridionalPoint p
     have loc := P.lifted_wall_point j hp
@@ -90,6 +90,41 @@ theorem PhysicalCavityParametrization.cavity_derivative_wall_bound {d : Physical
     change |χ*d.toroidalFlux t p 1| ≤ m ∧ |χ*d.toroidalFlux t p 0| ≤ m
     rw [f₀,f₁]
     exact ⟨each co₁ co₃ (comp 4) sz.1,each co₁ co₂ (comp 0) sz.1⟩
+  have hwork := flux t ht j χ m hm point
+  have nj : (c.capacity j)⁻¹ ≤ N := Finset.single_le_sum (fun i _ => inv_nonneg.mpr (caps i).2.le) (Finset.mem_univ j)
+  have cap : c.capacity j*|χ*deriv (c.amplitude j) t| ≤ m*V+F := by
+    have eq' : c.capacity j*(χ*deriv (c.amplitude j) t) = χ*work t j+χ*g t j := by
+      rw [←mul_add,←period t ht j]; ring
+    calc _ = |c.capacity j*(χ*deriv (c.amplitude j) t)| := by rw [abs_mul (c.capacity j) _,abs_of_pos (caps j).2]
+         _ ≤ _ := (congrArg abs eq').le.trans ((abs_add_le ..).trans (add_le_add hwork (shear j)))
+  have scaled := (le_div_iff₀ (caps j).2).mpr ((mul_comm ..).le.trans cap)
+  rw [div_eq_mul_inv] at scaled
+  have rest : m*V+F ≤ (1+A*V)*(U+J+F) := by
+    dsimp only [m]
+    nlinarith only [hU,hJ,mul_nonneg (mul_nonneg hA hV) hF]
+  have upper := scaled.trans (mul_le_mul rest nj (inv_nonneg.mpr (caps j).2.le) (by positivity))
+  exact upper.trans (by dsimp only [H]; nlinarith only [hU,hJ,hF])
+
+/-- The oriented curve law bounds each physical cavity rate. -/
+theorem PhysicalCavityParametrization.cavity_derivative_wall_bound {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (law : c.FaradayEquation d)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (reg : d.ToroidalPowerRegularity) :
+    ∃ H : ℝ, 1 ≤ H ∧ ∀ t > (0:ℝ), ∀ χ U J F : ℝ, 0 ≤ U → 0 ≤ J → 0 ≤ F →
+      (∀ y ∈ frontier d.conductor5, |χ*d.qInterior t y| ≤ U ∧ ‖χ • gradient (d.qInterior t) y‖ ≤ J) →
+      (∀ j, |χ*c.boundaryFlux j (d.sourceFlux t)| ≤ F) →
+      ∀ j, |χ*deriv (c.amplitude j) t| ≤ H*(U+J+F) := by
+  let V := ∑ j, cavityCoordinateVariation (c.curve j)
+  apply P.sections.cavity_derivative_bound_of_flux law.1 (fun t j => c.boundaryFlux j (d.sourceFlux t))
+    (fun t j => c.boundaryFlux j (d.toroidalFlux t)) (fun t ht j => (law.2 j t ht).2.2)
+    (V := V) (Finset.sum_nonneg (fun _ _ => cavity_coordinate_variation_nonnegative _)) _ hc reg
+  intro t ht j χ m hm point
+  let B := fun p => χ • d.toroidalFlux t p
+  have eq := law.2 j t ht
+  have hi (i : Fin (c.curveCount j)) : LoopFluxIntegrable B (c.curve j i) := by
+    have h : loopFluxIntegrand B (c.curve j i) = fun s => χ*loopFluxIntegrand (d.toroidalFlux t) (c.curve j i) s := funext (loop_flux_integrand_scalar_multiple _ _ χ)
+    rw [LoopFluxIntegrable,h]; exact (eq.2.1 i).1.const_mul χ
+  have prodFlux : c.boundaryFlux j B = χ*c.boundaryFlux j (d.toroidalFlux t) := by
+    simp only [CavityFamily.boundaryFlux,loopFlux,B,loop_flux_integrand_scalar_multiple,integral_const_mul,Finset.mul_sum]
   have hDom := P.orientedMeridianVacuum.cavity j
   have hK := hDom.2.1.isCompact_closure.of_isClosed_subset isClosed_frontier (frontier_subset_closure (s := c.crossSection j))
   have flux := (P.oriented_boundary j).flux_bound_modulo_gradient hK (P.curves_on_wall j) hi
@@ -97,18 +132,6 @@ theorem PhysicalCavityParametrization.cavity_derivative_wall_bound {d : Physical
   change |c.boundaryFlux j B| ≤ m*cavityCoordinateVariation (c.curve j) at flux
   rw [prodFlux] at flux
   have vj : cavityCoordinateVariation (c.curve j) ≤ V := Finset.single_le_sum (fun i _ => cavity_coordinate_variation_nonnegative (c.curve i)) (Finset.mem_univ j)
-  have nj : (c.capacity j)⁻¹ ≤ N := Finset.single_le_sum (fun i _ => inv_nonneg.mpr (law.1 i).2.le) (Finset.mem_univ j)
-  have cap : c.capacity j*|χ*deriv (c.amplitude j) t| ≤ m*V+F := by
-    have eq' : c.capacity j*(χ*deriv (c.amplitude j) t) = χ*c.boundaryFlux j (d.toroidalFlux t)+χ*c.boundaryFlux j (d.sourceFlux t) := by
-      rw [←mul_add,←eq.2.2]; ring
-    calc _ = |c.capacity j*(χ*deriv (c.amplitude j) t)| := by rw [abs_mul (c.capacity j) _,abs_of_pos (law.1 j).2]
-         _ ≤ _ := (congrArg abs eq').le.trans ((abs_add_le ..).trans (add_le_add (flux.trans (mul_le_mul_of_nonneg_left vj hm)) (shear j)))
-  have scaled := (le_div_iff₀ (law.1 j).2).mpr ((mul_comm ..).le.trans cap)
-  rw [div_eq_mul_inv] at scaled
-  have rest : m*V+F ≤ (1+A*V)*(U+J+F) := by
-    dsimp only [m]
-    nlinarith only [hU,hJ,mul_nonneg (mul_nonneg hA hV) hF]
-  have upper := scaled.trans (mul_le_mul rest nj (inv_nonneg.mpr (law.1 j).2.le) (by positivity))
-  exact upper.trans (by dsimp only [H]; nlinarith only [hU,hJ,hF])
+  exact flux.trans (mul_le_mul_of_nonneg_left vj hm)
 
 end Cowling

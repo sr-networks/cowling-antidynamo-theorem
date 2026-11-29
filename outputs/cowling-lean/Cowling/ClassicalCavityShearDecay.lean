@@ -67,17 +67,19 @@ theorem PhysicalData.cavity_shear_differential (d : PhysicalData) (t : ℝ) (p :
 /-- The full signed rotational forcing on every cavity decays at the rate
 of the poloidal potential. The estimate uses a uniform spatial gradient
 bound for angular velocity and allows arbitrary additive solid rotation. -/
-theorem PhysicalCavityParametrization.cavity_shear_decay {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (law : c.FaradayEquation d)
+theorem PhysicalCavitySections.cavity_shear_decay_of_flux {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (g : ℝ → Fin c.count → ℝ)
+    {V : ℝ} (hV : 0 ≤ V)
+    (flux : ∀ t ≥ (2:ℝ), ∀ j (f : E 2 → ℝ) (m : ℝ), 0 ≤ m → (∀ x ∈ frontier (c.crossSection j), ContDiffAt ℝ 1 f x) →
+      (∀ x ∈ frontier (c.crossSection j), |-d.sourceFlux t x 1+spatialPartial 0 f x| ≤ m ∧ |d.sourceFlux t x 0+spatialPartial 1 f x| ≤ m) →
+      |g t j| ≤ m*V)
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (hw : ∀ t ≥ (2:ℝ), ∀ y ∈ closure d.conductor5, ContDiffAt ℝ 1 (d.wInterior t) y)
     (hΩ : ∀ t ≥ (2:ℝ), ∀ y ∈ frontier d.conductor5, ContDiffAt ℝ 1 (d.omega t) y)
     (W : UniformExpBoundFrom d.wInterior (closure d.conductor5) 2) :
-    UniformExpBoundFrom (fun t j => c.boundaryFlux j (d.sourceFlux t)) univ 2 := by
+    UniformExpBoundFrom g univ 2 := by
   obtain ⟨C,σ,hC,hσ,decay⟩ := W
   obtain ⟨R,hR,rad⟩ := (d.lifted_conductor_open_bounded geo).2.closure.exists_pos_norm_le
-  let V := ∑ j, cavityCoordinateVariation (c.curve j)
-  have hV : 0 ≤ V := Finset.sum_nonneg (fun j _ => cavity_coordinate_variation_nonnegative (c.curve j))
   refine ⟨R^2*C*k*V,σ,by have hk := hc.bound_nonneg; positivity,hσ,?_⟩
   intro t ht j _
   have hp : 0 < t := by linarith
@@ -85,7 +87,7 @@ theorem PhysicalCavityParametrization.cavity_shear_decay {d : PhysicalData} {geo
   let M (z : E 2) := z 0*(z 0*d.wInterior t (meridionalPoint z))
   let f (z : E 2) := M z*d.omega t (meridionalPoint z)
   have loc (x) (hx : x ∈ K) := (P.lifted_wall_point j hx).2
-  have compactK : IsCompact K := (P.orientedMeridianVacuum.cavity j).2.1.isCompact_closure.of_isClosed_subset isClosed_frontier frontier_subset_closure
+  have compactK : IsCompact K := (P.domains.cavity j).2.1.isCompact_closure.of_isClosed_subset isClosed_frontier frontier_subset_closure
   have mj : ContDiff ℝ 1 meridionalPoint := by rw [←funext meridianLiftLinear_apply]; exact meridianLiftLinear.contDiff
   have fj (x) (hx : x ∈ K) : ContDiffAt ℝ 1 f x := by
     have z := loc x hx
@@ -108,11 +110,25 @@ theorem PhysicalCavityParametrization.cavity_shear_decay {d : PhysicalData} {geo
         (show _ ≤ ‖gradient (d.omega t) (meridionalPoint x)‖ from PiLp.norm_apply_le _ i).trans (hc.omega_gradient t hp.le _ hz)
       exact mul_le_mul mass part (abs_nonneg _) (mul_nonneg (sq_nonneg _) (mul_nonneg hC (Real.exp_pos _).le))
     rw [a,b]; exact ⟨control 0,control 4⟩
-  have est := (P.oriented_boundary j).flux_bound_modulo_gradient compactK (P.curves_on_wall j)
-    (fun i => ((law.2 j t hp).2.1 i).2) fj bound
-  have total : cavityCoordinateVariation (c.curve j) ≤ V := Finset.single_le_sum
-    (f := fun j => cavityCoordinateVariation (c.curve j)) (fun i _ => cavity_coordinate_variation_nonnegative _) (Finset.mem_univ j)
   have nonneg : 0 ≤ m := by dsimp only [m]; have hk := hc.bound_nonneg; positivity
-  exact est.trans ((mul_le_mul_of_nonneg_left total nonneg).trans_eq (by dsimp only [m]; ring))
+  exact (flux t ht j f m nonneg fj bound).trans_eq (by dsimp only [m]; ring)
+
+/-- The classical signed curve integral provides the physical shear flux. -/
+theorem PhysicalCavityParametrization.cavity_shear_decay {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (law : c.FaradayEquation d)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (hw : ∀ t ≥ (2:ℝ), ∀ y ∈ closure d.conductor5, ContDiffAt ℝ 1 (d.wInterior t) y)
+    (hΩ : ∀ t ≥ (2:ℝ), ∀ y ∈ frontier d.conductor5, ContDiffAt ℝ 1 (d.omega t) y)
+    (W : UniformExpBoundFrom d.wInterior (closure d.conductor5) 2) :
+    UniformExpBoundFrom (fun t j => c.boundaryFlux j (d.sourceFlux t)) univ 2 := by
+  let V := ∑ j, cavityCoordinateVariation (c.curve j)
+  apply P.sections.cavity_shear_decay_of_flux (fun t j => c.boundaryFlux j (d.sourceFlux t))
+    (V := V) (Finset.sum_nonneg (fun _ _ => cavity_coordinate_variation_nonnegative _)) _ hc hw hΩ W
+  intro t ht j f m hm hf point
+  have K := (P.sections.domains.cavity j).2.1.isCompact_closure.of_isClosed_subset isClosed_frontier (frontier_subset_closure (s := c.crossSection j))
+  have est := (P.oriented_boundary j).flux_bound_modulo_gradient K (P.curves_on_wall j)
+    (fun i => ((law.2 j t (by linarith)).2.1 i).2) hf point
+  exact est.trans (mul_le_mul_of_nonneg_left (Finset.single_le_sum (f := fun j => cavityCoordinateVariation (c.curve j))
+    (fun _ _ => cavity_coordinate_variation_nonnegative _) (Finset.mem_univ j)) hm)
 
 end Cowling

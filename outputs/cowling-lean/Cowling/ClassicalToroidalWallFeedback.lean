@@ -14,11 +14,12 @@ open Weak
 /-- These four scalar bounds concern the actual physical data over one time
 window. The two boundary quantities are the cavity circulations and their
 signed rotational forcing. -/
-structure PhysicalData.ToroidalWindowBounds (d : PhysicalData) (c : CavityFamily) (a P : ℝ) : Prop where
+structure PhysicalData.ToroidalWindowBounds (d : PhysicalData) (c : CavityFamily) (a P : ℝ)
+    (shearFlux : ℝ → Fin c.count → ℝ := fun t j => c.boundaryFlux j (d.sourceFlux t)) : Prop where
   scalar : ∀ t ∈ Icc a (a+1), ∀ x ∈ closure d.conductor5, |d.qInterior t x| ≤ P
   source : ∀ t ∈ Icc a (a+1), ∀ x ∈ d.conductor5, |d.forcing5 t x| ≤ P
   amplitude : ∀ t ∈ Icc a (a+1), ∀ j, |c.amplitude j t| ≤ P
-  shear : ∀ t ∈ Icc a (a+1), ∀ j, |c.boundaryFlux j (d.sourceFlux t)| ≤ P
+  shear : ∀ t ∈ Icc a (a+1), ∀ j, |shearFlux t j| ≤ P
 
 theorem cartesian_gradient_const_mul {n : ℕ} {f : E n → ℝ} {x : E n} (h : DifferentiableAt ℝ f x) (c : ℝ) :
     gradient (fun y => c*f y) x = c • gradient f x := by
@@ -28,12 +29,12 @@ theorem cartesian_gradient_const_mul {n : ℕ} {f : E n → ℝ} {x : E n} (h : 
 /-- Time cutoff and the smooth lifts of the physical cavity values give a
 wall-gradient estimate with a small coefficient on the circulation rates.
 A two-point comparison estimates the interior gradient on the same window. -/
-theorem PhysicalCavityParametrization.toroidal_wall_and_bulk_feedback {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+theorem PhysicalCavitySections.toroidal_wall_and_bulk_feedback {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (g : ℝ → Fin c.count → ℝ) (vac : c.VacuumToroidalValues d)
     (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree)
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (reg : d.ToroidalPowerRegularity) (eq : d.ToroidalEquation)
     {ε : ℝ} (hε : 0 < ε) :
-    ∃ K N : ℝ, 0 < K ∧ 0 < N ∧ ∀ {a U X : ℝ}, 0 < a → 0 ≤ U → 0 ≤ X → d.ToroidalWindowBounds c a U →
+    ∃ K N : ℝ, 0 < K ∧ 0 < N ∧ ∀ {a U X : ℝ}, 0 < a → 0 ≤ U → 0 ≤ X → d.ToroidalWindowBounds c a U g →
       (∀ t ∈ Ioc a (a+1), ∀ j, |deriv (fun s => (s-a)*c.amplitude j s) t| ≤ X) →
       (∀ t ∈ Icc a (a+1), ∀ y ∈ frontier d.conductor5, ‖(t-a) • gradient (d.qInterior t) y‖ ≤ K*U+ε*X) ∧
       ∀ t ∈ Ioc a (a+1), ∀ x ∈ d.conductor5, ‖(t-a) • gradient (d.qInterior t) x‖ ≤ N*(U+X) := by
@@ -110,10 +111,36 @@ theorem PhysicalCavityParametrization.toroidal_wall_and_bulk_feedback {d : Physi
     rw [rg t (Ioc_subset_Icc_self ht) x (subset_closure hx)] at h
     exact h.trans (by nlinarith only [mul_le_mul_of_nonneg_left (le_mul_of_one_le_left hX hL) hJ.le])
 
+/-- Oriented wall curves provide the physical signed rotational flux in this estimate. -/
+theorem PhysicalCavityParametrization.toroidal_wall_and_bulk_feedback {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (reg : d.ToroidalPowerRegularity) (eq : d.ToroidalEquation)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ K N : ℝ, 0 < K ∧ 0 < N ∧ ∀ {a U X : ℝ}, 0 < a → 0 ≤ U → 0 ≤ X → d.ToroidalWindowBounds c a U →
+      (∀ t ∈ Ioc a (a+1), ∀ j, |deriv (fun s => (s-a)*c.amplitude j s) t| ≤ X) →
+      (∀ t ∈ Icc a (a+1), ∀ y ∈ frontier d.conductor5, ‖(t-a) • gradient (d.qInterior t) y‖ ≤ K*U+ε*X) ∧
+      ∀ t ∈ Ioc a (a+1), ∀ x ∈ d.conductor5, ‖(t-a) • gradient (d.qInterior t) x‖ ≤ N*(U+X) :=
+  P.sections.toroidal_wall_and_bulk_feedback (fun t j => c.boundaryFlux j (d.sourceFlux t)) vac htr hm hc reg eq hε
+
 /-- Cutting off the physical solution by elapsed time gives zero initial
 data. Lifting the actual wall values and applying the collar estimate
 bounds the toroidal wall gradient with any prescribed positive coefficient
 in front of the cutoff circulation derivatives. -/
+theorem PhysicalCavitySections.toroidal_wall_feedback {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (g : ℝ → Fin c.count → ℝ) (vac : c.VacuumToroidalValues d)
+    (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (reg : d.ToroidalPowerRegularity) (eq : d.ToroidalEquation)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : ℝ, 0 < K ∧ ∀ {a U X : ℝ}, 0 < a → 0 ≤ U → 0 ≤ X → d.ToroidalWindowBounds c a U g →
+      (∀ t ∈ Ioc a (a+1), ∀ j, |deriv (fun s => (s-a)*c.amplitude j s) t| ≤ X) →
+      ∀ t ∈ Icc a (a+1), ∀ y ∈ frontier d.conductor5, ‖(t-a) • gradient (d.qInterior t) y‖ ≤ K*U+ε*X := by
+  obtain ⟨K,N,hK,_,est⟩ := P.toroidal_wall_and_bulk_feedback g vac htr hm hc reg eq hε
+  refine ⟨K,hK,?_⟩
+  intro a U X ha hU hX data rate
+  exact (est ha hU hX data rate).1
+
+/-- Oriented wall curves provide the physical signed rotational flux in this estimate. -/
 theorem PhysicalCavityParametrization.toroidal_wall_feedback {d : PhysicalData} {geo : Geometry d.conductor}
     {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
     (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree)
@@ -121,10 +148,7 @@ theorem PhysicalCavityParametrization.toroidal_wall_feedback {d : PhysicalData} 
     {ε : ℝ} (hε : 0 < ε) :
     ∃ K : ℝ, 0 < K ∧ ∀ {a U X : ℝ}, 0 < a → 0 ≤ U → 0 ≤ X → d.ToroidalWindowBounds c a U →
       (∀ t ∈ Ioc a (a+1), ∀ j, |deriv (fun s => (s-a)*c.amplitude j s) t| ≤ X) →
-      ∀ t ∈ Icc a (a+1), ∀ y ∈ frontier d.conductor5, ‖(t-a) • gradient (d.qInterior t) y‖ ≤ K*U+ε*X := by
-  obtain ⟨K,N,hK,_,est⟩ := P.toroidal_wall_and_bulk_feedback vac htr hm hc reg eq hε
-  refine ⟨K,hK,?_⟩
-  intro a U X ha hU hX data rate
-  exact (est ha hU hX data rate).1
+      ∀ t ∈ Icc a (a+1), ∀ y ∈ frontier d.conductor5, ‖(t-a) • gradient (d.qInterior t) y‖ ≤ K*U+ε*X :=
+  P.sections.toroidal_wall_feedback (fun t j => c.boundaryFlux j (d.sourceFlux t)) vac htr hm hc reg eq hε
 
 end Cowling

@@ -34,19 +34,19 @@ theorem bounded_half_feedback {ι : Type*} {f : ι → ℝ} {A : ℝ} (hA : 0 �
 /-- The physical cavity ODEs absorb the circulation derivatives in the
 parabolic wall estimate. Only the four measured field and source bounds
 on the window enter the resulting wall-gradient and node-rate bounds. -/
-theorem PhysicalCavityParametrization.toroidal_window_wall_and_nodes {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d) (law : c.FaradayEquation d)
+theorem PhysicalCavitySections.toroidal_window_wall_and_nodes {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (g : ℝ → Fin c.count → ℝ) (vac : c.VacuumToroidalValues d) (odeBound : d.CavityRateEstimate c g)
     (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree)
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (reg : d.ToroidalPowerRegularity) (eq : d.ToroidalEquation) :
-    ∃ K : ℝ, 0 < K ∧ ∀ {a U : ℝ}, 0 < a → 0 ≤ U → d.ToroidalWindowBounds c a U →
+    ∃ K : ℝ, 0 < K ∧ ∀ {a U : ℝ}, 0 < a → 0 ≤ U → d.ToroidalWindowBounds c a U g →
       ∀ t ∈ Icc a (a+1), (∀ y ∈ frontier d.conductor5, ‖(t-a) • gradient (d.qInterior t) y‖ ≤ K*U) ∧
         ∀ j, |(t-a)*deriv (c.amplitude j) t| ≤ K*U := by
-  obtain ⟨D,hD,ode⟩ := P.cavity_derivative_wall_bound law hc reg
+  obtain ⟨D,hD,ode⟩ := odeBound
   have hd : 0 < D := zero_lt_one.trans_le hD
   let ε := (2*D)⁻¹
   have he : 0 < ε := inv_pos.mpr (mul_pos (by norm_num) hd)
   have coeff : D*ε = 1/2 := by dsimp only [ε]; field_simp [hd.ne']
-  obtain ⟨M,hM,grad⟩ := P.toroidal_wall_feedback vac htr hm hc reg eq he
+  obtain ⟨M,hM,grad⟩ := P.toroidal_wall_feedback g vac htr hm hc reg eq he
   let A := 1+D*(M+2)
   have hA : 0 < A := by dsimp only [A]; positivity
   let K := max (M+ε*(2*A)) (2*A+1)
@@ -63,7 +63,7 @@ theorem PhysicalCavityParametrization.toroidal_window_wall_and_nodes {d : Physic
   have hb : ∃ B, ∀ z, f z ≤ B := ⟨∑ j, |C j|,fun z => ((bound _ z.1 z.1.property).trans (le_abs_self _)).trans
     (Finset.single_le_sum (fun i _ => abs_nonneg (C i)) (Finset.mem_univ z.2))⟩
   have dn (t) (ht : t ∈ I) (j) : deriv (node j) t = c.amplitude j t+(t-a)*deriv (c.amplitude j) t := by
-    have hd' := ((law.2 j t (ha.trans_le ht.1)).1).hasDerivAt
+    have hd' := (P.amplitude_time_c1 vac htr hm reg j (ha.trans_le ht.1)).differentiableAt_one.hasDerivAt
     simpa only [node,Pi.mul_def,one_mul] using (((hasDerivAt_id' t).sub_const a).mul hd').deriv
   have scale {t} (ht : t ∈ I) {v : ℝ} (hv : |v| ≤ U) : |(t-a)*v| ≤ U := by
     rw [abs_mul,abs_of_nonneg (sub_nonneg.mpr ht.1)]
@@ -91,5 +91,15 @@ theorem PhysicalCavityParametrization.toroidal_window_wall_and_nodes {d : Physic
   rw [show (t-a)*deriv (c.amplitude j) t = deriv (node j) t-c.amplitude j t by rw [dn t ht j]; ring]
   exact (abs_sub ..).trans ((add_le_add nd (data.amplitude t ht j)).trans
     ((show 2*(A*U)+U = (2*A+1)*U by ring).le.trans (mul_le_mul_of_nonneg_right (le_max_right ..) hU)))
+
+/-- Oriented wall curves provide the physical signed rotational flux in this estimate. -/
+theorem PhysicalCavityParametrization.toroidal_window_wall_and_nodes {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d) (law : c.FaradayEquation d)
+    (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (reg : d.ToroidalPowerRegularity) (eq : d.ToroidalEquation) :
+    ∃ K : ℝ, 0 < K ∧ ∀ {a U : ℝ}, 0 < a → 0 ≤ U → d.ToroidalWindowBounds c a U →
+      ∀ t ∈ Icc a (a+1), (∀ y ∈ frontier d.conductor5, ‖(t-a) • gradient (d.qInterior t) y‖ ≤ K*U) ∧
+        ∀ j, |(t-a)*deriv (c.amplitude j) t| ≤ K*U :=
+  P.sections.toroidal_window_wall_and_nodes (fun t j => c.boundaryFlux j (d.sourceFlux t)) vac (P.cavity_derivative_wall_bound law hc reg) htr hm hc reg eq
 
 end Cowling
