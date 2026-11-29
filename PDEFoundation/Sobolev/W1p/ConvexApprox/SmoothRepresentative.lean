@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.Measure.Jensen
@@ -442,7 +443,7 @@ theorem contDiff_convexApproxSmoothRepresentative
     positivity
   have huIndicator :
       MemLp (Set.indicator U u) p volume := by
-    rw [memLp_indicator_iff_restrict hU]
+    rw [memLp_indicator_iff_restrict hU.nullMeasurableSet]
     exact hu
   have huLocallyIntegrable :
       LocallyIntegrable (Set.indicator U u) volume :=
@@ -734,7 +735,7 @@ theorem eLpNorm_convexApproxSmoothing_le
     positivity
   have huIndicator :
       MemLp (Set.indicator U u) p volume := by
-    rw [memLp_indicator_iff_restrict hUMeas]
+    rw [memLp_indicator_iff_restrict hUMeas.nullMeasurableSet]
     exact hu
   have hconv :
       eLpNorm g p volume ≤
@@ -779,7 +780,7 @@ theorem eLpNorm_convexApproxSmoothing_le
         ENNReal.ofReal (((1 - ε) ^ d)⁻¹) ^
             (1 / p).toReal *
           eLpNorm u p (volume.restrict U) := by
-      rw [eLpNorm_indicator_eq_eLpNorm_restrict hUMeas]
+      rw [eLpNorm_indicator_eq_eLpNorm_restrict hUMeas.nullMeasurableSet]
 
 theorem aestronglyMeasurable_convexApproxSmoothing
     {d : ℕ} {U : Set (Vec d)}
@@ -814,7 +815,7 @@ theorem aestronglyMeasurable_convexApproxSmoothing
     positivity
   have huIndicator :
       MemLp (Set.indicator U u) p volume := by
-    rw [memLp_indicator_iff_restrict hUMeas]
+    rw [memLp_indicator_iff_restrict hUMeas.nullMeasurableSet]
     exact hu
   have hgContinuous : Continuous g := by
     dsimp only [g]
@@ -907,11 +908,11 @@ theorem convexApproxSmoothing_sub_ae_eq
         hρ.compactSupport hεr
   have huIndicator :
       MemLp (Set.indicator U u) p volume := by
-    rw [memLp_indicator_iff_restrict hUMeas]
+    rw [memLp_indicator_iff_restrict hUMeas.nullMeasurableSet]
     exact hu
   have hvIndicator :
       MemLp (Set.indicator U v) p volume := by
-    rw [memLp_indicator_iff_restrict hUMeas]
+    rw [memLp_indicator_iff_restrict hUMeas.nullMeasurableSet]
     exact hv
   have huLocallyIntegrable :
       LocallyIntegrable (Set.indicator U u) volume :=

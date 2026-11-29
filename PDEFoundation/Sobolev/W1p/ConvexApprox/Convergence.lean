@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.Sobolev.W1p.ConvexApprox.PointwiseBounds
@@ -138,7 +139,7 @@ theorem
         symm
         simpa only [μ, g, volumeOn] using
           (eLpNorm_indicator_eq_eLpNorm_restrict
-            (μ := volume) (p := p) (f := f n) hUMeas)
+            (μ := volume) (p := p) (f := f n) hUMeas.nullMeasurableSet)
       _ ≤
           ENNReal.ofReal δ *
             volume U ^ (1 / p.toReal) :=

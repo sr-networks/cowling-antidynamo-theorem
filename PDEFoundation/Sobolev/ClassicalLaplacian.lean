@@ -1,4 +1,7 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 public import PDEFoundation.Sobolev.ClassicalGradient
 public import Mathlib.Analysis.Calculus.ContDiff.Operations

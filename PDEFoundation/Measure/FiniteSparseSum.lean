@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.Geometry.DyadicBox
@@ -51,7 +52,7 @@ theorem memLp_finiteSparseSum (I : Box (Fin d))
   apply memLp_finsetSum
   intro q hq
   apply memLp_indicator_const
-  · exact measurableSet_dyadicDescendant I q
+  · exact (measurableSet_dyadicDescendant I q).nullMeasurableSet
   · right
     rw [Measure.restrict_apply (measurableSet_dyadicDescendant I q)]
     exact ((measure_mono Set.inter_subset_left).trans_lt

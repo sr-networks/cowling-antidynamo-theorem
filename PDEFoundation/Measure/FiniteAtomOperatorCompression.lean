@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.Measure.FiniteAtomAverageLp
@@ -33,7 +34,7 @@ element. -/
 def finiteAtomBasis (μ : Measure α) [IsFiniteMeasure μ]
     (E : ι → Set α) (hE : ∀ i, MeasurableSet (E i)) (i : ι) :
     Lp ℝ 2 μ :=
-  (memLp_indicator_const 2 (hE i) (1 : ℝ)
+  (memLp_indicator_const 2 (hE i).nullMeasurableSet (1 : ℝ)
     (Or.inr (measure_lt_top μ (E i)).ne)).toLp
       ((E i).indicator fun _ => (1 : ℝ))
 

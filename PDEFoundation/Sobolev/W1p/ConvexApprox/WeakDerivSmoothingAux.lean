@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.Sobolev.W1p.ConvexApprox.SmoothRepresentative
@@ -304,7 +305,7 @@ private theorem quasiMeasurePreserving_convexApproxSample_prod
     {d : ℕ} {U : Set (Vec d)}
     {ρ : Vec d → ℝ} (x0 : Vec d)
     (r ε : ℝ) (hε1 : ε < 1) :
-    MeasureTheory.Measure.QuasiMeasurePreserving
+    MeasureTheory.QuasiMeasurePreserving
       (fun p : Vec d × Vec d =>
         convexApproxSample x0 p.2 r ε p.1)
       ((MeasureTheory.volume.restrict U).prod
@@ -323,7 +324,7 @@ private theorem quasiMeasurePreserving_convexApproxSample_prod
       dsimp only [a]
       linarith
     have hsmul :
-        MeasureTheory.Measure.QuasiMeasurePreserving
+        MeasureTheory.QuasiMeasurePreserving
           (fun x : Vec d => a • x)
           MeasureTheory.volume MeasureTheory.volume :=
       MeasureTheory.Measure.quasiMeasurePreserving_smul
@@ -335,7 +336,7 @@ private theorem quasiMeasurePreserving_convexApproxSample_prod
       MeasureTheory.measurePreserving_add_right
         MeasureTheory.volume b
     have hsample :
-        MeasureTheory.Measure.QuasiMeasurePreserving
+        MeasureTheory.QuasiMeasurePreserving
           (convexApproxSample x0 z r ε)
           MeasureTheory.volume MeasureTheory.volume := by
       have h := hadd.quasiMeasurePreserving.comp hsmul

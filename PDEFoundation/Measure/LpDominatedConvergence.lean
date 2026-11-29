@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import Mathlib.MeasureTheory.Function.UniformIntegrable
@@ -38,8 +39,8 @@ theorem unifIntegrable_of_ae_norm_le
   obtain ⟨δ, hδ, hsmall⟩ :=
     hboundMem.eLpNorm_indicator_le hp hpTop hε
   refine ⟨δ, hδ, fun i s hs hμs => ?_⟩
-  rw [← eLpNorm_indicator_eq_eLpNorm_restrict hs]
-  refine (eLpNorm_mono_ae ((hF i).indicator hs) ?_).trans (hsmall s hs hμs)
+  rw [← eLpNorm_indicator_eq_eLpNorm_restrict hs.nullMeasurableSet]
+  refine (eLpNorm_mono_ae ((hF i).indicator hs) ?_).trans (hsmall s hs.nullMeasurableSet hμs)
   filter_upwards [hbound i] with x hx
   by_cases hxs : x ∈ s
   · simp only [Set.indicator_of_mem hxs]

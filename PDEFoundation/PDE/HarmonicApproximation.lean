@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.PDE.HarmonicSmoothing
@@ -150,7 +151,7 @@ theorem euclideanCoordLaplacian_convexApproxSmoothRepresentative_eq_zero
     hasCompactSupport_scaledConvexApproxKernel hρ.compactSupport (mul_pos hε hr)
   have hK : ContDiff ℝ (⊤ : ℕ∞) K := contDiff_scaledConvexApproxKernel hρ _
   have hui : MemLp (Set.indicator U u.toFun) 2 volume := by
-    rw [memLp_indicator_iff_restrict hU.measurableSet]
+    rw [memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet]
     exact u.memL2
   have hconv : ContDiff ℝ (⊤ : ℕ∞)
       (K ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] Set.indicator U u.toFun) :=

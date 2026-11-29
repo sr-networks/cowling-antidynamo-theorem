@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.Ambient.MatrixPerturbation
@@ -40,7 +41,7 @@ theorem memLp_indicator_matrix_sub_identity_entry {d : ℕ}
     (i j : Fin d) (p : ENNReal) :
     MemLp (U.indicator (fun x => (a x - 1) i j)) p volume := by
   let : IsFiniteMeasure (volumeOn U) := isFiniteMeasure_restrict.mpr hUtop
-  rw [memLp_indicator_iff_restrict hU]
+  rw [memLp_indicator_iff_restrict hU.nullMeasurableSet]
   apply MemLp.of_bound ((ha i j).aestronglyMeasurable.sub aestronglyMeasurable_const) delta
   filter_upwards [hclose] with x hx
   exact hx.abs_entry_sub_le i j

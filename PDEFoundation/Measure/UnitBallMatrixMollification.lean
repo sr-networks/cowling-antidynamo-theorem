@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.Measure.MatrixPerturbationConvolution
@@ -37,7 +38,7 @@ theorem contDiff_unitBallMatrixMollification_entry
   have hind := memLp_indicator_matrix_sub_identity_entry hU hUtop a hdelta
     ha hclose i j 2
   have hraw : MemLp (fun x => (a x - 1) i j) 2 (volumeOn U) := by
-    rwa [memLp_indicator_iff_restrict hU] at hind
+    rwa [memLp_indicator_iff_restrict hU.nullMeasurableSet] at hind
   have hsmooth := contDiff_unitBallScalarMollification hd (by norm_num)
     (fun x => (a x - 1) i j) hraw n
   simpa only [unitBallMatrixMollification, Matrix.add_apply, Matrix.one_apply,
@@ -106,7 +107,7 @@ theorem tendsto_eLpNorm_unitBallMatrixMollification_entry_sub
   have hind := memLp_indicator_matrix_sub_identity_entry hU hUtop a hdelta
     ha hclose i j 2
   have hraw : MemLp (fun x => (a x - 1) i j) 2 (volumeOn U) := by
-    rwa [memLp_indicator_iff_restrict hU] at hind
+    rwa [memLp_indicator_iff_restrict hU.nullMeasurableSet] at hind
   have hlim := tendsto_eLpNorm_unitBallScalarMollification_sub hd
     (by norm_num) (by norm_num) (fun x => (a x - 1) i j) hraw
   have hfunctions :

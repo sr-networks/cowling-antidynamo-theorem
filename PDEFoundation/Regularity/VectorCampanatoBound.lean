@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.Regularity.VectorCampanatoRepresentative
@@ -84,7 +85,7 @@ theorem vectorCampanatoRepresentative_pointwise_le_of_vectorBallEnergy
     have hi : (fun y => ge y i) = U.indicator (fun y => g y i) := by
       funext y
       by_cases hy : y ∈ U <;> simp [ge, hy]
-    rw [hi, memLp_indicator_iff_restrict hUmeas]
+    rw [hi, memLp_indicator_iff_restrict hUmeas.nullMeasurableSet]
     exact hg i
   have hgeLoc (i : Fin d) : LocallyIntegrable (fun y => ge y i) volume :=
     (hgeL2 i).locallyIntegrable (by norm_num)

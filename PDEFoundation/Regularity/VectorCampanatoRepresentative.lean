@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.Regularity.VectorBallCampanato
@@ -101,7 +102,7 @@ theorem exists_vectorCampanatoRepresentative_of_vectorBallScale
     have hi : (fun x => ge x i) = U.indicator (fun x => g x i) := by
       funext x
       by_cases hx : x ∈ U <;> simp [ge, hx]
-    rw [hi, memLp_indicator_iff_restrict hUmeas]
+    rw [hi, memLp_indicator_iff_restrict hUmeas.nullMeasurableSet]
     exact hg i
   have hgeLoc (i : Fin d) : LocallyIntegrable (fun x => ge x i) volume :=
     (hgeL2 i).locallyIntegrable (by norm_num)

@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.Sobolev.H1.ZeroBoundary
@@ -49,7 +50,7 @@ theorem memL2On_indicator_of_subset {U V : Set (Vec d)}
     (hV : MeasurableSet V) (hVU : V ⊆ U)
     {u : Vec d → ℝ} (hu : MemL2On V u) :
     MemL2On U (Set.indicator V u) := by
-  refine (memLp_indicator_iff_restrict hV).2 ?_
+  refine (memLp_indicator_iff_restrict hV.nullMeasurableSet).2 ?_
   rw [restrict_restrict_of_subset hV hVU]
   exact hu
 
@@ -290,7 +291,7 @@ noncomputable def zeroExtend {U V : Set (Vec d)} (hU : IsOpen U) (hV : IsOpen V)
         · simp [zeroExtendToH1_toFun, Set.indicator_of_mem hx]
         · simp [zeroExtendToH1_toFun, Set.indicator_of_notMem hx,
             approx_eq_zero_off u n hx]
-      rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hV.measurableSet,
+      rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hV.measurableSet.nullMeasurableSet,
         restrict_restrict_of_subset hV.measurableSet hVU]
     rw [hfun]
     exact u.tendsto_approx
@@ -315,7 +316,7 @@ noncomputable def zeroExtend {U V : Set (Vec d)} (hU : IsOpen U) (hV : IsOpen V)
         · simp [zeroExtendToH1_grad, Set.indicator_of_mem hx]
         · simp [zeroExtendToH1_grad, Set.indicator_of_notMem hx,
             approx_fderiv_eq_zero_off u n hx i]
-      rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hV.measurableSet,
+      rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hV.measurableSet.nullMeasurableSet,
         restrict_restrict_of_subset hV.measurableSet hVU]
     rw [hfun]
     exact u.tendsto_approx_grad i

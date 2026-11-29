@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.Geometry.EuclideanBall.Basic
@@ -23,7 +24,7 @@ theorem contDiff_vecNormSq {d : ℕ} :
     ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec d => vecNormSq x) := by
   unfold vecNormSq vecDot
   exact ContDiff.sum (s := Finset.univ) fun i _hi =>
-    (contDiff_apply ℝ ℝ i).mul (contDiff_apply ℝ ℝ i)
+    (contDiff_apply ℝ (fun _ : Fin d => ℝ) i).mul (contDiff_apply ℝ (fun _ : Fin d => ℝ) i)
 
 theorem continuous_vecNormSq {d : ℕ} :
     Continuous (fun x : Vec d => vecNormSq x) :=

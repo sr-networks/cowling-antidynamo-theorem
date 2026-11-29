@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.Measure.DisjointSupportLpNorm
@@ -95,7 +96,7 @@ theorem memLp_finiteDisjointAtomSum
   unfold finiteDisjointAtomSum
   simpa only [Finset.sum_apply] using
     (memLp_finsetSum (p := p) Finset.univ fun i _ =>
-      memLp_indicator_const p (hE i) (v i)
+      memLp_indicator_const p (hE i).nullMeasurableSet (v i)
         (Or.inr (measure_lt_top μ (E i)).ne))
 
 /-- The positive power of the finite atom sum's `Lᵖ` seminorm is exactly its

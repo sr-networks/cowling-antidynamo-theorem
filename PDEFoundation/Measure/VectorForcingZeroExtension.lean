@@ -1,3 +1,4 @@
+-- This file was adapted to Lean and mathlib 4.35.0 for the Cowling formalization.
 module
 
 public import PDEFoundation.Measure.ForcingScale
@@ -41,7 +42,7 @@ theorem eLpNorm_vecEuclideanNorm_indicator {d : ℕ}
     eLpNorm (fun x => vecEuclideanNorm (U.indicator F x)) p volume =
       eLpNorm (fun x => vecEuclideanNorm (F x)) p (volumeOn U) := by
   rw [vecEuclideanNorm_indicator]
-  exact eLpNorm_indicator_eq_eLpNorm_restrict hU
+  exact eLpNorm_indicator_eq_eLpNorm_restrict hU.nullMeasurableSet
 
 /-- Actual domain Lp forcing gives global Lp magnitude of the zero extension. -/
 theorem memLp_vecEuclideanNorm_indicator {d : ℕ}
@@ -49,6 +50,6 @@ theorem memLp_vecEuclideanNorm_indicator {d : ℕ}
     (hF : MemLp (fun x => vecEuclideanNorm (F x)) p (volumeOn U)) :
     MemLp (fun x => vecEuclideanNorm (U.indicator F x)) p volume := by
   rw [vecEuclideanNorm_indicator]
-  exact (memLp_indicator_iff_restrict hU).mpr hF
+  exact (memLp_indicator_iff_restrict hU.nullMeasurableSet).mpr hF
 
 end PDE
