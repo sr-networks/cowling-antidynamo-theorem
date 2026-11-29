@@ -72,7 +72,12 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidalFrom_dot_toroidalFrom
 #print axioms Cowling.PhysicalData.poloidalFrom_inner_toroidalFrom
 #print axioms Cowling.PhysicalData.poloidal_laplacian_equation
+#print axioms Cowling.PhysicalData.poloidal_weighted_boundary_flux
 #print axioms Cowling.PhysicalData.scalarEnergy5_nonneg
+#print axioms Cowling.VacuumHarmonicExtension.const_mul
+#print axioms Cowling.VacuumHarmonicExtension.nonneg
+#print axioms Cowling.VacuumHarmonicExtension.sub
+#print axioms Cowling.VacuumHarmonicExtension.unique
 #print axioms Cowling.Weak.DiffusionProfile.measurable_physical
 #print axioms Cowling.Weak.DiffusionProfile.normalized_scale
 #print axioms Cowling.Weak.DiffusionProfile.rotation
@@ -985,13 +990,16 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.axisymmetric_product
 #print axioms Cowling.azimuthal_of_moment
 #print axioms Cowling.bounded_symmetric_vacuum_section
+#print axioms Cowling.bounded_vacuum_minimum
 #print axioms Cowling.cartesian_gradient_continuous
 #print axioms Cowling.cartesian_gradient_dual
 #print axioms Cowling.cartesian_laplacian_congr_near
 #print axioms Cowling.cartesian_laplacian_const_mul
+#print axioms Cowling.cartesian_laplacian_coordinate_square
 #print axioms Cowling.cartesian_laplacian_eq_mathlib
 #print axioms Cowling.cartesian_laplacian_in_basis
 #print axioms Cowling.cartesian_laplacian_isometry
+#print axioms Cowling.cartesian_laplacian_minimum
 #print axioms Cowling.cartesian_laplacian_partial
 #print axioms Cowling.cartesian_laplacian_product
 #print axioms Cowling.cartesian_laplacian_sub
@@ -1056,6 +1064,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.connected_vacuum_truncation
 #print axioms Cowling.contDiff_toroidal_reconstruction
 #print axioms Cowling.continuous_poloidal_reconstruction
+#print axioms Cowling.convex_boundary_tangent
 #print axioms Cowling.curl_poloidal_reconstruction
 #print axioms Cowling.curl_toroidal_reconstruction
 #print axioms Cowling.cylinder_two_norm_sq
@@ -1064,6 +1073,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.cylindrical_domain_volume
 #print axioms Cowling.cylindrical_full_volume
 #print axioms Cowling.cylindrical_probe_partials
+#print axioms Cowling.defining_normal_enters_vacuum
 #print axioms Cowling.differentiableAt_physical_slice
 #print axioms Cowling.electric_poloidal_far_field
 #print axioms Cowling.electric_profile_memLp
@@ -1247,7 +1257,9 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.smooth_cavity_curl_correction
 #print axioms Cowling.smooth_cavity_divergence_correction
 #print axioms Cowling.smooth_cavity_poincare
+#print axioms Cowling.smooth_vacuum_frontier
 #print axioms Cowling.smooth_vacuum_truncation
+#print axioms Cowling.smooth_wall_normal_ray
 #print axioms Cowling.space_slice_jet
 #print axioms Cowling.strong_conclusion_of_uniform_estimates
 #print axioms Cowling.sublevel_derivative_product
@@ -1262,5 +1274,10 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.translated_segment_lintegral
 #print axioms Cowling.truncate_physical_vacuum
 #print axioms Cowling.uniformExpBounds_common_constants
+#print axioms Cowling.vacuumInfinity_bounded
+#print axioms Cowling.vacuum_minimum
 #print axioms Cowling.vacuum_radial_segment
+#print axioms Cowling.vacuum_trace_at_zero_minimum
+#print axioms Cowling.vacuum_unit_trace_nonpos
 #print axioms Cowling.vacuum_wall_neighborhood
+#print axioms Cowling.vacuum_weighted_convex_flux
