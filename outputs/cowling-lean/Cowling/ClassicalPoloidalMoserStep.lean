@@ -1,0 +1,75 @@
+module
+
+public import Cowling.ClassicalDifferentialMoser
+
+@[expose] public section
+noncomputable section
+open Set Filter MeasureTheory
+open scoped Topology ContDiff Classical
+namespace Cowling
+open Weak
+
+/-- These three exterior harmonic functions have, respectively, diffusivity,
+diffusivity times the poloidal current scalar, and the diffusivity-weighted
+regularized test as boundary data on the entire conductor wall. -/
+structure PhysicalData.CurrentDirichletProfiles (d : PhysicalData) (t : ℝ) : Prop where
+  diffusivity : Nonempty (ClassicalDirichletProfile d.conductor5 (d.eta t))
+  current : Nonempty (ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*laplacian (d.wInterior t) x))
+  power : ∀ ε > (0:ℝ), ∀ p ≥ (2:ℝ), Nonempty (ClassicalDirichletProfile d.conductor5
+    (fun x => d.eta t x*moserPower ε p (laplacian (d.wInterior t) x)))
+
+/-- The current has joint first derivatives on positive-time slabs wherever
+the conductor-side potential has the local third derivatives in the hypothesis. -/
+theorem PhysicalData.current_joint_regular (d : PhysicalData) {s : ℝ} (hr : d.CurrentSliceRegularity s)
+    {x : E 5} (hx : x ∈ closure d.conductor5) :
+    ContDiffAt ℝ 1 (fun q : ℝ × E 5 => laplacian (d.wInterior q.1) q.2) (s,x) := by
+  obtain ⟨a,b,ha,hb,h⟩ := hr.joint
+  exact poloidal_laplacian_joint_c1 (h s ⟨ha.le,hb.le⟩ x hx)
+
+/-- The actual poloidal equation and its flux on every wall give all the
+finite-exponent inequalities on every positive-time unit slab, under the stated
+classical regularity and auxiliary Dirichlet solvability assumptions. -/
+theorem PhysicalData.poloidal_current_moser_steps (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
+    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b))
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
+    (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
+    (hr : ∀ s > (0:ℝ), d.CurrentSliceRegularity s) (hprof : ∀ s > (0:ℝ), d.CurrentDirichletProfiles s) :
+    ∃ C : ℝ, 0 < C ∧ ∀ t > (1:ℝ), ∀ ε > (0:ℝ), MoserStepOn d.conductor5 t C
+      (fun q => moserMagnitude ε (laplacian (d.wInterior q.1) q.2)) := by
+  obtain ⟨M,hM,estimate⟩ := d.poloidal_current_caccioppoli geo A hext hc hm htr hi he hv
+  obtain ⟨ho,hb⟩ := d.lifted_conductor_open_bounded geo
+  obtain ⟨C,hC,step⟩ := moser_steps_of_differential_power ho hb geo.liftedBoundary (half_pos hc.eta0_pos) hM.le
+  refine ⟨C,hC,?_⟩
+  intro t ht ε hε
+  let Z (q : ℝ × E 5) := laplacian (d.wInterior q.1) q.2
+  let R (q : ℝ × E 5) := moserMagnitude ε (Z q)
+  have hz (q) (hq : q ∈ Icc (t-1) t ×ˢ closure d.conductor5) : ContDiffAt ℝ 1 Z q :=
+    d.current_joint_regular (hr q.1 (lt_of_lt_of_le (sub_pos.mpr ht) hq.1.1)) hq.2
+  have hp (q) : 0 < (Z q)^2+ε^2 := add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hε)
+  have reg (q) (hq : q ∈ Icc (t-1) t ×ˢ closure d.conductor5) : ContDiffAt ℝ 1 R q := by
+    change ContDiffAt ℝ 1 (fun q => Real.sqrt ((Z q)^2+ε^2)) q
+    exact (((hz _ hq).pow 2).add contDiffAt_const).sqrt (hp q).ne'
+  apply step t R (fun q => Real.sqrt_pos.mpr (hp q)) reg
+  intro p hpp s hs
+  have hsp : 0 < s := (sub_pos.mpr ht).trans hs.1
+  obtain ⟨a,b,ha,hb',joint⟩ := (hr s hsp).joint
+  have dt := (poloidal_power_integral_time_derivative ho hb ha hb' joint
+    ((moser_power_smooth hε p).of_le (by simp) : ContDiff ℝ 1 _)).2.differentiableAt
+  obtain ⟨hη⟩ := (hprof s hsp).diffusivity
+  obtain ⟨hcur⟩ := (hprof s hsp).current
+  obtain ⟨hpow⟩ := (hprof s hsp).power ε hε p hpp
+  have balance := estimate (hr s hsp) hε hpp hη hcur hpow
+  have eq (v : ℝ) (x : E 5) (m : ℝ) : (R (v,x))^m = moserPower ε m (Z (v,x)) := by
+    dsimp only [R,moserMagnitude,moserPower]
+    rw [Real.sqrt_eq_rpow,←Real.rpow_mul (hp _).le]
+    congr 1
+    ring
+  change DifferentiableAt ℝ (fun v => ∫ x in d.conductor5, (R (v,x))^p) s ∧
+    deriv (fun v => ∫ x in d.conductor5, (R (v,x))^p) s+(η₀/2)*(∫ x in d.conductor5,
+      ‖gradient (fun y => (R (s,y))^(p/2)) x‖^2) ≤ M*p^4*(∫ x in d.conductor5, (R (s,x))^p)
+  simp only [eq]
+  exact ⟨dt,balance⟩
+
+end Cowling

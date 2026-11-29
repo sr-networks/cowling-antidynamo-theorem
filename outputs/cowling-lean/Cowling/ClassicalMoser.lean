@@ -266,12 +266,12 @@ theorem cylinder_two_norm_sq {G : Set (E 5)} {t : ℝ} {z : ℝ × E 5 → ℝ}
 /-- The regularized Moser estimates and an exponentially decaying squared
 unit-window integral give pointwise exponential decay all the way to the wall.
 The passage from squared energy to the field divides the exponent by two. -/
-theorem exponential_of_moser_windows {G : Set (E 5)} (hG : IsOpen G) (hb : Bornology.IsBounded G)
-    {z : ℝ × E 5 → ℝ} {C A γ : ℝ} (hC : 0 < C) (hA : 0 ≤ A)
-    (hc : ∀ t ≥ (1:ℝ), ContinuousOn z (Icc (t-1) t ×ˢ closure G))
-    (hsteps : ∀ t ≥ (1:ℝ), ∀ ε > (0:ℝ), MoserStepOn G t C (fun q => moserMagnitude ε (z q)))
+theorem exponential_of_moser_windows_from {G : Set (E 5)} (hG : IsOpen G) (hb : Bornology.IsBounded G)
+    {T : ℝ} (hT : 1 ≤ T) {z : ℝ × E 5 → ℝ} {C A γ : ℝ} (hC : 0 < C) (hA : 0 ≤ A)
+    (hc : ∀ t ≥ T, ContinuousOn z (Icc (t-1) t ×ˢ closure G))
+    (hsteps : ∀ t ≥ T, ∀ ε > (0:ℝ), MoserStepOn G t C (fun q => moserMagnitude ε (z q)))
     (hwin : ∀ s ≥ (0:ℝ), (∫ r in Ioc s (s+1), ∫ y in G, (z (r,y))^2) ≤ A*Real.exp (-γ*s)) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ t ≥ (1:ℝ), ∀ x ∈ closure G, |z (t,x)| ≤ K*Real.exp (-(γ/2)*t) := by
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ t ≥ T, ∀ x ∈ closure G, |z (t,x)| ≤ K*Real.exp (-(γ/2)*t) := by
   obtain ⟨K,hK,hbound⟩ := moser_smoothing_of_regularized_steps C hC
   refine ⟨K*Real.sqrt (A*Real.exp γ),by positivity,?_⟩
   intro t ht x hx
@@ -285,6 +285,16 @@ theorem exponential_of_moser_windows {G : Set (E 5)} (hG : IsOpen G) (hb : Borno
     rw [cylinder_two_norm_sq hm,mul_pow,Real.sq_sqrt (by positivity),sq,←Real.exp_add,mul_assoc,←Real.exp_add]
     exact hi.trans_eq (by congr 2; ring)
   exact h.trans ((mul_le_mul_of_nonneg_left hy hK.le).trans_eq (mul_assoc ..).symm)
+
+/-- If the initial unit window is regular up to time zero, the pointwise decay
+estimate starts at time one. -/
+theorem exponential_of_moser_windows {G : Set (E 5)} (hG : IsOpen G) (hb : Bornology.IsBounded G)
+    {z : ℝ × E 5 → ℝ} {C A γ : ℝ} (hC : 0 < C) (hA : 0 ≤ A)
+    (hc : ∀ t ≥ (1:ℝ), ContinuousOn z (Icc (t-1) t ×ˢ closure G))
+    (hsteps : ∀ t ≥ (1:ℝ), ∀ ε > (0:ℝ), MoserStepOn G t C (fun q => moserMagnitude ε (z q)))
+    (hwin : ∀ s ≥ (0:ℝ), (∫ r in Ioc s (s+1), ∫ y in G, (z (r,y))^2) ≤ A*Real.exp (-γ*s)) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ t ≥ (1:ℝ), ∀ x ∈ closure G, |z (t,x)| ≤ K*Real.exp (-(γ/2)*t) :=
+  exponential_of_moser_windows_from hG hb le_rfl hC hA hc hsteps hwin
 
 /-- For the poloidal Laplacian the verified current estimate furnishes the
 initial window. This leaves the finite-exponent Moser step as a spatial PDE
