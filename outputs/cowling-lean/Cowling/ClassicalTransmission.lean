@@ -11,16 +11,21 @@ open Set Filter MeasureTheory Metric
 open scoped Topology ContDiff NNReal
 namespace Cowling.Weak
 
-/-- A matched classical field has local one-sided continuously differentiable
-extensions that agree with the physical field on both closed sides of a wall. -/
-def MatchedC1 {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
-    (G : Set (E 3)) (b : E 3 → X) : Prop :=
-  ∀ x, ∃ U : Set (E 3), IsOpen U ∧ x ∈ U ∧ ∃ f g : E 3 → X,
-    ContDiffOn ℝ 1 f U ∧ ContDiffOn ℝ 1 g U ∧ EqOn b f (U ∩ closure G) ∧ EqOn b g (U ∩ Gᶜ)
+/-- One-sided spatial extensions agree in value with the field on each closed
+side of the interface and have the specified number of continuous derivatives. -/
+def MatchedSpatialExtensions {n : ℕ} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (k : ℕ∞ω) (G : Set (E n)) (b : E n → X) : Prop :=
+  ∀ x, ∃ U : Set (E n), IsOpen U ∧ x ∈ U ∧ ∃ f g : E n → X,
+    ContDiffOn ℝ k f U ∧ ContDiffOn ℝ k g U ∧ EqOn b f (U ∩ closure G) ∧ EqOn b g (U ∩ Gᶜ)
+
+/-- A matched classical field has continuously differentiable one-sided
+extensions agreeing with the field on each closed side of a wall. -/
+abbrev MatchedC1 {n : ℕ} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (G : Set (E n)) (b : E n → X) := MatchedSpatialExtensions 1 G b
 
 /-- A segment from the closed conductor to its complement contains a point
 where the two traces are prescribed. -/
-theorem segment_hits_interface {G : Set (E 3)} (hG : IsOpen G) {p q : E 3}
+theorem segment_hits_interface {n : ℕ} {G : Set (E n)} (hG : IsOpen G) {p q : E n}
     (hp : p ∈ closure G) (hq : q ∉ G) :
     ∃ z ∈ segment ℝ p q, z ∈ closure G ∧ z ∉ G := by
   by_contra! h
@@ -36,8 +41,8 @@ theorem segment_hits_interface {G : Set (E 3)} (hG : IsOpen G) {p q : E 3}
 
 /-- The common traces imply a local Lipschitz bound even on segments which
 cross the conductor wall more than once. -/
-theorem MatchedC1.locallyLipschitz {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
-    {G : Set (E 3)} {b : E 3 → X} (h : MatchedC1 G b) (hG : IsOpen G) : LocallyLipschitz b := by
+theorem MatchedC1.locallyLipschitz {n : ℕ} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {G : Set (E n)} {b : E n → X} (h : MatchedC1 G b) (hG : IsOpen G) : LocallyLipschitz b := by
   intro x
   obtain ⟨U,hU,hx,f,g,hf,hg,hef,heg⟩ := h x
   obtain ⟨r,hr,hball⟩ := Metric.mem_nhds_iff.mp (hU.mem_nhds hx)
@@ -48,7 +53,7 @@ theorem MatchedC1.locallyLipschitz {X : Type*} [NormedAddCommGroup X] [NormedSpa
   let K := max a c
   have hfK := ha.weaken (le_max_left a c)
   have hgK := hc.weaken (le_max_right a c)
-  have hcross {p q : E 3} (hp : p ∈ S) (hq : q ∈ S) (hpG : p ∈ closure G) (hqG : q ∉ G) :
+  have hcross {p q : E n} (hp : p ∈ S) (hq : q ∈ S) (hpG : p ∈ closure G) (hqG : q ∉ G) :
       dist (b p) (b q) ≤ K*dist p q := by
     obtain ⟨z,hseg,hz,hz'⟩ := segment_hits_interface hG hpG hqG
     have hzS : z ∈ S := (convex_closedBall x (r/2)).segment_subset hp hq hseg
@@ -70,23 +75,24 @@ theorem MatchedC1.locallyLipschitz {X : Type*} [NormedAddCommGroup X] [NormedSpa
 
 /-- A locally Lipschitz scalar obeys integration by parts across the whole
 physical space. Only a neighbourhood of the smooth probe enters the proof. -/
-theorem locally_lipschitz_partial_pair {f : E 3 → ℝ} (hf : LocallyLipschitz f) (i : Fin 3) (p : Test ℝ) :
+theorem locally_lipschitz_partial_pair {n : ℕ} {f : E n → ℝ} (hf : LocallyLipschitz f) (i : Fin n)
+    (p : TestFunction (⊤ : TopologicalSpace.Opens (E n)) ℝ ⊤) :
     Integrable (fun x => spatialPartial i f x*p x) volume ∧
     (∫ x, f x*spatialPartial i p x) = -(∫ x, spatialPartial i f x*p x) := by
   let v := EuclideanSpace.single i (1:ℝ)
   obtain ⟨R,_,hR⟩ := p.hasCompactSupport.isBounded.exists_pos_norm_le
-  let S := closedBall (0 : E 3) (R+1)
+  let S := closedBall (0 : E n) (R+1)
   obtain ⟨K,hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact (s := S) (isCompact_closedBall ..) hf.locallyLipschitzOn
   obtain ⟨F,hF,hs⟩ := hK.extend_real
-  have hloc {x} (hx : x ∈ tsupport (p : E 3 → ℝ)) : f =ᶠ[𝓝 x] F := by
-    have hball : x ∈ ball (0 : E 3) (R+1) := by rw [mem_ball,dist_zero_right]; linarith only [hR x hx]
+  have hloc {x} (hx : x ∈ tsupport (p : E n → ℝ)) : f =ᶠ[𝓝 x] F := by
+    have hball : x ∈ ball (0 : E n) (R+1) := by rw [mem_ball,dist_zero_right]; linarith only [hR x hx]
     filter_upwards [isOpen_ball.mem_nhds hball] with y hy using hs (ball_subset_closedBall hy)
-  have hp₀ (x : E 3) : spatialPartial i f x*p x = spatialPartial i F x*p x := by
-    by_cases hx : x ∈ tsupport (p : E 3 → ℝ)
+  have hp₀ (x : E n) : spatialPartial i f x*p x = spatialPartial i F x*p x := by
+    by_cases hx : x ∈ tsupport (p : E n → ℝ)
     · unfold spatialPartial; rw [(hloc hx).fderiv_eq]
     · rw [image_eq_zero_of_notMem_tsupport hx,mul_zero,mul_zero]
-  have hp₁ (x : E 3) : f x*spatialPartial i p x = F x*spatialPartial i p x := by
-    by_cases hx : x ∈ tsupport (p : E 3 → ℝ)
+  have hp₁ (x : E n) : f x*spatialPartial i p x = F x*spatialPartial i p x := by
+    by_cases hx : x ∈ tsupport (p : E n → ℝ)
     · rw [(hloc hx).eq_of_nhds]
     · simp [spatialPartial,fderiv_of_notMem_tsupport ℝ hx]
   have hpInt := p.continuous.integrable_of_hasCompactSupport (μ := volume) p.hasCompactSupport
@@ -104,7 +110,7 @@ theorem locally_lipschitz_partial_pair {f : E 3 → ℝ} (hf : LocallyLipschitz 
   have heq : (∫ x, lineDeriv ℝ F x v*p x) = ∫ x, spatialPartial i F x*p x :=
     integral_congr_ae ((hF.ae_differentiableAt (μ := volume)).mono (fun x hd => congrArg (fun k : ℝ => k*p x) (hd.lineDeriv_eq_fderiv (v := v))))
   rw [heq] at h
-  have hcomm (x) : F x*spatialPartial i p x = (fderiv ℝ (p : E 3 → ℝ) x) v*F x := mul_comm ..
+  have hcomm (x) : F x*spatialPartial i p x = (fderiv ℝ (p : E n → ℝ) x) v*F x := mul_comm ..
   simp only [hcomm]; linarith only [h]
 
 /-- The classical curl and divergence of a continuous field with matching

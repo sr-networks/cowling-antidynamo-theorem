@@ -10,14 +10,15 @@ open scoped Topology ContDiff
 namespace Cowling.Weak
 
 /-- Every point outside a smooth open conductor is a limit of points of the open vacuum. -/
-theorem geometry_vacuum_closure {G : Set (E 3)} (geo : Geometry G) : closure (closure G)ᶜ = Gᶜ := by
+theorem smooth_boundary_vacuum_closure {n : ℕ} {G : Set (E n)} (ho : IsOpen G)
+    (hw : SmoothBoundary G) : closure (closure G)ᶜ = Gᶜ := by
   rw [closure_compl]
   suffices interior (closure G) = G by rw [this]
-  apply Subset.antisymm _ (geo.isOpen.subset_interior_iff.mpr subset_closure)
+  apply Subset.antisymm _ (ho.subset_interior_iff.mpr subset_closure)
   intro x hx
   by_contra h
-  have hbd : x ∈ frontier G := geo.isOpen.frontier_eq.symm ▸ ⟨interior_subset hx,h⟩
-  obtain ⟨U,hU,hxU,f,hf,hzero,hD,hs⟩ := geo.physicalBoundary x hbd
+  have hbd : x ∈ frontier G := ho.frontier_eq.symm ▸ ⟨interior_subset hx,h⟩
+  obtain ⟨U,hU,hxU,f,hf,hzero,hD,hs⟩ := hw x hbd
   apply hD
   apply IsLocalMax.fderiv_eq_zero
   filter_upwards [hU.mem_nhds hxU,isOpen_interior.mem_nhds hx] with y hy hclos
@@ -26,6 +27,10 @@ theorem geometry_vacuum_closure {G : Set (E 3)} (geo : Geometry G) : closure (cl
   have hn := ((hf.continuousOn y hy).continuousAt (hU.mem_nhds hy)) (isOpen_Ioi.mem_nhds hp)
   obtain ⟨z,⟨hzU,hzpos⟩,hz⟩ := mem_closure_iff_nhds.mp (interior_subset hclos) _ (inter_mem (hU.mem_nhds hy) hn)
   exact (not_lt_of_gt hzpos) ((hs z hzU).mp hz)
+
+/-- The closure of the physical vacuum includes every conductor wall. -/
+theorem geometry_vacuum_closure {G : Set (E 3)} (geo : Geometry G) : closure (closure G)ᶜ = Gᶜ :=
+  smooth_boundary_vacuum_closure geo.isOpen geo.physicalBoundary
 
 /-- A smooth scalar has zero gradient at almost every point of its zero set. -/
 theorem smooth_gradient_zero_on_level (φ : Test ℝ) : ∀ᵐ x ∂volume, φ x = 0 → gradient φ x = 0 := by
