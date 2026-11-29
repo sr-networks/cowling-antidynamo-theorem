@@ -52,9 +52,9 @@ theorem strong_initial_trace_from_exterior {f : ℝ → E 3 → E 3} {R : ℝ} {
 /-- The exterior harmonic falloff for the differentiated potential on
 the initial slab converts classical continuity of the physical field into
 a strong energy trace. The compact ball may enclose arbitrary cavities. -/
-theorem PhysicalCavityParametrization.initial_energy_trace {d : PhysicalData} {geo : Geometry d.conductor}
+theorem PhysicalCavityParametrization.initial_trace_of_energy_regularity {d : PhysicalData} {geo : Geometry d.conductor}
     {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
-    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hr : ∀ t > (0:ℝ), d.PoloidalEnergyRegularity t)
     (h₀ : d.HasFiniteMagneticEnergy 0)
     (hB : ContinuousOn (fun p : ℝ × E 3 => d.magneticField p.1 p.2) (Icc (0:ℝ) 1 ×ˢ univ))
     {K R : ℝ} (hK : 0 ≤ K) (far : ∀ t ∈ Ioo (0:ℝ) 1, ∀ x : E 3, R < ‖x‖ →
@@ -73,11 +73,23 @@ theorem PhysicalCavityParametrization.initial_energy_trace {d : PhysicalData} {g
     hD (fun x => (norm_nonneg _).trans (bound (1/2) ⟨by norm_num,by norm_num⟩ x)) hB
   intro x hx t ht
   obtain ⟨hcl,hcv⟩ := hA x (lt_of_le_of_lt (le_max_left ..) hx)
-  have pol := poloidal_component_faraday d (d.poloidal_joint_off_wall geo hm (hr t ht.1) (fun h => hcl (frontier_subset_closure h)))
+  have pol := poloidal_component_faraday d (d.poloidal_joint_off_wall_of_energy_regularity geo hm (hr t ht.1) (fun h => hcl (frontier_subset_closure h)))
   have tor := ordinary_toroidal_time_derivative d geo c vac ht.1 hcl hcv
-  have reg := d.matched_potential_time_c1 geo hm htr (hr t ht.1)
+  have reg := d.matched_time_derivative_of_energy_regularity geo hm htr (hr t ht.1)
   refine ⟨_,pol.add tor,?_⟩
   simpa only [PhysicalData.poloidalElectric,curl_toroidal_reconstruction (reg.differentiable (by decide) _),add_zero,outer,ite_eq_left hx,wt]
     using bound t ht x
+
+/-- The local current regularity supplies the one-sided energy regularity. -/
+theorem PhysicalCavityParametrization.initial_energy_trace {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t)
+    (h₀ : d.HasFiniteMagneticEnergy 0)
+    (hB : ContinuousOn (fun p : ℝ × E 3 => d.magneticField p.1 p.2) (Icc (0:ℝ) 1 ×ˢ univ))
+    {K R : ℝ} (hK : 0 ≤ K) (far : ∀ t ∈ Ioo (0:ℝ) 1, ∀ x : E 3, R < ‖x‖ →
+      |deriv (fun r => d.w r (liftPhysical x)) t| ≤ K/(1+‖x‖)^3 ∧
+      ‖gradient (fun y => deriv (fun r => d.w r y) t) (liftPhysical x)‖ ≤ K/(1+‖x‖)^4) :
+    ContinuousWithinAt d.magneticTrajectory (Ici 0) 0 :=
+  P.initial_trace_of_energy_regularity vac hm htr (fun t ht => (hr t ht).energy) h₀ hB hK far
 
 end Cowling

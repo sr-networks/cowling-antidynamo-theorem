@@ -13,10 +13,10 @@ open Weak
 /-- The physical time derivative is continuous on positive compact slabs,
 including both traces at every interface. One-sided spatial derivatives of
 the magnetic field may differ there. -/
-theorem PhysicalCavityParametrization.magnetic_field_and_derivative_continuous_slab {d : PhysicalData} {geo : Geometry d.conductor}
+theorem PhysicalCavityParametrization.magnetic_continuity_of_energy_regularity {d : PhysicalData} {geo : Geometry d.conductor}
     {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity)
-    (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) (reg : d.ToroidalPowerRegularity)
+    (hr : ∀ t > (0:ℝ), d.PoloidalEnergyRegularity t) (reg : d.ToroidalPowerRegularity)
     {s b : ℝ} (hs : 0 < s) :
     ContinuousOn (fun p : ℝ × E 3 => (d.magneticField p.1 p.2,deriv (fun t => d.magneticField t p.2) p.1)) (Icc s b ×ˢ univ) := by
   let D := d.conductor
@@ -31,8 +31,7 @@ theorem PhysicalCavityParametrization.magnetic_field_and_derivative_continuous_s
     intro p hp
     have ht := hs.trans_le hp.1.1
     have hy := lift hp.2
-    obtain ⟨u,v,hu,hv,H⟩ := (hr _ ht).joint
-    have pol := joint_poloidal_c1 (W := fun m => d.wInterior m.1 m.2) ((H _ ⟨hu.le,hv.le⟩ _ hy).of_le (by decide))
+    have pol := joint_poloidal_c1 (W := fun m => d.wInterior m.1 m.2) ((hr _ ht).interior _ hy)
     have tor : ContDiffAt ℝ 1 (fun m : ℝ × E 3 => PhysicalData.toroidalFrom (d.qInterior m.1) m.2) p := by
       simp only [toroidal_reconstruction_generator]
       have scalar : ContDiffAt ℝ 1 (fun m : ℝ × E 3 => d.qInterior m.1 (liftPhysical m.2)) p :=
@@ -50,7 +49,7 @@ theorem PhysicalCavityParametrization.magnetic_field_and_derivative_continuous_s
       have H := hp.2
       change p.2 ∈ closure (closure d.conductor)ᶜ at H
       rwa [geometry_vacuum_closure geo] at H
-    obtain ⟨u,hu,a⟩ := d.vacuum_poloidal_joint_extension geo htr (hr _ ht) hx
+    obtain ⟨u,hu,a⟩ := d.vacuum_joint_extension_of_energy_regularity geo htr (hr _ ht) hx
     obtain ⟨v,hv,b⟩ := P.vacuum_toroidal_joint_extension vac hm htr reg ht hx
     apply (field_and_time_derivative_continuous_on_side (B := B) (S := V) hp.2 (hu.add hv) (space _ ht) ?_).mono
       (prod_mono (subset_univ _) Subset.rfl)
@@ -62,12 +61,21 @@ theorem PhysicalCavityParametrization.magnetic_field_and_derivative_continuous_s
   · exact Or.inl ⟨hp.1,hx⟩
   · exact Or.inr ⟨hp.1,subset_closure hx⟩
 
-/-- Joint right continuity at the initial slice joins the positive-time
-field to its classical initial values on the whole first time slab. -/
-theorem PhysicalCavityParametrization.field_continuous_on_initial_slab {d : PhysicalData} {geo : Geometry d.conductor}
+/-- The local current regularity supplies the one-sided energy regularity. -/
+theorem PhysicalCavityParametrization.magnetic_field_and_derivative_continuous_slab {d : PhysicalData} {geo : Geometry d.conductor}
     {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity)
     (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) (reg : d.ToroidalPowerRegularity)
+    {s b : ℝ} (hs : 0 < s) :
+    ContinuousOn (fun p : ℝ × E 3 => (d.magneticField p.1 p.2,deriv (fun t => d.magneticField t p.2) p.1)) (Icc s b ×ˢ univ) :=
+  P.magnetic_continuity_of_energy_regularity vac hm htr (fun t ht => (hr t ht).energy) reg hs
+
+/-- Joint right continuity at the initial slice joins the positive-time
+field to its classical initial values on the whole first time slab. -/
+theorem PhysicalCavityParametrization.initial_continuity_of_energy_regularity {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity)
+    (hr : ∀ t > (0:ℝ), d.PoloidalEnergyRegularity t) (reg : d.ToroidalPowerRegularity)
     (h₀ : ∀ x : E 3, ContinuousWithinAt (fun p : ℝ × E 3 => d.magneticField p.1 p.2)
       (Ici (0:ℝ) ×ˢ univ) (0,x)) :
     ContinuousOn (fun p : ℝ × E 3 => d.magneticField p.1 p.2) (Icc (0:ℝ) 1 ×ˢ univ) := by
@@ -75,21 +83,40 @@ theorem PhysicalCavityParametrization.field_continuous_on_initial_slab {d : Phys
   rcases eq_or_lt_of_le hp.1.1 with rfl|ht
   · exact (h₀ x).mono (prod_mono (fun _ h => h.1) Subset.rfl)
   have hsmall := half_pos ht
-  have H := (P.magnetic_field_and_derivative_continuous_slab vac hm htr hr reg (b := t+1) hsmall).fst
+  have H := (P.magnetic_continuity_of_energy_regularity vac hm htr hr reg (b := t+1) hsmall).fst
   have inter : (Icc (t/2) (t+1) ×ˢ (univ : Set (E 3))) ∈ 𝓝 (t,x) :=
     prod_mem_nhds (Icc_mem_nhds (by linarith) (by linarith)) univ_mem
   exact (H.continuousAt inter).continuousWithinAt
 
+/-- The local current regularity supplies the one-sided energy regularity. -/
+theorem PhysicalCavityParametrization.field_continuous_on_initial_slab {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity)
+    (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) (reg : d.ToroidalPowerRegularity)
+    (h₀ : ∀ x : E 3, ContinuousWithinAt (fun p : ℝ × E 3 => d.magneticField p.1 p.2)
+      (Ici (0:ℝ) ×ˢ univ) (0,x)) :
+    ContinuousOn (fun p : ℝ × E 3 => d.magneticField p.1 p.2) (Icc (0:ℝ) 1 ×ˢ univ) :=
+  P.initial_continuity_of_energy_regularity vac hm htr (fun t ht => (hr t ht).energy) reg h₀
+
 /-- On each compact positive time interval a common bound on the magnetic
 time derivative over each physical ball follows from the scalar profiles. -/
+theorem PhysicalCavityParametrization.magnetic_time_bound_of_energy_regularity {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity)
+    (hr : ∀ t > (0:ℝ), d.PoloidalEnergyRegularity t) (reg : d.ToroidalPowerRegularity)
+    {s b : ℝ} (hs : 0 < s) (R : ℝ) : ∃ C : ℝ, ∀ t ∈ Ioo s b, ∀ x : E 3, ‖x‖ ≤ R →
+    ‖deriv (fun r => d.magneticField r x) t‖ ≤ C := by
+  obtain ⟨C,H⟩ := (isCompact_Icc.prod (isCompact_closedBall (0:E 3) R)).exists_bound_of_continuousOn
+    ((P.magnetic_continuity_of_energy_regularity vac hm htr hr reg (b := b) hs).snd.mono (prod_mono Subset.rfl (subset_univ _)))
+  exact ⟨C,fun t ht x hx => H (t,x) ⟨⟨ht.1.le,ht.2.le⟩,mem_closedBall_zero_iff.mpr hx⟩⟩
+
+/-- The local current regularity supplies the one-sided energy regularity. -/
 theorem PhysicalCavityParametrization.magnetic_time_bound {d : PhysicalData} {geo : Geometry d.conductor}
     {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity)
     (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) (reg : d.ToroidalPowerRegularity)
     {s b : ℝ} (hs : 0 < s) (R : ℝ) : ∃ C : ℝ, ∀ t ∈ Ioo s b, ∀ x : E 3, ‖x‖ ≤ R →
-    ‖deriv (fun r => d.magneticField r x) t‖ ≤ C := by
-  obtain ⟨C,H⟩ := (isCompact_Icc.prod (isCompact_closedBall (0:E 3) R)).exists_bound_of_continuousOn
-    ((P.magnetic_field_and_derivative_continuous_slab vac hm htr hr reg (b := b) hs).snd.mono (prod_mono Subset.rfl (subset_univ _)))
-  exact ⟨C,fun t ht x hx => H (t,x) ⟨⟨ht.1.le,ht.2.le⟩,mem_closedBall_zero_iff.mpr hx⟩⟩
+    ‖deriv (fun r => d.magneticField r x) t‖ ≤ C :=
+  P.magnetic_time_bound_of_energy_regularity vac hm htr (fun t ht => (hr t ht).energy) reg hs R
 
 end Cowling

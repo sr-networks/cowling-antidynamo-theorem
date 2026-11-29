@@ -76,6 +76,7 @@ public import Cowling.WeakEnergyTheorem
 public import Cowling.ClassicalMoser
 public import Cowling.ClassicalInterfaceCurrentDecay
 public import Cowling.ClassicalInitialDataTheorem
+public import Cowling.ClassicalEnergyInitialData
 public import Cowling.ClassicalVariationalWallWork
 public import Cowling.ClassicalVariationalCurrentNorms
 public import Cowling.ClassicalDiffusivityFlux

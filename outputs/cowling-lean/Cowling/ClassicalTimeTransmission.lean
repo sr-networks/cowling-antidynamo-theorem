@@ -55,9 +55,9 @@ theorem local_matched_first_derivative {n : ℕ} {G : Set (E n)} (ho : IsOpen G)
 /-- Differentiating the actual matched transmission data gives global
 spatial first-order regularity of the time derivative of the poloidal
 potential on each positive time slice. -/
-theorem PhysicalData.matched_potential_time_c1 (d : PhysicalData) (geo : Geometry d.conductor)
+theorem PhysicalData.matched_time_derivative_of_energy_regularity (d : PhysicalData) (geo : Geometry d.conductor)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity)
-    {t : ℝ} (hr : d.CurrentSliceRegularity t) : ContDiff ℝ 1 (fun y => deriv (fun s => d.w s y) t) := by
+    {t : ℝ} (hr : d.PoloidalEnergyRegularity t) : ContDiff ℝ 1 (fun y => deriv (fun s => d.w s y) t) := by
   let G := d.conductor5
   let W (p : ℝ × E 5) := d.wInterior p.1 p.2
   let u (y : E 5) := deriv (fun s => W (s,y)) t
@@ -69,15 +69,14 @@ theorem PhysicalData.matched_potential_time_c1 (d : PhysicalData) (geo : Geometr
   apply contDiff_iff_contDiffAt.mpr
   intro x
   by_cases hc : x ∈ closure G
-  · obtain ⟨a,b,ha,hb,h⟩ := hr.joint
-    have hw : ContDiffAt ℝ 3 W (t,x) := h t ⟨ha.le,hb.le⟩ x hc
-    have ur : ContDiffAt ℝ 1 u x := (poloidal_time_slice_c2 hw).of_le (by decide)
+  · have hw : ContDiffAt ℝ 2 W (t,x) := hr.interior _ hc
+    have ur : ContDiffAt ℝ 1 u x := (poloidal_mixed_time_space hw).1
     by_cases hi : x ∈ G
     · exact ur.congr_of_eventuallyEq (mem_of_superset (ho.mem_nhds hi) (fun y hy => (inTime y (subset_closure hy)).symm))
     have wall : x ∈ frontier d.conductor5 := by rw [ho.frontier_eq]; exact ⟨hc,hi⟩
-    obtain ⟨V,hV,he⟩ := hr.wall.exterior ⟨x,wall⟩
+    obtain ⟨V,hV,he⟩ := hr.exterior ⟨x,wall⟩
     let v (y : E 5) := deriv (fun s => V (s,y)) t
-    have vr : ContDiffAt ℝ 1 v x := (poloidal_time_slice_c2 hV).of_le (by decide)
+    have vr : ContDiffAt ℝ 1 v x := (poloidal_mixed_time_space hV).1
     have space : ContinuousAt (fun y : E 5 => (t,y)) x := continuousAt_const.prodMk continuousAt_id
     have time (y : E 5) : ContinuousAt (fun s : ℝ => (s,y)) t := continuousAt_id.prodMk continuousAt_const
     have extj := d.poloidal_vacuum_first_jets htr hr.positive (hV.of_le (by decide)) he
@@ -90,8 +89,14 @@ theorem PhysicalData.matched_potential_time_c1 (d : PhysicalData) (geo : Geometr
         (fun _ hz => (hz hy').1)).deriv_eq
     · filter_upwards [space.tendsto.eventually (eventually_eventually_nhds.mpr wallj),
         space.tendsto.eventually (hw.eventually (by decide)),space.tendsto.eventually (hV.eventually (by decide))] with y hy hyI hyE hyΓ
-      exact (matching_wall_time_derivatives (hyI.of_le (by decide)) (hyE.of_le (by decide))
+      exact (matching_wall_time_derivatives hyI hyE
         (((time y).tendsto.eventually hy).mono (fun _ hz => hz hyΓ))).2
-  · exact (poloidal_time_slice_c2 (hr.vacuum x hc)).of_le (by decide)
+  · exact (poloidal_mixed_time_space (hr.vacuum x hc)).1
+
+/-- The local current regularity supplies the one-sided energy regularity. -/
+theorem PhysicalData.matched_potential_time_c1 (d : PhysicalData) (geo : Geometry d.conductor)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity)
+    {t : ℝ} (hr : d.CurrentSliceRegularity t) : ContDiff ℝ 1 (fun y => deriv (fun s => d.w s y) t) :=
+  d.matched_time_derivative_of_energy_regularity geo hm htr hr.energy
 
 end Cowling

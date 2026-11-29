@@ -2,6 +2,7 @@ module
 
 public import Cowling.ClassicalPointwiseTheorem
 public import Cowling.ClassicalScalarEnergy
+public import Cowling.ClassicalEnergyRegularity
 
 @[expose] public section
 noncomputable section
@@ -12,19 +13,25 @@ open Weak
 
 /-- Joint regularity of the one-sided potentials gives the physical
 space-time derivatives at every point away from the interfaces. -/
-theorem PhysicalData.poloidal_joint_off_wall (d : PhysicalData) (geo : Geometry d.conductor)
-    (hm : d.InteriorExtensionsAgree) {t : ℝ} (hr : d.CurrentSliceRegularity t)
+theorem PhysicalData.poloidal_joint_off_wall_of_energy_regularity (d : PhysicalData) (geo : Geometry d.conductor)
+    (hm : d.InteriorExtensionsAgree) {t : ℝ} (hr : d.PoloidalEnergyRegularity t)
     {x : E 3} (hx : x ∉ frontier d.conductor) :
     ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x) := by
   by_cases hg : x ∈ d.conductor
   · have hy := (d.mem_lift_conductor geo x).mpr hg
-    obtain ⟨a,b,ha,hb,h⟩ := hr.joint
-    apply ((h t ⟨ha.le,hb.le⟩ _ (subset_closure hy)).of_le (show (2 : WithTop ℕ∞) ≤ 3 by decide)).congr_of_eventuallyEq
+    apply (hr.interior _ (subset_closure hy)).congr_of_eventuallyEq
     have N := (isOpen_Ioi.prod (d.lifted_conductor_open_bounded geo).1).mem_nhds
       (show (t,liftPhysical x) ∈ Ioi (0:ℝ) ×ˢ d.conductor5 from ⟨hr.positive,hy⟩)
     exact mem_of_superset N (fun p hp => (hm p.1 hp.1.le p.2 (subset_closure hp.2)).1.symm)
   · have hv : x ∉ closure d.conductor := fun hc => hx (geo.isOpen.frontier_eq.symm ▸ ⟨hc,hg⟩)
-    exact (hr.vacuum _ (physical_meridian_vacuum d x (meridional_point_in_vacuum d geo hv))).of_le (by decide)
+    exact hr.vacuum _ (physical_meridian_vacuum d x (meridional_point_in_vacuum d geo hv))
+
+/-- The local current regularity supplies the one-sided energy regularity. -/
+theorem PhysicalData.poloidal_joint_off_wall (d : PhysicalData) (geo : Geometry d.conductor)
+    (hm : d.InteriorExtensionsAgree) {t : ℝ} (hr : d.CurrentSliceRegularity t)
+    {x : E 3} (hx : x ∉ frontier d.conductor) :
+    ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x) :=
+  d.poloidal_joint_off_wall_of_energy_regularity geo hm hr.energy hx
 
 /-- The scalar conductor and vacuum equations, magnetic transmission, and
 the circulation equations of the actual cavities give exponential energy

@@ -32,22 +32,28 @@ theorem joint_poloidal_c1 {W : ℝ × E 5 → ℝ} {t : ℝ} {x : E 3} (h : Cont
 
 /-- At each point on the vacuum side the first space-time jet of the
 poloidal field is represented by the smooth vacuum potential. -/
-theorem PhysicalData.vacuum_poloidal_joint_extension (d : PhysicalData) (geo : Geometry d.conductor)
-    (htr : d.TransmissionRegularity) {t : ℝ} (hr : d.CurrentSliceRegularity t) {x : E 3} (hx : x ∉ d.conductor) :
+theorem PhysicalData.vacuum_joint_extension_of_energy_regularity (d : PhysicalData) (geo : Geometry d.conductor)
+    (htr : d.TransmissionRegularity) {t : ℝ} (hr : d.PoloidalEnergyRegularity t) {x : E 3} (hx : x ∉ d.conductor) :
     ∃ u : ℝ × E 3 → E 3, ContDiffAt ℝ 1 u (t,x) ∧ ∀ᶠ p in 𝓝 (t,x), p.2 ∉ closure d.conductor → u p = d.poloidalField p.1 p.2 := by
   by_cases hc : liftPhysical x ∈ closure d.conductor5
   · have wall : liftPhysical x ∈ frontier d.conductor5 := by
       rw [(d.lifted_conductor_open_bounded geo).1.frontier_eq]
       exact ⟨hc,fun h => hx ((d.mem_lift_conductor geo x).mp h)⟩
-    obtain ⟨W,hW,he⟩ := hr.wall.exterior ⟨_,wall⟩
-    refine ⟨_,joint_poloidal_c1 (hW.of_le (by decide)),?_⟩
+    obtain ⟨W,hW,he⟩ := hr.exterior ⟨_,wall⟩
+    refine ⟨_,joint_poloidal_c1 hW,?_⟩
     have H := d.poloidal_vacuum_first_jets htr hr.positive (hW.of_le (by decide)) he
     filter_upwards [(physical_space_time_lift_smooth.continuous.tendsto (t,x)).eventually H] with p hp hxv
     obtain ⟨a,b⟩ := hp (subset_closure (physical_meridian_vacuum d p.2 (meridional_point_in_vacuum d geo hxv)))
     change W (p.1,liftPhysical p.2) = d.w p.1 (liftPhysical p.2) at a
     change fderiv ℝ (fun y => W (p.1,y)) (liftPhysical p.2) = fderiv ℝ (d.w p.1) (liftPhysical p.2) at b
     simp only [PhysicalData.poloidalField,PhysicalData.poloidalFrom,spatialPartial,a,b]
-  · exact ⟨_,joint_poloidal_c1 (W := fun m => d.w m.1 m.2) ((hr.vacuum _ hc).of_le (by decide)),Eventually.of_forall (fun _ _ => rfl)⟩
+  · exact ⟨_,joint_poloidal_c1 (W := fun m => d.w m.1 m.2) (hr.vacuum _ hc),Eventually.of_forall (fun _ _ => rfl)⟩
+
+/-- The local current regularity supplies the one-sided energy regularity. -/
+theorem PhysicalData.vacuum_poloidal_joint_extension (d : PhysicalData) (geo : Geometry d.conductor)
+    (htr : d.TransmissionRegularity) {t : ℝ} (hr : d.CurrentSliceRegularity t) {x : E 3} (hx : x ∉ d.conductor) :
+    ∃ u : ℝ × E 3 → E 3, ContDiffAt ℝ 1 u (t,x) ∧ ∀ᶠ p in 𝓝 (t,x), p.2 ∉ closure d.conductor → u p = d.poloidalField p.1 p.2 :=
+  d.vacuum_joint_extension_of_energy_regularity geo htr hr.energy hx
 
 /-- Each toroidal cavity has a joint extension through its wall at positive
 radii. The Faraday circulation is recovered from a fixed point of its wall. -/
