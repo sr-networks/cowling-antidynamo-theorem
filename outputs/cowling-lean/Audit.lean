@@ -48,6 +48,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ConductorWallArea.exterior_gauss
 #print axioms Cowling.ConductorWallArea.exterior_second_green
 #print axioms Cowling.ConductorWallArea.first_order_trace
+#print axioms Cowling.ConductorWallArea.flux_norm_of_smooth_pair_bound
 #print axioms Cowling.ConductorWallArea.harmonic_power_mass
 #print axioms Cowling.ConductorWallArea.harmonic_surface
 #print axioms Cowling.ConductorWallArea.integrable_continuous
@@ -55,6 +56,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ConductorWallArea.local_harmonic_mass
 #print axioms Cowling.ConductorWallArea.local_subharmonic_mass
 #print axioms Cowling.ConductorWallArea.normal_trace_exists
+#print axioms Cowling.ConductorWallArea.pair_bound_continuous
+#print axioms Cowling.ConductorWallArea.poisson_normal_flux_bound
 #print axioms Cowling.ConductorWallArea.poisson_source_pair
 #print axioms Cowling.ConductorWallArea.poisson_source_pair_bound
 #print axioms Cowling.ConductorWallArea.quadratic_trace
@@ -78,6 +81,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ExpUpperBoundFrom.shift_one
 #print axioms Cowling.ExpUpperBoundFrom.square
 #print axioms Cowling.PhysicalCavityParametrization.orientedMeridianVacuum
+#print axioms Cowling.PhysicalData.compact_vacuum_transport
+#print axioms Cowling.PhysicalData.current_wall_forcing_representation
 #print axioms Cowling.PhysicalData.diffusivity_normal_flux_bound
 #print axioms Cowling.PhysicalData.distributional_poloidal_laplacian
 #print axioms Cowling.PhysicalData.energy_of_field_representative
@@ -99,10 +104,14 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidal_laplacian_equation
 #print axioms Cowling.PhysicalData.poloidal_vacuum_first_jets
 #print axioms Cowling.PhysicalData.poloidal_wall_first_jets
+#print axioms Cowling.PhysicalData.poloidal_wall_forcing_from_volume
+#print axioms Cowling.PhysicalData.poloidal_wall_forcing_norm
 #print axioms Cowling.PhysicalData.poloidal_weighted_boundary_flux
 #print axioms Cowling.PhysicalData.regularized_poloidal_wall_energy
 #print axioms Cowling.PhysicalData.scalarEnergy5_nonneg
 #print axioms Cowling.PhysicalData.vacuum_current_correction_laplacian
+#print axioms Cowling.PhysicalData.vacuum_time_harmonic
+#print axioms Cowling.PhysicalData.vacuum_time_wall_extension
 #print axioms Cowling.PhysicalData.variational_diffusivity_extension
 #print axioms Cowling.RegularWallFunction.active_gradient
 #print axioms Cowling.RegularWallFunction.closed_inside
@@ -1296,8 +1305,10 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.poloidal_laplacian_time
 #print axioms Cowling.poloidal_mixed_time_space
 #print axioms Cowling.poloidal_reconstruction_bound
+#print axioms Cowling.poloidal_time_slice_c2
 #print axioms Cowling.poloidal_transport_laplacian_vacuum
 #print axioms Cowling.poloidal_transport_regularity
+#print axioms Cowling.poloidal_transport_scale
 #print axioms Cowling.poloidal_transport_value
 #print axioms Cowling.positive_meridian_volume
 #print axioms Cowling.positive_section_image
