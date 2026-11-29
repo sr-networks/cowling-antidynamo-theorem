@@ -73,12 +73,14 @@ public import Cowling.WeakUniformMagneticEnergy
 public import Cowling.WeakToroidalInitialDensity
 public import Cowling.WeakInitialApproximation
 public import Cowling.WeakEnergyTheorem
+public import Cowling.WeakPhysicalTheoremTwo
 public import Cowling.ClassicalMoser
 public import Cowling.ClassicalInterfaceCurrentDecay
 public import Cowling.ClassicalInitialDataTheorem
 public import Cowling.ClassicalEnergyInitialData
 public import Cowling.ClassicalOneSidedTheorem
 public import Cowling.ClassicalSmoothInitialCurrent
+public import Cowling.ClassicalPotentialTesting
 public import Cowling.ClassicalSurfaceFaraday
 public import Cowling.ClassicalSurfaceFluxBound
 public import Cowling.ClassicalVariationalWallWork

@@ -299,6 +299,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidal_newton_second_order_square
 #print axioms Cowling.PhysicalData.poloidal_newton_uniform
 #print axioms Cowling.PhysicalData.poloidal_nonlinear_current_balance
+#print axioms Cowling.PhysicalData.poloidal_pairing_derivative
 #print axioms Cowling.PhysicalData.poloidal_power_energy_from_equations
 #print axioms Cowling.PhysicalData.poloidal_power_energy_with_wall
 #print axioms Cowling.PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests
@@ -1111,6 +1112,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.solution_nonlinear_rotational_power_bound
 #print axioms Cowling.Weak.solution_nonlinear_test_admissible
 #print axioms Cowling.Weak.solution_of_differential_maxwell
+#print axioms Cowling.Weak.solution_of_scalar_faraday_pairings
 #print axioms Cowling.Weak.solution_of_unit_intervals
 #print axioms Cowling.Weak.solution_physical_mass_flux_bounds
 #print axioms Cowling.Weak.solution_poloidal_conductor_evolution
@@ -1307,6 +1309,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.weak_solution_of_graph_closure
 #print axioms Cowling.Weak.weak_solution_of_toroidal_initial
 #print axioms Cowling.Weak.weak_theorem_two
+#print axioms Cowling.Weak.weak_theorem_two_on_smooth_conductor
 #print axioms Cowling.Weak.weak_total_magnetic_energy_bounded
 #print axioms Cowling.Weak.weak_well_posedness
 #print axioms Cowling.Weak.weightCross_ae
@@ -1488,6 +1491,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.conductor_parabolic_sobolev_slice
 #print axioms Cowling.conductor_piecewise_c2
 #print axioms Cowling.conductor_piecewise_derivative
+#print axioms Cowling.conductor_potential_integral_derivative
 #print axioms Cowling.conductor_power_integral_time_derivative
 #print axioms Cowling.conductor_segment_taylor
 #print axioms Cowling.conductor_slice_curl
@@ -1780,10 +1784,12 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.poloidal_laplacian_joint_c1
 #print axioms Cowling.poloidal_laplacian_time
 #print axioms Cowling.poloidal_mixed_time_space
+#print axioms Cowling.poloidal_potential_curl
 #print axioms Cowling.poloidal_potential_jet_congr
 #print axioms Cowling.poloidal_potential_jet_continuous
 #print axioms Cowling.poloidal_potential_jet_continuousAt
 #print axioms Cowling.poloidal_potential_jet_nonneg
+#print axioms Cowling.poloidal_potential_test
 #print axioms Cowling.poloidal_power_integral_time_derivative
 #print axioms Cowling.poloidal_reconstruction_bound
 #print axioms Cowling.poloidal_reconstruction_exterior_bound

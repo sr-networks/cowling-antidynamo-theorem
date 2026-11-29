@@ -2,13 +2,237 @@ $ lake env lean --version
 Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 
 $ lake build
-⚠ [4145/4448] Replayed PDEFoundation.Sobolev.H1.ZeroExtension
+⚠ [4061/4362] Replayed PDEFoundation.Sobolev.H1.ZeroExtension
 warning: PDEFoundation/Sobolev/H1/ZeroExtension.lean:92:7: `MeasureTheory.eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm` has been deprecated: Use `MeasureTheory.eLpNorm_le_eLpNorm_mul_eLpNorm` instead
 
 Hint: Replace the deprecated name:
   eLpNorm_le_eLpNorm_mul_eLpNorm_̵o̵f̵_̵n̵n̵n̵o̵r̵m̵
-✔ [4647/4648] Built Cowling (4.3s)
-Build completed successfully (4648 jobs).
+✔ [4425/4650] Built Cowling.ClassicalFaraday (2.4s)
+✔ [4426/4650] Built Cowling.ClassicalReconstruction (2.2s)
+✔ [4427/4650] Built Cowling.ClassicalEnergy (2.3s)
+✔ [4428/4650] Built Cowling.ClassicalTime (2.6s)
+✔ [4429/4650] Built Cowling.ClassicalExterior (2.6s)
+✔ [4430/4650] Built Cowling.ClassicalCurrent (3.4s)
+✔ [4431/4650] Built Cowling.ClassicalLiftedSymmetry (2.3s)
+✔ [4432/4650] Built Cowling.ClassicalWallCurl (2.5s)
+✔ [4433/4650] Built Cowling.ClassicalLiftedVolume (2.6s)
+✔ [4434/4650] Built Cowling.ClassicalElectricProfiles (2.5s)
+✔ [4435/4650] Built Cowling.ClassicalSpatialTime (2.6s)
+✔ [4436/4650] Built Cowling.ClassicalMoser (2.9s)
+✔ [4437/4650] Built Cowling.ClassicalSpatialTimeHigher (2.0s)
+✔ [4438/4650] Built Cowling.ClassicalPoloidalFaraday (2.6s)
+✔ [4439/4650] Built Cowling.ClassicalRadialCalculus (2.2s)
+✔ [4440/4650] Built Cowling.ClassicalLaplacianEquation (2.6s)
+✔ [4441/4650] Built Cowling.ClassicalToroidalFaraday (3.1s)
+✔ [4442/4650] Built Cowling.ClassicalNewtonSource (2.6s)
+✔ [4443/4650] Built Cowling.ClassicalVacuumComparison (2.8s)
+✔ [4444/4650] Built Cowling.ClassicalCavityPeriod (3.0s)
+✔ [4445/4650] Built Cowling.ClassicalVacuumFalloff (2.3s)
+✔ [4446/4650] Built Cowling.ClassicalParabolicComparison (2.5s)
+✔ [4447/4650] Built Cowling.ClassicalCavityCharts (2.6s)
+✔ [4448/4650] Built Cowling.ClassicalCavityOscillation (2.4s)
+✔ [4449/4650] Built Cowling.ClassicalAngularOscillation (2.0s)
+✔ [4450/4650] Built Cowling.ClassicalParabolicContact (3.1s)
+✔ [4451/4650] Built Cowling.ClassicalCavityMeans (3.4s)
+✔ [4452/4650] Built Cowling.ClassicalVacuumEnergySpace (4.2s)
+✔ [4453/4650] Built Cowling.ClassicalCavityPoincare (2.4s)
+✔ [4454/4650] Built Cowling.ClassicalParabolicModulus (2.0s)
+✔ [4455/4650] Built Cowling.ClassicalVacuumDirichlet (4.0s)
+✔ [4456/4650] Built Cowling.ClassicalParabolicReflection (2.7s)
+✔ [4457/4650] Built Cowling.ClassicalCavityCorrection (3.3s)
+✔ [4458/4650] Built Cowling.ClassicalVacuumGreen (2.9s)
+✔ [4459/4650] Built Cowling.ClassicalParabolicIncrement (2.7s)
+✔ [4460/4650] Built Cowling.ClassicalCavityElectric (2.7s)
+✔ [4461/4650] Built Cowling.ClassicalVacuumMollification (3.3s)
+✔ [4462/4650] Built Cowling.ClassicalVacuumExhaustion (4.0s)
+✔ [4463/4650] Built Cowling.ClassicalCavityTrace (3.6s)
+✔ [4464/4650] Built Cowling.ClassicalVacuumFluxSign (4.8s)
+✔ [4465/4650] Built Cowling.ClassicalPhysicalCavity (2.4s)
+✔ [4466/4650] Built Cowling.ClassicalVacuumCoreLimit (2.4s)
+✔ [4467/4650] Built Cowling.ClassicalVacuumCoreFlux (3.5s)
+✔ [4468/4650] Built Cowling.ClassicalCylindricalTests (14s)
+✔ [4469/4650] Built Cowling.ClassicalCylindricalVolume (2.3s)
+✔ [4470/4650] Built Cowling.ClassicalRevolvedDomain (2.4s)
+✔ [4471/4650] Built Cowling.ClassicalAxisCurl (2.5s)
+✔ [4472/4650] Built Cowling.ClassicalCavityAngularBalance (2.4s)
+✔ [4473/4650] Built Cowling.ClassicalRevolvedFaraday (2.5s)
+✔ [4474/4650] Built Cowling.ClassicalVacuumCorrection (2.5s)
+✔ [4475/4650] Built Cowling.ClassicalReflectedVacuum (2.4s)
+✔ [4476/4650] Built Cowling.ClassicalOffAxisCorrection (2.2s)
+✔ [4477/4650] Built Cowling.ClassicalMeridionalLift (2.3s)
+✔ [4478/4650] Built Cowling.ClassicalVacuumAssembly (3.4s)
+✔ [4479/4650] Built Cowling.ClassicalConductorLift (3.6s)
+✔ [4480/4650] Built Cowling.ClassicalVacuumBoundary (2.9s)
+✔ [4481/4650] Built Cowling.ClassicalConductorCurl (3.2s)
+✔ [4482/4650] Built Cowling.ClassicalVacuumFlux (2.4s)
+✔ [4483/4650] Built Cowling.ClassicalToroidalExtension (2.7s)
+✔ [4484/4650] Built Cowling.ClassicalPoloidalWall (2.5s)
+✔ [4485/4650] Built Cowling.ClassicalVacuumTruncation (2.4s)
+✔ [4486/4650] Built Cowling.ClassicalComponentSections (2.5s)
+✔ [4487/4650] Built Cowling.ClassicalWallTaylor (3.1s)
+✔ [4488/4650] Built Cowling.ClassicalVacuumWallBarrier (4.0s)
+✔ [4489/4650] Built Cowling.ClassicalMeridianBoundary (2.5s)
+✔ [4490/4650] Built Cowling.ClassicalDiffusivityFlux (2.9s)
+✔ [4491/4650] Built Cowling.ClassicalGeometricVacuum (2.5s)
+✔ [4492/4650] Built Cowling.ClassicalSmoothGeometry (2.8s)
+✔ [4493/4650] Built Cowling.ClassicalWallDefiningFunction (3.3s)
+✔ [4494/4650] Built Cowling.WeakPhysicalTheoremTwo (2.3s)
+✔ [4495/4650] Built Cowling.ClassicalScalarEnergy (2.9s)
+✔ [4496/4650] Built Cowling.ClassicalWallLayers (2.5s)
+✔ [4497/4650] Built Cowling.ClassicalWallMeasure (2.3s)
+✔ [4498/4650] Built Cowling.ClassicalGaussGreen (2.4s)
+✔ [4499/4650] Built Cowling.ClassicalWallExtension (2.4s)
+✔ [4500/4650] Built Cowling.ClassicalVacuumSurface (2.6s)
+✔ [4501/4650] Built Cowling.ClassicalCavityGradientTests (3.1s)
+✔ [4502/4650] Built Cowling.ClassicalVacuumAmplitude (2.9s)
+✔ [4503/4650] Built Cowling.ClassicalCavityFluxBound (2.6s)
+✔ [4504/4650] Built Cowling.ClassicalCavityArea (2.3s)
+✔ [4505/4650] Built Cowling.ClassicalVacuumAgreement (3.3s)
+✔ [4506/4650] Built Cowling.ClassicalComponentEquations (2.0s)
+✔ [4507/4650] Built Cowling.ClassicalVacuumWallEnergy (2.4s)
+✔ [4508/4650] Built Cowling.ClassicalVacuumPoissonPair (2.7s)
+✔ [4509/4650] Built Cowling.ClassicalWallTraceInequality (3.3s)
+✔ [4510/4650] Built Cowling.ClassicalWallHessian (3.5s)
+✔ [4511/4650] Built Cowling.ClassicalVacuumVolumeTest (3.2s)
+✔ [4512/4650] Built Cowling.ClassicalWallPowerTrace (3.3s)
+✔ [4513/4650] Built Cowling.ClassicalCurrentTransmission (3.2s)
+✔ [4514/4650] Built Cowling.ClassicalWallGradient (3.2s)
+✔ [4515/4650] Built Cowling.ClassicalNewtonKernel (3.0s)
+✔ [4516/4650] Built Cowling.ClassicalVacuumVolumeCollar (3.5s)
+✔ [4517/4650] Built Cowling.ClassicalVacuumCurrent (2.7s)
+✔ [4518/4650] Built Cowling.ClassicalVacuumPoissonMass (2.6s)
+✔ [4519/4650] Built Cowling.ClassicalConductorReflection (2.7s)
+✔ [4520/4650] Built Cowling.ClassicalVacuumPowerMass (2.0s)
+✔ [4521/4650] Built Cowling.ClassicalCoefficientExtrapolation (3.3s)
+✔ [4522/4650] Built Cowling.ClassicalToroidalMagnitude (2.3s)
+✔ [4523/4650] Built Cowling.ClassicalBoundaryForcing (2.5s)
+✔ [4524/4650] Built Cowling.ClassicalConductorExtension (2.7s)
+✔ [4525/4650] Built Cowling.ClassicalCoefficientBounds (2.6s)
+✔ [4526/4650] Built Cowling.ClassicalNewtonTest (2.6s)
+✔ [4527/4650] Built Cowling.ClassicalUniformExtension (2.5s)
+✔ [4528/4650] Built Cowling.ClassicalNewtonPair (2.4s)
+✔ [4529/4650] Built Cowling.ClassicalNewtonRepresentation (2.5s)
+✔ [4530/4650] Built Cowling.ClassicalVacuumSmoothingDecay (3.5s)
+✔ [4531/4650] Built Cowling.ClassicalNewtonDerivative (2.5s)
+✔ [4532/4650] Built Cowling.ClassicalVacuumCoreSmoothing (2.0s)
+✔ [4533/4650] Built Cowling.ClassicalNewtonGradientPair (2.6s)
+✔ [4534/4650] Built Cowling.ClassicalVacuumCoreApproximation (2.2s)
+✔ [4535/4650] Built Cowling.ClassicalNewtonGradient (2.4s)
+✔ [4536/4650] Built Cowling.ClassicalHarmonicTraceDensity (2.3s)
+✔ [4537/4650] Built Cowling.ClassicalNewtonPower (2.5s)
+✔ [4538/4650] Built Cowling.ClassicalHarmonicBoundaryTesting (2.3s)
+✔ [4539/4650] Built Cowling.ClassicalNewtonLowerEstimate (2.8s)
+✔ [4540/4650] Built Cowling.ClassicalVacuumCoreMass (2.6s)
+✔ [4541/4650] Built Cowling.ClassicalPhysicalBoundaryForcing (2.8s)
+✔ [4542/4650] Built Cowling.ClassicalNewtonFarEnergy (2.0s)
+✔ [4543/4650] Built Cowling.ClassicalHessianPair (3.0s)
+✔ [4544/4650] Built Cowling.ClassicalTransportRepresentative (2.7s)
+✔ [4545/4650] Built Cowling.ClassicalVacuumCoreGreen (2.0s)
+✔ [4546/4650] Built Cowling.ClassicalHessianEnergy (2.5s)
+✔ [4547/4650] Built Cowling.ClassicalVacuumCoreBounds (2.5s)
+✔ [4548/4650] Built Cowling.ClassicalPoloidalForcingBound (2.6s)
+✔ [4549/4650] Built Cowling.ClassicalTransportExtension (2.4s)
+✔ [4550/4650] Built Cowling.ClassicalHessianCutoff (2.9s)
+✔ [4551/4650] Built Cowling.ClassicalVacuumCoreDensity (2.8s)
+✔ [4552/4650] Built Cowling.ClassicalHessianProduct (2.7s)
+✔ [4553/4650] Built Cowling.ClassicalWallPotentialEstimate (2.8s)
+✔ [4554/4650] Built Cowling.ClassicalVariationalTransport (2.7s)
+✔ [4555/4650] Built Cowling.ClassicalVacuumLevelFlux (2.7s)
+✔ [4556/4650] Built Cowling.ClassicalWallLevelIntegral (2.1s)
+✔ [4557/4650] Built Cowling.ClassicalHessianGlobal (3.9s)
+✔ [4558/4650] Built Cowling.ClassicalVacuumConvexFlux (2.4s)
+✔ [4559/4650] Built Cowling.ClassicalNewtonSecondEstimate (2.3s)
+✔ [4560/4650] Built Cowling.ClassicalSquareForcing (2.2s)
+✔ [4561/4650] Built Cowling.ClassicalHessianEquation (2.2s)
+✔ [4562/4650] Built Cowling.ClassicalHessianNative (2.2s)
+✔ [4563/4650] Built Cowling.ClassicalHessianCZ (2.7s)
+✔ [4564/4650] Built Cowling.ClassicalHessianCurrent (2.7s)
+✔ [4565/4650] Built Cowling.ClassicalPotentialPower (2.5s)
+✔ [4566/4650] Built Cowling.ClassicalCurrentPowerForcing (2.4s)
+✔ [4567/4650] Built Cowling.ClassicalMoserDiffusion (2.5s)
+✔ [4568/4650] Built Cowling.ClassicalVariationalForcing (2.7s)
+✔ [4569/4650] Built Cowling.ClassicalMoserWork (2.5s)
+✔ [4570/4650] Built Cowling.ClassicalVariationalWallWork (2.6s)
+✔ [4571/4650] Built Cowling.ClassicalPoloidalPowerWork (2.7s)
+✔ [4572/4650] Built Cowling.ClassicalPowerGreen (2.6s)
+✔ [4573/4650] Built Cowling.ClassicalParabolicWallBarrier (2.0s)
+✔ [4574/4650] Built Cowling.ClassicalPoloidalPowerBalance (3.2s)
+✔ [4575/4650] Built Cowling.ClassicalToroidalPowerTest (3.1s)
+✔ [4576/4650] Built Cowling.ClassicalPoloidalPowerTime (2.6s)
+✔ [4577/4650] Built Cowling.ClassicalParabolicWallEstimate (2.9s)
+✔ [4578/4650] Built Cowling.ClassicalParabolicWallGradient (2.4s)
+✔ [4579/4650] Built Cowling.ClassicalPowerDrift (2.7s)
+✔ [4580/4650] Built Cowling.ClassicalParabolicLift (2.4s)
+✔ [4581/4650] Built Cowling.ClassicalPowerInequality (3.4s)
+✔ [4582/4650] Built Cowling.ClassicalParabolicCavityGradient (2.9s)
+✔ [4583/4650] Built Cowling.ClassicalEnergyRegularity (2.4s)
+✔ [4584/4650] Built Cowling.ClassicalVariationalCurrentNorms (2.8s)
+✔ [4585/4650] Built Cowling.ClassicalVariationalTestWork (2.7s)
+✔ [4586/4650] Built Cowling.ClassicalPoloidalCaccioppoli (2.6s)
+✔ [4587/4650] Built Cowling.ClassicalPowerWindow (2.2s)
+✔ [4588/4650] Built Cowling.ClassicalSobolevWallLayer (2.6s)
+✔ [4589/4650] Built Cowling.ClassicalConductorSobolev (2.5s)
+✔ [4590/4650] Built Cowling.ClassicalConductorPowerSobolev (2.6s)
+✔ [4591/4650] Built Cowling.ClassicalParabolicSobolev (2.4s)
+✔ [4592/4650] Built Cowling.ClassicalParabolicPowerGain (2.3s)
+✔ [4593/4650] Built Cowling.ClassicalMoserNormGain (2.2s)
+✔ [4594/4650] Built Cowling.ClassicalDifferentialMoser (2.5s)
+✔ [4595/4650] Built Cowling.ClassicalPoloidalMoserStep (2.4s)
+✔ [4596/4650] Built Cowling.ClassicalPoloidalCurrentDecay (2.3s)
+✔ [4597/4650] Built Cowling.ClassicalNewtonUniform (2.6s)
+✔ [4598/4650] Built Cowling.ClassicalPoloidalFieldDecay (2.3s)
+✔ [4599/4650] Built Cowling.ClassicalRotationalForceDecay (2.2s)
+✔ [4600/4650] Built Cowling.ClassicalCavityAmplitudeDecay (2.3s)
+✔ [4601/4650] Built Cowling.ClassicalToroidalWindowData (2.3s)
+✔ [4602/4650] Built Cowling.ClassicalToroidalWallLift (2.4s)
+✔ [4603/4650] Built Cowling.ClassicalToroidalPowerBalance (2.7s)
+✔ [4604/4650] Built Cowling.ClassicalAxisymmetricExtension (2.8s)
+✔ [4605/4650] Built Cowling.ClassicalCavityShearDecay (2.9s)
+✔ [4606/4650] Built Cowling.ClassicalToroidalCaccioppoli (3.3s)
+✔ [4607/4650] Built Cowling.ClassicalRigidRotation (2.7s)
+✔ [4608/4650] Built Cowling.ClassicalToroidalParabolicData (2.9s)
+✔ [4609/4650] Built Cowling.ClassicalCavityWallValue (2.9s)
+✔ [4610/4650] Built Cowling.ClassicalToroidalSmoothing (3.1s)
+✔ [4611/4650] Built Cowling.ClassicalCavityNormalFlux (2.8s)
+✔ [4612/4650] Built Cowling.ClassicalRotatingCoefficients (3.3s)
+✔ [4613/4650] Built Cowling.ClassicalToroidalScalarDecay (2.9s)
+✔ [4614/4650] Built Cowling.ClassicalCavityNodeGradient (3.3s)
+✔ [4615/4650] Built Cowling.ClassicalSurfaceFluxBound (2.7s)
+✔ [4616/4650] Built Cowling.ClassicalSurfaceFaraday (2.9s)
+✔ [4617/4650] Built Cowling.ClassicalMagneticFieldDecay (2.7s)
+✔ [4618/4650] Built Cowling.ClassicalToroidalWallFeedback (2.8s)
+✔ [4619/4650] Built Cowling.ClassicalSurfacePeriods (2.5s)
+✔ [4620/4650] Built Cowling.ClassicalToroidalWallClosure (2.4s)
+✔ [4621/4650] Built Cowling.ClassicalToroidalWallDecay (2.2s)
+✔ [4622/4650] Built Cowling.ClassicalInterfaceCurrentDecay (2.2s)
+✔ [4623/4650] Built Cowling.ClassicalToroidalGradientDecay (2.2s)
+✔ [4624/4650] Built Cowling.ClassicalPointwiseTheorem (2.3s)
+✔ [4625/4650] Built Cowling.ClassicalSurfaceCurrent (2.4s)
+✔ [4626/4650] Built Cowling.ClassicalScalarTheorem (2.3s)
+✔ [4627/4650] Built Cowling.ClassicalShearTheorem (2.7s)
+✔ [4628/4650] Built Cowling.ClassicalTimeTransmission (2.6s)
+✔ [4629/4650] Built Cowling.ClassicalPhysicalTheorem (2.3s)
+✔ [4630/4650] Built Cowling.ClassicalMagneticMatching (2.5s)
+✔ [4631/4650] Built Cowling.ClassicalSlabRegularity (2.4s)
+✔ [4632/4650] Built Cowling.ClassicalPositiveRestart (2.9s)
+✔ [4633/4650] Built Cowling.ClassicalJointMagnetic (3.1s)
+✔ [4634/4650] Built Cowling.ClassicalOneSidedTime (3.1s)
+✔ [4635/4650] Built Cowling.ClassicalInitialTrace (2.0s)
+✔ [4636/4650] Built Cowling.ClassicalPotentialTesting (3.6s)
+✔ [4637/4650] Built Cowling.ClassicalMagneticTime (2.4s)
+✔ [4638/4650] Built Cowling.ClassicalScalarEnergyTrace (2.3s)
+✔ [4639/4650] Built Cowling.ClassicalInitialTraceTheorem (2.1s)
+✔ [4640/4650] Built Cowling.ClassicalPhysicalTrace (2.4s)
+✔ [4641/4650] Built Cowling.ClassicalInitialDataTheorem (2.2s)
+✔ [4642/4650] Built Cowling.ClassicalEnergyInitialData (2.3s)
+✔ [4643/4650] Built Cowling.ClassicalComponentTheorem (2.2s)
+✔ [4644/4650] Built Cowling.ClassicalConductorSpatialBounds (2.2s)
+✔ [4645/4650] Built Cowling.ClassicalCoefficientEquations (2.2s)
+✔ [4646/4650] Built Cowling.ClassicalConductorTheorem (2.1s)
+✔ [4647/4650] Built Cowling.ClassicalOneSidedTheorem (2.3s)
+✔ [4648/4650] Built Cowling.ClassicalSmoothInitialCurrent (8.0s)
+✔ [4649/4650] Built Cowling (3.9s)
+Build completed successfully (4650 jobs).
 
 $ lake env lean Audit.lean
 Cowling.NoteTheorem1Target (d : Cowling.PhysicalData) : Prop
@@ -459,6 +683,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.PhysicalData.poloidal_newton_second_order_square' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_newton_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_nonlinear_current_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.PhysicalData.poloidal_pairing_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_power_energy_from_equations' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_power_energy_with_wall' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests' depends on axioms: [propext,
@@ -1285,6 +1510,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.Weak.solution_nonlinear_rotational_power_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_nonlinear_test_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_of_differential_maxwell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.solution_of_scalar_faraday_pairings' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_of_unit_intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_physical_mass_flux_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.solution_poloidal_conductor_evolution' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1483,6 +1709,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.Weak.weak_solution_of_graph_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.weak_solution_of_toroidal_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.weak_theorem_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.Weak.weak_theorem_two_on_smooth_conductor' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.weak_total_magnetic_energy_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.weak_well_posedness' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Weak.weightCross_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1664,6 +1891,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.conductor_parabolic_sobolev_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.conductor_piecewise_c2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.conductor_piecewise_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.conductor_potential_integral_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.conductor_power_integral_time_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.conductor_segment_taylor' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.conductor_slice_curl' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1956,10 +2184,12 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.poloidal_laplacian_joint_c1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.poloidal_laplacian_time' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.poloidal_mixed_time_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.poloidal_potential_curl' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.poloidal_potential_jet_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.poloidal_potential_jet_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.poloidal_potential_jet_continuousAt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.poloidal_potential_jet_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.poloidal_potential_test' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.poloidal_power_integral_time_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.poloidal_reconstruction_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.poloidal_reconstruction_exterior_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

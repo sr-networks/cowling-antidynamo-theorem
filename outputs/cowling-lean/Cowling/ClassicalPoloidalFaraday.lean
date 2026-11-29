@@ -171,6 +171,37 @@ theorem continuous_poloidal_reconstruction {u : E 5 → ℝ} (hu : ContDiff ℝ 
       ((EuclideanSpace.proj 0 : E 3 →L[ℝ] ℝ).continuous.mul (h 0))).add
       ((EuclideanSpace.proj 1 : E 3 →L[ℝ] ℝ).continuous.mul (h 1)))
 
+/-- The curl of the azimuthal vector potential is the full poloidal field
+in the distributional sense on all of physical space. The spatial transmission
+condition includes the wall contributions of every vacuum component. -/
+theorem poloidal_potential_curl {G : Set (E 3)} (geo : Geometry G)
+    {w : E 5 → ℝ} (hw : ContDiff ℝ 1 w) {K R : ℝ} (hK : 0 ≤ K)
+    (far : ∀ x : E 3, R < ‖x‖ → |w (liftPhysical x)| ≤ K/(1+‖x‖)^3 ∧
+      ‖gradient w (liftPhysical x)‖ ≤ K/(1+‖x‖)^4) :
+    MemLp (PhysicalData.toroidalFrom w) 2 volume ∧ MemLp (PhysicalData.poloidalFrom w) 2 volume ∧
+      HasGlobalCurl (realizedField (PhysicalData.toroidalFrom w)) (realizedField (PhysicalData.poloidalFrom w)) := by
+  let A := PhysicalData.toroidalFrom w
+  let B := PhysicalData.poloidalFrom w
+  have cA : ContDiff ℝ 1 A := contDiff_toroidal_reconstruction hw
+  have cB : Continuous B := continuous_poloidal_reconstruction hw
+  have curl (x) : curl3 A x = B x := curl_toroidal_reconstruction (hw.differentiable (by decide) _)
+  have hA : MemLp A 2 volume := by
+    have hp := electric_profile_memLp geo (f := A) (g := A) cA.continuous.continuousOn cA.continuous.continuousOn
+      (K := 2*K) (R := R) (by positivity) (fun x _ hx => electric_poloidal_far_field hK (far _ hx).1)
+    simpa only [Set.piecewise_same] using hp
+  obtain ⟨C,hC⟩ := (isCompact_closedBall (0 : E 3) R).exists_bound_of_continuousOn cB.continuousOn
+  obtain ⟨U,hU,hu⟩ := exterior_poloidal_envelope (S := univ) (f := fun _ => B) (u := fun _ => w)
+    (C := C) hK (fun _ _ x hx => hC x (mem_closedBall_zero_iff.mpr hx)) (fun _ _ x hx => ⟨rfl,far x hx⟩)
+  have hB : MemLp B 2 volume := hU.mono' cB.aestronglyMeasurable (ae_of_all _ (hu 0 (mem_univ _)))
+  have hm : MatchedC1 G A := fun x => ⟨univ,isOpen_univ,mem_univ x,A,A,
+    cA.contDiffOn,cA.contDiffOn,fun _ _ => rfl,fun _ _ => rfl⟩
+  refine ⟨hA,hB,fun v => ?_⟩
+  calc
+    _ = ∫ x, inner ℝ (A x) (curl3 v x) := integral_congr_ae ((realizedField_rep hA).mono
+      (fun x h => by dsimp only; rw [h]))
+    _ = ∫ x, inner ℝ (curl3 A x) (v x) := (hm.curl_div_pair geo.isOpen).2 v
+    _ = _ := integral_congr_ae ((realizedField_rep hB).mono (fun x h => by dsimp only; rw [curl,h]))
+
 /-- The poloidal sector of the global Faraday equation follows from the flux
 itself. The electric field is constructed everywhere from the time derivative
 of the flux. Ordinary joint regularity is needed off the wall, and the matched
@@ -185,36 +216,18 @@ theorem poloidal_global_faraday_fields (d : PhysicalData) (geo : Geometry d.cond
     HasGlobalCurl (realizedField (d.poloidalElectric t))
       (realizedField (fun x => deriv (fun s => d.poloidalField s x) t)) := by
   let w := fun y => deriv (fun s => d.w s y) t
-  let P := d.poloidalElectric t
-  let D := PhysicalData.poloidalFrom w
-  have hP : ContDiff ℝ 1 P := contDiff_toroidal_reconstruction hw
-  have hD : Continuous D := continuous_poloidal_reconstruction hw
-  have hcurl (x) : curl3 P x = D x := curl_toroidal_reconstruction (hw.differentiable (by decide) _)
-  have hPLp : MemLp P 2 volume := by
-    have hp := electric_profile_memLp geo (f := P) (g := P) hP.continuous.continuousOn hP.continuous.continuousOn
-      (K := 2*K) (R := R) (by positivity) (fun x _ hx => electric_poloidal_far_field hK (hfar _ hx).1)
-    simpa only [Set.piecewise_same] using hp
-  obtain ⟨C,hC⟩ := (isCompact_closedBall (0 : E 3) R).exists_bound_of_continuousOn hD.continuousOn
-  obtain ⟨U,hU,hu⟩ := exterior_poloidal_envelope (S := univ) (f := fun _ => D) (u := fun _ => w)
-    (C := C) hK (fun _ _ x hx => hC x (by simpa [Metric.mem_closedBall,dist_zero_right] using hx))
-    (fun _ _ x hx => ⟨rfl,hfar x hx⟩)
-  have hDLp : MemLp D 2 volume := hU.mono' hD.aestronglyMeasurable (ae_of_all _ (hu 0 (mem_univ _)))
-  have hwall : ∀ᵐ x ∂volume, x ∉ frontier d.conductor := by
+  obtain ⟨hP,hB,curl⟩ := poloidal_potential_curl geo hw hK hfar
+  have wall : ∀ᵐ x ∂volume, x ∉ frontier d.conductor := by
     simpa [ae_iff] using smoothBoundary_volume_zero geo.isOpen geo.physicalBoundary
-  have he : D =ᵐ[volume] fun x => deriv (fun s => d.poloidalField s x) t :=
-    hwall.mono (fun x hx => (hcurl x).symm.trans (poloidal_component_faraday d (hjoint x hx)).deriv.symm)
-  have hm : MatchedC1 d.conductor P := fun x => ⟨univ,isOpen_univ,mem_univ x,P,P,
-    hP.contDiffOn,hP.contDiffOn,fun _ _ => rfl,fun _ _ => rfl⟩
-  refine ⟨hPLp,(memLp_congr_ae he).mp hDLp,?_⟩
-  intro v
-  calc
-    _ = ∫ x, inner ℝ (P x) (curl3 v x) := integral_congr_ae ((realizedField_rep hPLp).mono
-      (fun x hx => by dsimp only; rw [hx]))
-    _ = ∫ x, inner ℝ (curl3 P x) (v x) := (hm.curl_div_pair geo.isOpen).2 v
-    _ = _ := by
-      apply integral_congr_ae
-      filter_upwards [he,realizedField_rep ((memLp_congr_ae he).mp hDLp)] with x h₁ h₂
-      rw [hcurl,h₁,h₂]
+  have eq : PhysicalData.poloidalFrom w =ᵐ[volume] fun x => deriv (fun s => d.poloidalField s x) t := by
+    filter_upwards [wall] with x hx
+    exact (curl_toroidal_reconstruction (hw.differentiable (by decide) _)).symm.trans
+      (poloidal_component_faraday d (hjoint x hx)).deriv.symm
+  have hD := (memLp_congr_ae eq).mp hB
+  refine ⟨hP,hD,?_⟩
+  have repr : realizedField (PhysicalData.poloidalFrom w) = realizedField (fun x => deriv (fun s => d.poloidalField s x) t) :=
+    Lp.ext ((realizedField_rep hB).trans (eq.trans (realizedField_rep hD).symm))
+  exact repr ▸ curl
 
 /-- The reconstructed azimuthal electric field has the weak curl prescribed by poloidal evolution. -/
 theorem poloidal_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) {t : ℝ}
