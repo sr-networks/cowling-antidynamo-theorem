@@ -27,23 +27,22 @@ theorem poloidal_laplacian_joint_c1 {n : ℕ} {W : ℝ × E n → ℝ} {q : ℝ 
   exact (((first i).fderiv_right (m := 1) (by decide)).clm_apply contDiffAt_const).congr_of_eventuallyEq e
 
 /-- Local smoothness on a compact time slab justifies differentiating the conductor
-integral of the nonlinear current energy. The domination used here is confined
+integral of a nonlinear scalar energy. The domination used here is confined
 to this slab and places no uniform bound on time derivatives of coefficients. -/
-theorem poloidal_power_integral_time_derivative {n : ℕ} {G : Set (E n)} (ho : IsOpen G) (hb : Bornology.IsBounded G)
-    {W : ℝ × E n → ℝ} {a t b : ℝ} (ha : a < t) (hb' : t < b)
-    (hc : ∀ s ∈ Icc a b, ∀ x ∈ closure G, ContDiffAt ℝ 3 W (s,x))
+theorem conductor_power_integral_time_derivative {n : ℕ} {G : Set (E n)} (ho : IsOpen G) (hb : Bornology.IsBounded G)
+    {z : ℝ → E n → ℝ} {a t b : ℝ} (ha : a < t) (hb' : t < b)
+    (hc : ∀ s ∈ Icc a b, ∀ x ∈ closure G, ContDiffAt ℝ 1 (fun q : ℝ × E n => z q.1 q.2) (s,x))
     {Φ : ℝ → ℝ} (hΦ : ContDiff ℝ 1 Φ) :
-    let z (s : ℝ) (x : E n) := laplacian (fun y => W (s,y)) x
     let v (x : E n) := deriv Φ (z t x)*deriv (fun s => z s x) t
     IntegrableOn v G ∧
       HasDerivAt (fun s => ∫ x in G, Φ (z s x)) (∫ x in G, v x) t := by
-  intro z v
+  intro v
   let I := Icc a b
   let S := I ×ˢ closure G
   let Z (m : ℝ × E n) := z m.1 m.2
   let F := Φ ∘ Z
   let D (m : ℝ × E n) := fderiv ℝ F m (1,0)
-  have hZ (m : ℝ × E n) (hm : m ∈ S) : ContDiffAt ℝ 1 Z m := poloidal_laplacian_joint_c1 (hc _ hm.1 _ hm.2)
+  have hZ (m : ℝ × E n) (hm : m ∈ S) : ContDiffAt ℝ 1 Z m := hc _ hm.1 _ hm.2
   have hF (m : ℝ × E n) (hm : m ∈ S) : ContDiffAt ℝ 1 F m := hΦ.contDiffAt.comp _ (hZ _ hm)
   have hD (m : ℝ × E n) (hm : m ∈ S) : ContinuousAt D m :=
     (((hF m hm).fderiv_right (m := 0) (by decide)).continuousAt).clm_apply continuousAt_const
@@ -72,5 +71,18 @@ theorem poloidal_power_integral_time_derivative {n : ℕ} {G : Set (E n)} (ho : 
     have hchain := ((hΦ.differentiable (by decide) (z t x)).hasDerivAt.comp t hzt.differentiableAt.hasDerivAt).deriv
     exact (dF t ht x (subset_closure hx)).deriv.symm.trans hchain
   exact ⟨H.1.congr e,(integral_congr_ae e) ▸ H.2⟩
+
+/-- For the poloidal current the required joint derivative follows from
+three local derivatives of the conductor-side potential on the slab. -/
+theorem poloidal_power_integral_time_derivative {n : ℕ} {G : Set (E n)} (ho : IsOpen G) (hb : Bornology.IsBounded G)
+    {W : ℝ × E n → ℝ} {a t b : ℝ} (ha : a < t) (hb' : t < b)
+    (hc : ∀ s ∈ Icc a b, ∀ x ∈ closure G, ContDiffAt ℝ 3 W (s,x))
+    {Φ : ℝ → ℝ} (hΦ : ContDiff ℝ 1 Φ) :
+    let z (s : ℝ) (x : E n) := laplacian (fun y => W (s,y)) x
+    let v (x : E n) := deriv Φ (z t x)*deriv (fun s => z s x) t
+    IntegrableOn v G ∧
+      HasDerivAt (fun s => ∫ x in G, Φ (z s x)) (∫ x in G, v x) t := by
+  intro z v
+  exact conductor_power_integral_time_derivative (z := z) ho hb ha hb' (fun s hs x hx => poloidal_laplacian_joint_c1 (hc s hs x hx)) hΦ
 
 end Cowling

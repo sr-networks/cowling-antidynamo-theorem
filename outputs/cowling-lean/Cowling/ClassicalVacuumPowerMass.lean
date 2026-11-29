@@ -112,9 +112,9 @@ theorem ConductorWallArea.local_subharmonic_mass {G K : Set (E 5)} {hw : SmoothB
 
 /-- This smooth convex truncation vanishes below a positive threshold and
 approximates the identity on the positive half-line with a uniform error. -/
-theorem vacuum_convex_truncation {a : ℝ} (ha : 0 < a) :
-    ∃ T : ℝ → ℝ, ContDiff ℝ 2 T ∧ (∀ s ≤ a, T s = 0) ∧
-      (∀ s, 0 ≤ deriv T s ∧ 0 ≤ deriv (deriv T) s) ∧
+theorem vacuum_convex_truncation_with_slope {a : ℝ} (ha : 0 < a) :
+    ∃ T : ℝ → ℝ, ContDiff ℝ 2 T ∧ (∀ s ≤ a, T s = 0 ∧ deriv T s = 0) ∧
+      (∀ s, 0 ≤ deriv T s ∧ deriv T s ≤ 1 ∧ 0 ≤ deriv (deriv T) s) ∧
       ∀ s ≥ 0, 0 ≤ T s ∧ T s ≤ s ∧ s ≤ T s+2*a := by
   let g (s : ℝ) := Real.smoothTransition (s/a-1)
   have hgc : ContDiff ℝ 1 g := Real.smoothTransition.contDiff.comp ((contDiff_id.div_const a).sub contDiff_const)
@@ -128,8 +128,9 @@ theorem vacuum_convex_truncation {a : ℝ} (ha : 0 < a) :
     exact ⟨fun s => (hT s).differentiableAt,by simp,hd.symm ▸ hgc⟩
   have hgmono : Monotone g := fun _ _ h => Real.smoothTransition.monotone (sub_le_sub_right (div_le_div_of_nonneg_right h ha.le) 1)
   have hpos {s : ℝ} (hs : 0 ≤ s) : 0 ≤ T s := intervalIntegral.integral_nonneg hs (fun _ _ => Real.smoothTransition.nonneg _)
-  refine ⟨T,hsm,?_,fun s => hd ▸ ⟨Real.smoothTransition.nonneg _,hgmono.deriv_nonneg⟩,?_⟩
+  refine ⟨T,hsm,?_,fun s => hd ▸ ⟨Real.smoothTransition.nonneg _,Real.smoothTransition.le_one _,hgmono.deriv_nonneg⟩,?_⟩
   · intro s hs
+    refine ⟨?_,hd ▸ Real.smoothTransition.zero_of_nonpos (sub_nonpos.mpr ((div_le_one ha).mpr hs))⟩
     change (∫ y in (0:ℝ)..s, g y) = 0
     rw [intervalIntegral.integral_congr (g := fun _ => (0:ℝ)) (fun y hy => ?_),intervalIntegral.integral_zero]
     apply Real.smoothTransition.zero_of_nonpos
@@ -151,6 +152,15 @@ theorem vacuum_convex_truncation {a : ℝ} (ha : 0 < a) :
         rw [he] at hi
         linarith only [hi,hpos (show 0 ≤ 2*a by positivity)]
       · linarith only [hpos hs,lt_of_not_ge ht]
+
+/-- The convex truncation has a uniform error on the positive half-line. -/
+theorem vacuum_convex_truncation {a : ℝ} (ha : 0 < a) :
+    ∃ T : ℝ → ℝ, ContDiff ℝ 2 T ∧ (∀ s ≤ a, T s = 0) ∧
+      (∀ s, 0 ≤ deriv T s ∧ 0 ≤ deriv (deriv T) s) ∧
+      ∀ s ≥ 0, 0 ≤ T s ∧ T s ≤ s ∧ s ≤ T s+2*a := by
+
+  obtain ⟨T,hT,hzero,hd,hbound⟩ := vacuum_convex_truncation_with_slope ha
+  exact ⟨T,hT,fun s hs => (hzero s hs).1,fun s => ⟨(hd s).1,(hd s).2.2⟩,hbound⟩
 
 /-- A scalar continuous up to the wall from the vacuum is integrable for
 the wall measure. -/

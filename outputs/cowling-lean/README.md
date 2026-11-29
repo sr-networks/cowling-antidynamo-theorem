@@ -1,6 +1,6 @@
 # Cowling's theorem in Lean
 
-Lean proves **Theorem 2** of `cowling-energy-proof.tex` for the global Faraday problem. It gives existence and uniqueness for every compatible axisymmetric initial field and uniform exponential decay of the total magnetic energy. For classical Theorem 1, Lean proves energy decay under explicit coefficient, regularity and oriented cavity assumptions. Given the classical exterior harmonic profiles and conductor-side regularity listed below, it also proves pointwise exponential decay of the poloidal magnetic field on all of space and of its azimuthal current on the closed physical conductor for every $t\ge2$. The full pointwise bounds for the magnetic field and current remain open. [Theorem 2](Cowling/WeakEnergyTheorem.lean) · [Classical energy and current estimates](Cowling/ClassicalScalarEnergy.lean)
+Lean proves **Theorem 2** of `cowling-energy-proof.tex` for the global Faraday problem. It gives existence and uniqueness for every compatible axisymmetric initial field and uniform exponential decay of the total magnetic energy. For classical Theorem 1, Lean proves energy decay under explicit coefficient, regularity and oriented cavity assumptions. Given the classical exterior harmonic profiles and local conductor-side regularity listed below, Lean also proves pointwise exponential decay of the complete magnetic field on all of space and of the azimuthal current on the closed physical conductor for every $t\ge2$. The meridional current estimate and the construction of those exterior profiles remain open. [Theorem 2](Cowling/WeakEnergyTheorem.lean) · [Classical energy and current estimates](Cowling/ClassicalScalarEnergy.lean)
 
 The project uses Lean **4.35.0** and mathlib commit
 `56a005855ea17e0b0958f73ec801ae140b0a1679`, which is the mathlib `v4.35.0` release.
@@ -239,6 +239,8 @@ Lean integrates this inequality on nested time windows and proves the fixed-doma
 
 The Newton formulas give a bound for the global potential and its radius-weighted first derivatives in terms of the conductor supremum of $|\Delta_5 w|$. The weight controls the physical magnetic reconstruction even in the unbounded exterior. In particular, the poloidal magnetic field decays uniformly on all of space and its azimuthal current decays uniformly up to each wall under the classical hypotheses above. The bound on $\nabla\Omega$ gives uniform decay of the bulk forcing in the toroidal equation. Separately, the exact toroidal energy in each enclosed off-axis cavity equals the square of its circulation amplitude times its physical three-dimensional capacity. Exponential total-energy decay therefore bounds all cavity amplitudes, and the positive distance of each active cavity from the rotation axis gives uniform decay of the lifted toroidal scalar on the entire closed vacuum. [Poloidal magnetic field and current](Cowling/ClassicalPoloidalFieldDecay.lean) · [Rotational forcing](Cowling/ClassicalRotationalForceDecay.lean) · [Cavity energy and amplitudes](Cowling/ClassicalCavityAmplitudeDecay.lean)
 
+For the toroidal scalar $q$, Lean identifies its squared norm on the lifted conductor with $\pi$ times the physical toroidal magnetic energy there. On each unit time window, take a positive threshold bounding both the forcing and the toroidal wall values. A smooth convex function of $q$ has zero derivative throughout this range, so its power gives a test with zero wall flux on every boundary component. The resulting differential energy inequality and Moser iteration bound $q$ pointwise on the final half-window by its space-time square norm and the threshold. The proof uses two local spatial derivatives and one local joint derivative of the conductor-side $q$ at positive times. In the vacuum the explicit cavity circulation formula controls the physical toroidal field directly. Combining this with the poloidal estimate gives uniform decay of the complete physical magnetic field. [Whole-space field theorem](Cowling/ClassicalMagneticFieldDecay.lean) · [Toroidal window estimate](Cowling/ClassicalToroidalSmoothing.lean) · [Differential energy estimate](Cowling/ClassicalToroidalCaccioppoli.lean)
+
 ## Analytic proofs that remain for the classical theorem
 
 The following steps in the manuscript’s classical proof remain to be formalized for Theorem 1.
@@ -251,10 +253,9 @@ The following steps in the manuscript’s classical proof remain to be formalize
    must be proved.
 5. The Kato inequality, cavity flux cancellation and weighted-mass decay must be
    proved from the coupled conductor and Faraday equations.
-6. The parabolic window-smoothing bound must be proved. The current
-   `window_smoothing` field is an explicit assumption.
+6. The original scalar weighted-mass route still assumes its `window_smoothing` estimate. The separate proof above derives toroidal pointwise smoothing directly from total-energy decay and the equation.
 7. The classical auxiliary Dirichlet solutions must be constructed with regularity up to every wall. The poloidal current iteration is complete under this solvability assumption and the local regularity in `CurrentSliceRegularity`.
-8. The toroidal parabolic boundary regularity estimate must be proved.
+8. The remaining current component requires a pointwise bound on the toroidal gradient up to every wall, coupled to the time derivatives of the cavity circulations.
 9. The complete geometry and regularity hypotheses must be stated and connected
    to these estimates without adding unjustified assumptions.
 

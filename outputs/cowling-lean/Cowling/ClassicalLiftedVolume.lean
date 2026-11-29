@@ -106,24 +106,18 @@ theorem lifted_laplacian_continuousAt {u : E 5 → ℝ} {x : E 5} (h : ContDiffA
   let h₁ : ContDiffAt ℝ 1 (spatialPartial i u) x := (h.fderiv_right (m := 1) (by decide)).clm_apply contDiffAt_const
   exact ((h₁.fderiv_right (m := 0) (by decide)).clm_apply contDiffAt_const).continuousAt
 
-/-- The lifted poloidal dissipation equals pi times the physical squared
-azimuthal-current integral, with its cylindrical weight. All integrations
-are over the original conductor or its specified lift. -/
-theorem PhysicalData.poloidalDissipation_change_of_variables (d : PhysicalData) (geo : Weak.Geometry d.conductor)
-    {t : ℝ} (hs : Axisymmetric5 (d.wInterior t))
-    (hc : ∀ y ∈ closure d.conductor5, ContDiffAt ℝ 2 (d.wInterior t) y)
-    (hthree : IntegrableOn (fun x : E 3 => rhoSquared3 x*(laplacian (d.wInterior t) (liftPhysical x))^2) d.conductor) :
-    IntegrableOn (fun y => (laplacian (d.wInterior t) y)^2) d.conductor5 ∧
-    d.poloidalDissipation5 t =
-      Real.pi*(∫ x in d.conductor, rhoSquared3 x*(laplacian (d.wInterior t) (liftPhysical x))^2) := by
+/-- Integrating a continuous rotation-invariant scalar on the lifted conductor
+equals its radius-squared physical integral times pi. Symmetry is required
+only when the points lie over the conductor. -/
+theorem PhysicalData.lifted_conductor_integral (d : PhysicalData) (geo : Weak.Geometry d.conductor) {v : E 5 → ℝ}
+    (hcont : ContinuousOn v (closure d.conductor5))
+    (hs : ∀ y ∈ d.conductor5, ∀ p : E 5, rhoSquared5 p = rhoSquared5 y → p 4 = y 4 → v p = v y)
+    (hthree : IntegrableOn (fun x : E 3 => rhoSquared3 x*v (liftPhysical x)) d.conductor) :
+    IntegrableOn v d.conductor5 ∧ (∫ y in d.conductor5, v y) = Real.pi*(∫ x in d.conductor, rhoSquared3 x*v (liftPhysical x)) := by
   classical
-  let u := d.wInterior t
-  let F := d.conductor5.indicator (fun y => (laplacian u y)^2)
+  let F := d.conductor5.indicator v
   let f := fun z r : ℝ => F !₂[r,0,0,0,z]
   obtain ⟨ho,hb⟩ := d.lifted_conductor_open_bounded geo
-  have hcont : ContinuousOn (fun y => (laplacian u y)^2) (closure d.conductor5) := by
-    intro y hy
-    exact ((lifted_laplacian_continuousAt (hc y hy)).pow 2).continuousWithinAt
   have hi := (hcont.integrableOn_compact (μ := volume) hb.isCompact_closure).mono_set (subset_closure (s := d.conductor5))
   have he (y : E 5) : f (y 4) (rho5 y) = F y := by
     let p : E 5 := !₂[rho5 y,0,0,0,y 4]
@@ -134,12 +128,12 @@ theorem PhysicalData.poloidalDissipation_change_of_variables (d : PhysicalData) 
     have hz : p 4 = y 4 := rfl
     have hm : p ∈ d.conductor5 ↔ y ∈ d.conductor5 := by
       simp only [PhysicalData.conductor5,mem_preimage,physicalSlice,rho5,hr,hz]
-    change d.conductor5.indicator (fun v => (laplacian u v)^2) p = d.conductor5.indicator _ y
+    change d.conductor5.indicator v p = d.conductor5.indicator _ y
     by_cases hy : y ∈ d.conductor5
     · simp only [indicator_of_mem hy,indicator_of_mem (hm.mpr hy)]
-      rw [lifted_laplacian_invariant hs (hc _ (subset_closure hy)) hr hz]
+      exact hs y hy p hr hz
     · simp [hy,hm.not.mpr hy]
-  let g := fun x : E 3 => rhoSquared3 x*(laplacian u (liftPhysical x))^2
+  let g := fun x : E 3 => rhoSquared3 x*v (liftPhysical x)
   have hphys (x : E 3) : rhoSquared3 x*f (x 2) (Real.sqrt (rhoSquared3 x)) = d.conductor.indicator g x := by
     have hsx : rho5 (liftPhysical x) = Real.sqrt (rhoSquared3 x) := by
       simp [rho5,rhoSquared5,Fin.sum_univ_succ,liftPhysical,rhoSquared3]
@@ -151,8 +145,23 @@ theorem PhysicalData.poloidalDissipation_change_of_variables (d : PhysicalData) 
   have h3 := (integrable_indicator_iff geo.isOpen.measurableSet).mpr hthree
   have hv := lifted_cylindrical_integral f (by simpa only [he,F] using h5) (by simpa only [hphys,g] using h3)
   refine ⟨hi,?_⟩
-  simpa only [he,F,hphys,g,u,PhysicalData.poloidalDissipation5,integral_indicator ho.measurableSet,
+  simpa only [he,F,hphys,g,integral_indicator ho.measurableSet,
     integral_indicator geo.isOpen.measurableSet] using hv
+
+/-- The lifted poloidal dissipation equals pi times the physical squared
+azimuthal-current integral, with its cylindrical weight. All integrations
+are over the original conductor or its specified lift. -/
+theorem PhysicalData.poloidalDissipation_change_of_variables (d : PhysicalData) (geo : Weak.Geometry d.conductor)
+    {t : ℝ} (hs : Axisymmetric5 (d.wInterior t))
+    (hc : ∀ y ∈ closure d.conductor5, ContDiffAt ℝ 2 (d.wInterior t) y)
+    (hthree : IntegrableOn (fun x : E 3 => rhoSquared3 x*(laplacian (d.wInterior t) (liftPhysical x))^2) d.conductor) :
+    IntegrableOn (fun y => (laplacian (d.wInterior t) y)^2) d.conductor5 ∧
+    d.poloidalDissipation5 t =
+      Real.pi*(∫ x in d.conductor, rhoSquared3 x*(laplacian (d.wInterior t) (liftPhysical x))^2) := by
+
+  exact d.lifted_conductor_integral geo
+    (fun y hy => ((lifted_laplacian_continuousAt (hc y hy)).pow 2).continuousWithinAt)
+    (fun y hy _ hρ hz => congrArg (· ^ (2:ℕ)) (lifted_laplacian_invariant hs (hc _ (subset_closure hy)) hρ hz)) hthree
 
 /-- The square of the lifted poloidal Laplacian has an exponentially decaying
 integral on each unit time slab. The constants come from the physical weak
