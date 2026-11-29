@@ -96,14 +96,18 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalCavityParametrization.smooth_toroidal_wall_lifts
 #print axioms Cowling.PhysicalCavityParametrization.toroidal_data_from_poloidal_current
 #print axioms Cowling.PhysicalCavityParametrization.toroidal_field_decay
+#print axioms Cowling.PhysicalCavityParametrization.toroidal_gradient_decay
 #print axioms Cowling.PhysicalCavityParametrization.toroidal_vacuum_bound
+#print axioms Cowling.PhysicalCavityParametrization.toroidal_wall_and_bulk_feedback
 #print axioms Cowling.PhysicalCavityParametrization.toroidal_wall_and_circulation_decay
 #print axioms Cowling.PhysicalCavityParametrization.toroidal_wall_decay
 #print axioms Cowling.PhysicalCavityParametrization.toroidal_wall_feedback
 #print axioms Cowling.PhysicalCavityParametrization.toroidal_window_data_decay
+#print axioms Cowling.PhysicalCavityParametrization.toroidal_window_gradient
 #print axioms Cowling.PhysicalCavityParametrization.toroidal_window_wall_and_nodes
 #print axioms Cowling.PhysicalData.cavity_shear_differential
 #print axioms Cowling.PhysicalData.cavity_toroidal_flux_jet
+#print axioms Cowling.PhysicalData.classical_theorem_one_of_dirichlet_profiles
 #print axioms Cowling.PhysicalData.compact_vacuum_transport
 #print axioms Cowling.PhysicalData.continuous_poloidal_source
 #print axioms Cowling.PhysicalData.current_decay_from_toroidal_gradient
@@ -1315,6 +1319,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.field_indicator_pair
 #print axioms Cowling.full_angle_integral_zero
 #print axioms Cowling.global_curl_test_inner
+#print axioms Cowling.gradient_of_upper_increments
 #print axioms Cowling.heightHorizontal_fst
 #print axioms Cowling.heightHorizontal_snd
 #print axioms Cowling.heightHorizontal_volume
@@ -1474,9 +1479,18 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ordinary_far_field
 #print axioms Cowling.ordinary_signed_section_connected
 #print axioms Cowling.ordinary_toroidal_time_derivative
+#print axioms Cowling.parabolic_contact_contradiction
+#print axioms Cowling.parabolic_contact_gradients
+#print axioms Cowling.parabolic_contact_lines
 #print axioms Cowling.parabolic_cylinder_maximum
+#print axioms Cowling.parabolic_gradient_from_boundary_increments
+#print axioms Cowling.parabolic_longitudinal_contact
+#print axioms Cowling.parabolic_modulus_lipschitz
 #print axioms Cowling.parabolic_power_gain
 #print axioms Cowling.parabolic_small_wall_gradient
+#print axioms Cowling.parabolic_transverse_contact
+#print axioms Cowling.parabolic_two_point_comparison
+#print axioms Cowling.parabolic_wall_and_bulk_gradient_with_modes
 #print axioms Cowling.parabolic_wall_gradient_with_modes
 #print axioms Cowling.physicalLiftLinear_apply
 #print axioms Cowling.physicalLiftLinear_single
@@ -1540,6 +1554,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.positive_section_image
 #print axioms Cowling.power_energy_time_window
 #print axioms Cowling.power_norm_le_of_pointwise
+#print axioms Cowling.quadratic_line_contact
 #print axioms Cowling.radialDerivativeRatio_agrees
 #print axioms Cowling.radialDerivativeRatio_contDiff
 #print axioms Cowling.radialDerivativeRatio_zero
@@ -1555,6 +1570,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.radius_reflection_twice
 #print axioms Cowling.radius_weight_measurable
 #print axioms Cowling.reflected_area_integral_zero
+#print axioms Cowling.reflected_contact_laplacians
 #print axioms Cowling.reflected_meridian_at_pi
 #print axioms Cowling.reflected_planar_curl
 #print axioms Cowling.reflected_vacuum_curl_correction
@@ -1576,6 +1592,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.revolved_vacuum_correction
 #print axioms Cowling.revolved_volume_pairs
 #print axioms Cowling.scalar_global_faraday
+#print axioms Cowling.second_at_local_maximum
 #print axioms Cowling.signed_cavity_positive_radius
 #print axioms Cowling.signed_section_bounded_boundary
 #print axioms Cowling.signed_section_frontier
@@ -1607,6 +1624,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.smooth_wall_taylor_bound
 #print axioms Cowling.smooth_wall_transport_jump
 #print axioms Cowling.space_slice_jet
+#print axioms Cowling.spatial_affine_line_jet
 #print axioms Cowling.strong_conclusion_of_uniform_estimates
 #print axioms Cowling.sublevel_derivative_product
 #print axioms Cowling.symmetric_meridional_lift

@@ -75,6 +75,7 @@ public import Cowling.WeakInitialApproximation
 public import Cowling.WeakEnergyTheorem
 public import Cowling.ClassicalMoser
 public import Cowling.ClassicalInterfaceCurrentDecay
+public import Cowling.ClassicalPointwiseTheorem
 public import Cowling.ClassicalDiffusivityFlux
 public import Cowling.ClassicalVacuumFluxSign
 public import Cowling.ClassicalWallPowerTrace
@@ -91,7 +92,7 @@ The package proves Theorem 2 of `cowling-energy-proof.tex` for the global Farada
 problem. Every compatible axisymmetric initial field has a unique weak solution,
 and every such solution satisfies a uniform exponential bound on its total energy.
 Under explicit classical regularity and harmonic-extension hypotheses, the full
-magnetic field, the azimuthal current and the complete one-sided current on
-all interfaces decay pointwise. The interior meridional current bound and
-verification of the full classical hypotheses remain open.
+magnetic field and the full one-sided current throughout the closed conductor
+decay pointwise. Construction of the auxiliary exterior Dirichlet profiles and
+verification of the hypotheses for the full classical class remain open.
 -/

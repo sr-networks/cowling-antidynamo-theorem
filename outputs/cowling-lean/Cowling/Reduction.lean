@@ -131,8 +131,8 @@ theorem energy_decay_of_analytic_estimates {d : PhysicalData} {c : CavityFamily}
   intro t ht
   exact ⟨h.finite_magnetic_energy t ht, hbound t ht⟩
 
-/-- This lemma only combines two supplied uniform estimates with common constants.
-The DtN/Moser and toroidal regularity proofs that should supply them are not formalized. -/
+/-- This lemma puts the uniform magnetic-field and conductor-current estimates
+under a common time-decay rate and prefactor. -/
 theorem strong_conclusion_of_uniform_estimates {d : PhysicalData}
     (hB : UniformExpBoundFrom d.magneticField univ 2)
     (hJ : UniformExpBoundFrom d.conductorCurrent (closure d.conductor) 2) :

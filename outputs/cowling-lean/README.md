@@ -1,6 +1,6 @@
 # Cowling's theorem in Lean
 
-Lean proves **Theorem 2** of `cowling-energy-proof.tex` for the global Faraday problem. It gives existence and uniqueness for every compatible axisymmetric initial field and uniform exponential decay of the total magnetic energy. For classical Theorem 1, Lean proves energy decay under explicit coefficient, regularity and oriented cavity assumptions. Given the classical exterior harmonic profiles and local conductor-side regularity listed below, Lean also proves pointwise exponential decay of the complete magnetic field on all of space and of the azimuthal current on the closed physical conductor for every $t\ge2$. With the physical cavity law and local first spatial derivatives of angular velocity at the walls, Lean also proves exponential decay of the full conductor-side current on every interface and of every cavity circulation derivative. The estimate for the meridional current inside the conductor and the construction of the exterior profiles remain open. [Theorem 2](Cowling/WeakEnergyTheorem.lean) · [Classical energy and current estimates](Cowling/ClassicalScalarEnergy.lean)
+Lean proves **Theorem 2** for the global Faraday problem. Every compatible axisymmetric initial field has a unique finite-energy weak solution, and its total magnetic energy decays exponentially. For classical Theorem 1, Lean proves the total-energy estimate from time zero and the pointwise estimates for the full magnetic field and the full current from time two, including the one-sided current on every wall. The classical proof uses the exterior harmonic profiles, regularity and Faraday realization specified below. Deriving these hypotheses throughout the manuscript’s stated class remains open. [Finite-energy theorem](Cowling/WeakEnergyTheorem.lean) · [Classical theorem with explicit hypotheses](Cowling/ClassicalPointwiseTheorem.lean)
 
 The project uses Lean **4.35.0** and mathlib commit
 `56a005855ea17e0b0958f73ec801ae140b0a1679`, which is the mathlib `v4.35.0` release.
@@ -243,9 +243,13 @@ For the toroidal scalar $q$, Lean identifies its squared norm on the lifted cond
 
 The cavity Faraday integrals now give control of the wall gradient of $q$. Magnetic matching recovers each circulation from a fixed positive-radius wall point. For the signed rotational wall forcing, an exact differential cancels the part proportional to angular velocity itself. The remaining integral involves the poloidal flux and the spatial gradient of angular velocity on the wall. Fixed smooth lifts of the cavity values and a quadratic barrier in a narrow conductor-side layer give a gradient bound in which the coefficient multiplying the circulation derivatives can be made arbitrarily small. The physical Faraday equations absorb that term. Lean obtains uniform exponential decay of the toroidal gradient on the entire wall, the full one-sided physical current there, and the circulation derivatives for all $t\ge2$. The initial local regularity includes continuous first spatial derivatives of angular velocity near the wall. [Interface current theorem](Cowling/ClassicalInterfaceCurrentDecay.lean) · [Signed rotational forcing](Cowling/ClassicalCavityShearDecay.lean) · [Wall estimate](Cowling/ClassicalParabolicCavityGradient.lean) · [Absorption in the cavity equations](Cowling/ClassicalToroidalWallClosure.lean)
 
-## Analytic proofs that remain for the classical theorem
+A two-point comparison now gives the gradient of $q$ inside the conductor as well. At a maximum of a spatial difference, one reflects the displacements parallel to the chord between the two points and moves the four perpendicular directions together. Ellipticity gives a negative term in the parallel direction. The transverse error is controlled by the spatial Lipschitz bound on the square root of diffusivity. The wall comparison and the physical circulation equations supply the boundary estimates for this argument. Reconstruction gives the pointwise bound on every component of the physical current, including on the axis. [Two-point comparison](Cowling/ClassicalParabolicIncrement.lean) · [Toroidal gradient](Cowling/ClassicalToroidalGradientDecay.lean) · [Classical field and current theorem](Cowling/ClassicalPointwiseTheorem.lean)
 
-The following steps in the manuscript’s classical proof remain to be formalized for Theorem 1.
+## Scope of the classical proof
+
+Two questions remain for the general classical statement. The proof uses auxiliary exterior Dirichlet solutions with regularity at every wall. It also uses explicit coefficient, cavity geometry, local regularity and Faraday realization assumptions. The section above records the conditions under which the scalar equations supply that realization.
+
+The manuscript also describes a scalar route to energy decay. Several steps in that route remain open in Lean.
 
 1. The transmission maximum principle and scalar barrier estimate must be proved.
 2. The direct scalar energy argument still requires its interface identities and its limits at infinity and on the axis. The Maxwell argument gives whole-space energy decay on the physical geometry with oriented cavity curves. A comparison of its explicit coefficient and regularity assumptions with the full manuscript class remains open.
@@ -256,16 +260,10 @@ The following steps in the manuscript’s classical proof remain to be formalize
 5. The Kato inequality, cavity flux cancellation and weighted-mass decay must be
    proved from the coupled conductor and Faraday equations.
 6. The original scalar weighted-mass route still assumes its `window_smoothing` estimate. The separate proof above derives toroidal pointwise smoothing directly from total-energy decay and the equation.
-7. The classical auxiliary Dirichlet solutions must be constructed with regularity up to every wall. The poloidal current iteration is complete under this solvability assumption and the local regularity in `CurrentSliceRegularity`.
-8. The full conductor current estimate still requires a uniform bound on the toroidal gradient inside the conductor. Lean derives the gradient bound on every wall and controls every cavity circulation derivative from the Faraday law.
-9. The complete geometry and regularity hypotheses must be stated and connected
-   to these estimates without adding unjustified assumptions.
+The poloidal current iteration uses the geometry-wide exterior Dirichlet solutions and the three trace profiles in `CurrentDirichletProfiles`. The proof of toroidal gradient decay uses the spatial bounds on diffusivity and the physical cavity equations. [Poloidal current iteration](Cowling/ClassicalPoloidalMoserStep.lean) · [Toroidal gradient estimate](Cowling/ClassicalToroidalGradientDecay.lean)
 
 In particular, `EnergyAnalyticEstimates.mass_decay` assumes weighted-mass decay.
-The project does not derive it from the Kato inequality. Similarly,
-`strong_conclusion_of_uniform_estimates` only puts already supplied bounds on the
-full field and full current under common constants. It is not the missing
-regularity proof.
+The classical theorem linked above uses the global Faraday energy estimate and derives the two pointwise bounds before putting them under common constants.
 
 No local declaration uses `axiom`, `sorry` or `admit` to fill these gaps. The gaps
 remain explicit hypotheses or unproved target propositions for Theorem 1. The

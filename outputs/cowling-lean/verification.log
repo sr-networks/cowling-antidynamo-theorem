@@ -2,15 +2,14 @@ $ lake env lean --version
 Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 
 $ lake build
-⚠ [4132/4251] Replayed PDEFoundation.Sobolev.H1.ZeroExtension
+⚠ [4025/4300] Replayed PDEFoundation.Sobolev.H1.ZeroExtension
 warning: PDEFoundation/Sobolev/H1/ZeroExtension.lean:92:7: `MeasureTheory.eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm` has been deprecated: Use `MeasureTheory.eLpNorm_le_eLpNorm_mul_eLpNorm` instead
 
 Hint: Replace the deprecated name:
   eLpNorm_le_eLpNorm_mul_eLpNorm_̵o̵f̵_̵n̵n̵n̵o̵r̵m̵
-✔ [4577/4580] Built Cowling.ClassicalScalarEnergy (5.8s)
-✔ [4578/4580] Built Cowling.ClassicalWallPowerTrace (5.9s)
-✔ [4579/4580] Built Cowling (4.1s)
-Build completed successfully (4580 jobs).
+✔ [4418/4586] Built Cowling.Reduction (7.8s)
+✔ [4585/4586] Built Cowling (4.7s)
+Build completed successfully (4586 jobs).
 
 $ lake env lean Audit.lean
 Cowling.NoteTheorem1Target (d : Cowling.PhysicalData) : Prop
@@ -110,7 +109,13 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
  Classical.choice,
  Quot.sound]
 'Cowling.PhysicalCavityParametrization.toroidal_field_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.PhysicalCavityParametrization.toroidal_gradient_decay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 'Cowling.PhysicalCavityParametrization.toroidal_vacuum_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.PhysicalCavityParametrization.toroidal_wall_and_bulk_feedback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 'Cowling.PhysicalCavityParametrization.toroidal_wall_and_circulation_decay' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
@@ -121,11 +126,17 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.PhysicalCavityParametrization.toroidal_window_data_decay' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'Cowling.PhysicalCavityParametrization.toroidal_window_gradient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 'Cowling.PhysicalCavityParametrization.toroidal_window_wall_and_nodes' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 'Cowling.PhysicalData.cavity_shear_differential' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.cavity_toroidal_flux_jet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.PhysicalData.classical_theorem_one_of_dirichlet_profiles' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 'Cowling.PhysicalData.compact_vacuum_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.continuous_poloidal_source' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.current_decay_from_toroidal_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1349,6 +1360,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.field_indicator_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.full_angle_integral_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.global_curl_test_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.gradient_of_upper_increments' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.heightHorizontal_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.heightHorizontal_snd' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.heightHorizontal_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1508,9 +1520,18 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.ordinary_far_field' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.ordinary_signed_section_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.ordinary_toroidal_time_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.parabolic_contact_contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.parabolic_contact_gradients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.parabolic_contact_lines' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.parabolic_cylinder_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.parabolic_gradient_from_boundary_increments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.parabolic_longitudinal_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.parabolic_modulus_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.parabolic_power_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.parabolic_small_wall_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.parabolic_transverse_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.parabolic_two_point_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.parabolic_wall_and_bulk_gradient_with_modes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.parabolic_wall_gradient_with_modes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.physicalLiftLinear_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.physicalLiftLinear_single' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1574,6 +1595,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.positive_section_image' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.power_energy_time_window' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.power_norm_le_of_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.quadratic_line_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.radialDerivativeRatio_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.radialDerivativeRatio_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.radialDerivativeRatio_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1589,6 +1611,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.radius_reflection_twice' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.radius_weight_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.reflected_area_integral_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.reflected_contact_laplacians' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.reflected_meridian_at_pi' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.reflected_planar_curl' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.reflected_vacuum_curl_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1610,6 +1633,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.revolved_vacuum_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.revolved_volume_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.scalar_global_faraday' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.second_at_local_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.signed_cavity_positive_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.signed_section_bounded_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.signed_section_frontier' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1641,6 +1665,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.smooth_wall_taylor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.smooth_wall_transport_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.space_slice_jet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.spatial_affine_line_jet' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.strong_conclusion_of_uniform_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.sublevel_derivative_product' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.symmetric_meridional_lift' depends on axioms: [propext, Classical.choice, Quot.sound]

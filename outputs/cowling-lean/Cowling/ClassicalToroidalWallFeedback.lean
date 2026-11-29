@@ -25,26 +25,27 @@ theorem cartesian_gradient_const_mul {n : ℕ} {f : E n → ℝ} {x : E n} (h : 
   apply (InnerProductSpace.toDual ℝ (E n)).injective
   rw [map_smul,cartesian_gradient_dual,cartesian_gradient_dual,fderiv_const_mul h]
 
-/-- Cutting off the physical solution by elapsed time gives zero initial
-data. Lifting the actual wall values and applying the collar estimate
-bounds the toroidal wall gradient with any prescribed positive coefficient
-in front of the cutoff circulation derivatives. -/
-theorem PhysicalCavityParametrization.toroidal_wall_feedback {d : PhysicalData} {geo : Geometry d.conductor}
+/-- Time cutoff and the smooth lifts of the physical cavity values give a
+wall-gradient estimate with a small coefficient on the circulation rates.
+A two-point comparison estimates the interior gradient on the same window. -/
+theorem PhysicalCavityParametrization.toroidal_wall_and_bulk_feedback {d : PhysicalData} {geo : Geometry d.conductor}
     {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
     (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree)
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (reg : d.ToroidalPowerRegularity) (eq : d.ToroidalEquation)
     {ε : ℝ} (hε : 0 < ε) :
-    ∃ K : ℝ, 0 < K ∧ ∀ {a U X : ℝ}, 0 < a → 0 ≤ U → 0 ≤ X → d.ToroidalWindowBounds c a U →
+    ∃ K N : ℝ, 0 < K ∧ 0 < N ∧ ∀ {a U X : ℝ}, 0 < a → 0 ≤ U → 0 ≤ X → d.ToroidalWindowBounds c a U →
       (∀ t ∈ Ioc a (a+1), ∀ j, |deriv (fun s => (s-a)*c.amplitude j s) t| ≤ X) →
-      ∀ t ∈ Icc a (a+1), ∀ y ∈ frontier d.conductor5, ‖(t-a) • gradient (d.qInterior t) y‖ ≤ K*U+ε*X := by
+      (∀ t ∈ Icc a (a+1), ∀ y ∈ frontier d.conductor5, ‖(t-a) • gradient (d.qInterior t) y‖ ≤ K*U+ε*X) ∧
+      ∀ t ∈ Ioc a (a+1), ∀ x ∈ d.conductor5, ‖(t-a) • gradient (d.qInterior t) x‖ ≤ N*(U+X) := by
   obtain ⟨ψ,smooth,trace⟩ := P.smooth_toroidal_wall_lifts vac htr hm
   obtain ⟨ho,hb⟩ := d.lifted_conductor_open_bounded geo
   have hk := hc.bound_nonneg
-  obtain ⟨K,hK,est⟩ := parabolic_wall_gradient_with_modes ho hb geo.liftedBoundary smooth hc.eta0_pos (abs_nonneg η₁)
-    (mul_nonneg (by norm_num : (0:ℝ) ≤ 14) hk) hε
+  obtain ⟨D,hD,lip⟩ := d.sqrt_diffusivity_lipschitz geo hc
+  obtain ⟨K,J,hK,hJ,est⟩ := parabolic_wall_and_bulk_gradient_with_modes ho hb geo.liftedBoundary smooth hc.eta0_pos (abs_nonneg η₁)
+    (mul_nonneg (by norm_num : (0:ℝ) ≤ 14) hk) hD hε
   let L := 2+9*k
   have hL : 1 ≤ L := by dsimp only [L]; linarith
-  refine ⟨K*L,mul_pos hK (zero_lt_one.trans_le hL),?_⟩
+  refine ⟨K*L,J*L,mul_pos hK (zero_lt_one.trans_le hL),mul_pos hJ (zero_lt_one.trans_le hL),?_⟩
   intro a U X ha hU hX data rate
   let χ := fun t : ℝ => t-a
   let r := fun t y => χ t*d.qInterior t y
@@ -99,9 +100,31 @@ theorem PhysicalCavityParametrization.toroidal_wall_feedback {d : PhysicalData} 
       exact ⟨by simp [node,χ],fun t ht => (cn t ht).continuousAt.continuousWithinAt,
         fun t ht => (cn t (Ioc_subset_Icc_self ht)).differentiableAt (by decide)⟩)
     (fun t ht j => scaled t ht (data.amplitude t ht j)) rate
-  intro t ht y hy
-  have h := est' t ht y hy ((rs t ht y (frontier_subset_closure hy)).of_le (by decide))
-  rw [rg t ht y (frontier_subset_closure hy)] at h
-  exact h.trans_eq (by ring)
+  constructor
+  · intro t ht y hy
+    have h := est'.1 t ht y hy ((rs t ht y (frontier_subset_closure hy)).of_le (by decide))
+    rw [rg t ht y (frontier_subset_closure hy)] at h
+    exact h.trans_eq (by ring)
+  · intro t ht x hx
+    have h := est'.2 (fun t ht x hx y hy => lip t (ht₀ t (Ioc_subset_Icc_self ht)).le x (subset_closure hx) y (subset_closure hy)) t ht x hx
+    rw [rg t (Ioc_subset_Icc_self ht) x (subset_closure hx)] at h
+    exact h.trans (by nlinarith only [mul_le_mul_of_nonneg_left (le_mul_of_one_le_left hX hL) hJ.le])
+
+/-- Cutting off the physical solution by elapsed time gives zero initial
+data. Lifting the actual wall values and applying the collar estimate
+bounds the toroidal wall gradient with any prescribed positive coefficient
+in front of the cutoff circulation derivatives. -/
+theorem PhysicalCavityParametrization.toroidal_wall_feedback {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k) (reg : d.ToroidalPowerRegularity) (eq : d.ToroidalEquation)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : ℝ, 0 < K ∧ ∀ {a U X : ℝ}, 0 < a → 0 ≤ U → 0 ≤ X → d.ToroidalWindowBounds c a U →
+      (∀ t ∈ Ioc a (a+1), ∀ j, |deriv (fun s => (s-a)*c.amplitude j s) t| ≤ X) →
+      ∀ t ∈ Icc a (a+1), ∀ y ∈ frontier d.conductor5, ‖(t-a) • gradient (d.qInterior t) y‖ ≤ K*U+ε*X := by
+  obtain ⟨K,N,hK,_,est⟩ := P.toroidal_wall_and_bulk_feedback vac htr hm hc reg eq hε
+  refine ⟨K,hK,?_⟩
+  intro a U X ha hU hX data rate
+  exact (est ha hU hX data rate).1
 
 end Cowling
