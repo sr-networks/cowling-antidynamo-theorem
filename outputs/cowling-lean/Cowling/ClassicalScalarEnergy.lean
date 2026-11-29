@@ -1,6 +1,7 @@
 module
 
-public import Cowling.ClassicalToroidalExtension
+public import Cowling.ClassicalGeometricVacuum
+public import Cowling.ClassicalLiftedVolume
 
 @[expose] public section
 noncomputable section
@@ -89,11 +90,10 @@ theorem scalar_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) (c
       ae_restrict_of_ae (s := d.conductor) (realizedField_rep he),hohm,ae_restrict_mem geo.isOpen.measurableSet] with x hh he ho hx
     exact hh.trans ((congrArg₂ (·+·) he ho).trans (conductor_electric_reconstruction d geo hs hr hm hp ht hx).symm)
 
-/-- The scalar transmission problem on an oriented meridional geometry has
-exponential whole-space magnetic energy decay under the stated classical
-regularity, compact-slab bounds and exterior harmonic estimates. -/
-theorem classical_energy_from_scalar_equations (d : PhysicalData) (geo : Geometry d.conductor) (c : CavityFamily)
-    (hg : OrientedMeridianVacuum d.conductor c)
+section
+
+variable (d : PhysicalData) (geo : Geometry d.conductor) (c : CavityFamily)
+    (hg : OrientedMeridianVacuum d.conductor c) (P : PhysicalCavityParametrization geo c)
     {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
     (hc : Admissible d.conductor d.weakCoefficients a M L) (hs : d.AxisymmetricData)
     (hr : d.InteriorClassicalRegularity) (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity)
@@ -111,8 +111,14 @@ theorem classical_energy_from_scalar_equations (d : PhysicalData) (geo : Geometr
     (hfar : ∀ T > (0:ℝ), ∃ K R : ℝ, 0 ≤ K ∧ ∀ t ∈ Ioo 0 T, ∀ x : E 3, R < ‖x‖ →
       |deriv (fun s => d.w s (liftPhysical x)) t| ≤ K/(1+‖x‖)^3 ∧
       ‖gradient (fun y => deriv (fun s => d.w s y) t) (liftPhysical x)‖ ≤ K/(1+‖x‖)^4)
-    (hj : ∀ T > (0:ℝ), ContinuousOn (fun p : ℝ × E 3 => d.conductorCurrent p.1 p.2) (Icc 0 T ×ˢ closure d.conductor)) :
-    EnergyConclusion d := by
+    (hj : ∀ T > (0:ℝ), ContinuousOn (fun p : ℝ × E 3 => d.conductorCurrent p.1 p.2) (Icc 0 T ×ˢ closure d.conductor))
+
+include geo ha hM hL hc hs hr hm htr hdiv hv hp hq hlaw hcav hmatch h₀ hini hreg hjoint hw hnear hfar hj
+
+include hg in
+/-- The scalar transmission and cavity equations produce the classical field
+and conductor current as a global variational solution. -/
+theorem classical_realization_from_scalar_equations : ClassicalFaradayRealization d := by
   classical
   let db (t : ℝ) (x : E 3) := deriv (fun s => d.magneticField s x) t
   let wt (t : ℝ) (y : E 5) := deriv (fun s => d.w s y) t
@@ -130,7 +136,7 @@ theorem classical_energy_from_scalar_equations (d : PhysicalData) (geo : Geometr
     apply ae_restrict_of_forall_mem measurableSet_Ioi
     intro t ht
     simpa only [P,dite_eq_left (show 0 < t from ht)] using (one t ht).choose_spec
-  apply classical_energy_from_profiles d geo ha hM hL hc hs htr hm hdiv hv hmatch h₀
+  apply classical_realization_from_profiles d geo ha hM hL hc hs htr hm hdiv hv hmatch h₀
     (db := db) (wt := wt) _ _ hj (good.mono (fun _ h => h.1)) (good.mono (fun _ h => h.2))
   · intro T hT
     have hwall : ∀ᵐ x ∂volume, x ∉ frontier d.conductor := by
@@ -157,5 +163,29 @@ theorem classical_energy_from_scalar_equations (d : PhysicalData) (geo : Geometr
     have htot := hpol.add htor
     change HasDerivAt (fun s => d.magneticField s x) _ t at htot
     exact htot.deriv.trans (by rw [add_zero,PhysicalData.poloidalElectric,curl_toroidal_reconstruction ((hw t ht.1).differentiable (by decide) _)])
+
+include hg in
+/-- The scalar transmission problem on an oriented meridional geometry has
+exponential whole-space magnetic energy decay under the stated classical
+regularity, compact-slab bounds and exterior harmonic estimates. -/
+theorem classical_energy_from_scalar_equations : EnergyConclusion d :=
+  (classical_realization_from_scalar_equations d geo c hg ha hM hL hc hs hr hm htr hdiv hv hp hq hlaw
+    hcav hmatch h₀ hini hreg hjoint hw hnear hfar hj).energy geo ha hM hL hc
+
+include P in
+/-- On the physical conductor, the scalar equations give exponential decay of both
+whole-space magnetic energy and the lifted poloidal current integrated over
+every unit time interval. The actual vacuum components determine all meridional
+sections, including the truncations of the unbounded exterior. -/
+theorem classical_decay_from_physical_cavities :
+    EnergyConclusion d ∧ ∃ C σ : ℝ, 0 < C ∧ 0 < σ ∧ ∀ s ≥ (0:ℝ),
+      (∫ t in Ioc s (s+1), d.poloidalDissipation5 t) ≤ C*Real.exp (-σ*s)*d.magneticEnergy 0 := by
+  have h := classical_realization_from_scalar_equations d geo c P.orientedMeridianVacuum ha hM hL hc
+    hs hr hm htr hdiv hv hp hq hlaw hcav hmatch h₀ hini hreg hjoint hw hnear hfar hj
+  exact ⟨h.energy geo ha hM hL hc,h.lifted_current_decay geo ha hM hL hc hs
+    (fun t ht x hx => (hreg t ht x hx).1)
+    (fun t ht x hx => (hreg t ht x (subset_closure hx)).2.1.differentiableAt (by decide))⟩
+
+end
 
 end Cowling

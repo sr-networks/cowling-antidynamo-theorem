@@ -87,10 +87,33 @@ theorem exterior_poloidal_envelope {S : Set ℝ} {f : ℝ → E 3 → E 3} {u : 
     linarith only [hv,h₀,hgrad,halg]
 
 
-/-- Classical time regularity, finite initial energy and the usual inverse-cubic
-exterior estimates give energy decay from compact-probe Maxwell–Faraday. The
-magnetic and current trajectories in the energy spaces are constructed here. -/
-theorem classical_energy_from_profiles (d : PhysicalData) (geo : Geometry d.conductor)
+/-- The magnetic trajectory is the whole-space energy representative of the
+classically reconstructed field. -/
+def PhysicalData.magneticTrajectory (d : PhysicalData) (t : ℝ) : Field :=
+  realizedField (d.magneticField t)
+
+/-- The current trajectory is the energy representative of the classical
+conductor current extended by zero to every vacuum component. -/
+def PhysicalData.currentTrajectory (d : PhysicalData) (t : ℝ) : Field :=
+  realizedField (d.conductor.indicator (d.conductorCurrent t))
+
+/-- A classical realization supplies a weak solution and identifies both
+physical representatives at each nonnegative time. -/
+structure ClassicalFaradayRealization (d : PhysicalData) : Prop where
+  solution : Solution d.conductor d.weakCoefficients d.magneticTrajectory d.currentTrajectory
+  symmetric : Axisymmetric (d.magneticTrajectory 0)
+  magnetic : ∀ t ≥ (0:ℝ), d.magneticTrajectory t =ᵐ[volume] d.magneticField t
+  current : ∀ t ≥ (0:ℝ), d.currentTrajectory t =ᵐ[volume] d.conductor.indicator (d.conductorCurrent t)
+
+/-- The global weak evolution bounds the energy of the physical field. -/
+theorem ClassicalFaradayRealization.energy {d : PhysicalData} (h : ClassicalFaradayRealization d)
+    (geo : Geometry d.conductor) {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
+    (hc : Admissible d.conductor d.weakCoefficients a M L) : EnergyConclusion d :=
+  classical_energy_of_representative_solution d geo ha hM hL hc h.solution h.symmetric h.magnetic
+
+section
+
+variable (d : PhysicalData) (geo : Geometry d.conductor)
     {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
     (hc : Admissible d.conductor d.weakCoefficients a M L) (hs : d.AxisymmetricData)
     (htr : d.TransmissionRegularity) (hagree : d.InteriorExtensionsAgree)
@@ -107,8 +130,14 @@ theorem classical_energy_from_profiles (d : PhysicalData) (geo : Geometry d.cond
       (Icc 0 T ×ˢ closure d.conductor)) {P : ℝ → Field}
     (hfaraday : ∀ᵐ t ∂volume.restrict (Ici (0:ℝ)), HasGlobalCurl (P t) (realizedField (db t)))
     (hohm : ∀ᵐ t ∂volume.restrict (Ici (0:ℝ)), ∀ᵐ x ∂volume.restrict d.conductor,
-      P t x = cross3 (d.physicalVelocity t x) (d.magneticField t x)-d.eta t (liftPhysical x) • d.conductorCurrent t x) :
-    EnergyConclusion d := by
+      P t x = cross3 (d.physicalVelocity t x) (d.magneticField t x)-d.eta t (liftPhysical x) • d.conductorCurrent t x)
+
+include geo ha hM hL hc hs htr hagree hdiv hv hm h₀ htime hext hj hfaraday hohm
+
+/-- Finite initial energy, time regularity on compact slabs and exterior
+potential estimates give the classical magnetic and current trajectories of the
+global weak Faraday problem. -/
+theorem classical_realization_from_profiles : ClassicalFaradayRealization d := by
   have hmeas t (ht : 0 ≤ t) := ((hm t ht).locallyLipschitz geo.isOpen).continuous.aestronglyMeasurable (μ := volume)
   have hinit := (memLp_two_iff_integrable_sq_norm (hmeas 0 le_rfl)).mpr h₀
   have hslabs T (hT : 0 < T) : ∃ U : E 3 → ℝ, MemLp U 2 volume ∧
@@ -121,12 +150,23 @@ theorem classical_energy_from_profiles (d : PhysicalData) (geo : Geometry d.cond
   let J := fun t => realizedField (d.conductor.indicator (d.conductorCurrent t))
   have hcur t (ht : 0 ≤ t) : J t =ᵐ[volume] d.conductor.indicator (d.conductorCurrent t) :=
     (classical_current_slab geo (hj (t+1) (by linarith))).1 t ⟨ht,by linarith⟩
-  apply classical_energy_of_differential_maxwell d geo ha hM hL hc hs htr hagree hdiv hv hb
-    (ae_restrict_of_forall_mem measurableSet_Ici hcur) (ae_restrict_of_forall_mem measurableSet_Ici hm)
-    hB (fun T hT => (classical_current_slab geo (hj T hT)).2) hd hfaraday
-  filter_upwards [hohm,ae_restrict_mem measurableSet_Ici] with t h ht
-  filter_upwards [h,ae_restrict_of_ae (s := d.conductor) (hb t ht),
-    ae_restrict_of_ae (s := d.conductor) (hcur t ht),ae_restrict_mem geo.isOpen.measurableSet] with x hh h₁ h₂ hx
-  simpa only [h₁,h₂,indicator_of_mem hx] using hh
+  have hsol : Solution d.conductor d.weakCoefficients d.magneticTrajectory d.currentTrajectory ∧
+      Axisymmetric (d.magneticTrajectory 0) := by
+    apply classical_solution_of_differential_maxwell d geo ha hM hL hc hs htr hagree hdiv hv hb
+      (ae_restrict_of_forall_mem measurableSet_Ici hcur) (ae_restrict_of_forall_mem measurableSet_Ici hm)
+      hB (fun T hT => (classical_current_slab geo (hj T hT)).2) hd hfaraday
+    filter_upwards [hohm,ae_restrict_mem measurableSet_Ici] with t h ht
+    filter_upwards [h,ae_restrict_of_ae (s := d.conductor) (hb t ht),
+      ae_restrict_of_ae (s := d.conductor) (hcur t ht),ae_restrict_mem geo.isOpen.measurableSet] with x hh h₁ h₂ hx
+    simpa only [h₁,h₂,indicator_of_mem hx] using hh
+  exact ⟨hsol.1,hsol.2,hb,hcur⟩
+
+/-- Classical Maxwell–Faraday profiles with the stated compact-slab and
+far-field bounds have exponentially decaying whole-space energy. -/
+theorem classical_energy_from_profiles : EnergyConclusion d :=
+  (classical_realization_from_profiles d geo ha hM hL hc hs htr hagree hdiv hv hm h₀ htime hext hj
+    hfaraday hohm).energy geo ha hM hL hc
+
+end
 
 end Cowling

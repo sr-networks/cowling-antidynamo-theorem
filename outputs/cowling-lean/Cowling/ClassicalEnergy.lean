@@ -60,9 +60,25 @@ theorem PhysicalData.energy_of_field_representative (d : PhysicalData) {B : Fiel
   exact ⟨((memLp_two_iff_integrable_sq_norm hm.aestronglyMeasurable).mp hm).congr he,
     (integral_congr_ae he.symm).trans (field_energy_integral B)⟩
 
-/-- Smooth-probe Maxwell–Faraday, conductor Ohm's law, and magnetic transmission
-suffice for exponential decay of the physical classical energy integral. -/
-theorem classical_energy_of_differential_maxwell (d : PhysicalData) (geo : Geometry d.conductor)
+/-- An axisymmetric representative of a finite-energy solution inherits the
+whole-space energy estimate with its actual magnetic energy integral. -/
+theorem classical_energy_of_representative_solution (d : PhysicalData) (geo : Geometry d.conductor)
+    {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
+    (hc : Admissible d.conductor d.weakCoefficients a M L) {B J : ℝ → Field}
+    (sol : Solution d.conductor d.weakCoefficients B J) (hax : Axisymmetric (B 0))
+    (hb : ∀ t ≥ (0:ℝ), B t =ᵐ[volume] d.magneticField t) : EnergyConclusion d := by
+  obtain ⟨K,σ,hK,hσ,hdec⟩ := weak_energy_theorem d.conductor geo a M L ha hM hL
+  refine ⟨K*‖B 0‖^2,σ,by positivity,hσ,?_⟩
+  intro t ht
+  obtain ⟨hi,he⟩ := d.energy_of_field_representative (hb t ht)
+  refine ⟨hi,?_⟩
+  rw [he]
+  calc _ ≤ K*Real.exp (-σ*t)*‖B 0‖^2 := hdec _ hc _ _ sol hax t ht
+       _ = _ := by ring
+
+section
+
+variable (d : PhysicalData) (geo : Geometry d.conductor)
     {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
     (hc : Admissible d.conductor d.weakCoefficients a M L)
     (hs : d.AxisymmetricData) (htr : d.TransmissionRegularity)
@@ -75,8 +91,14 @@ theorem classical_energy_of_differential_maxwell (d : PhysicalData) (geo : Geome
     (hd : ∀ t > (0:ℝ), HasDerivAt B (D t) t)
     (hfaraday : ∀ᵐ t ∂volume.restrict (Ici (0:ℝ)), HasGlobalCurl (P t) (D t))
     (hohm : ∀ᵐ t ∂volume.restrict (Ici (0:ℝ)), ∀ᵐ x ∂volume.restrict d.conductor,
-      P t x = cross3 (d.physicalVelocity t x) (B t x)-d.eta t (liftPhysical x) • J t x) :
-    EnergyConclusion d := by
+      P t x = cross3 (d.physicalVelocity t x) (B t x)-d.eta t (liftPhysical x) • J t x)
+
+include geo ha hM hL hc hs htr hagree hdiv hv hb hcur hm hB hJ hd hfaraday hohm
+
+/-- Smooth-probe Faraday testing and matching magnetic traces realize the
+classical magnetic field and its conductor current as a global weak solution. -/
+theorem classical_solution_of_differential_maxwell :
+    Solution d.conductor d.weakCoefficients B J ∧ Axisymmetric (B 0) := by
   have hg : ∀ᵐ t ∂volume.restrict (Ici (0:ℝ)), CurlGraph d.conductor (B t) (J t) := by
     filter_upwards [hm,hcur,ae_restrict_mem measurableSet_Ici] with t hm hj ht
     have hi := (d.interior_field_and_current geo hagree ht).2
@@ -91,13 +113,15 @@ theorem classical_energy_of_differential_maxwell (d : PhysicalData) (geo : Geome
     filter_upwards [((axialRotation_preserves_volume θ).quasiMeasurePreserving.ae_eq_comp he),he] with x h₁ h₂
     exact h₁.trans ((classical_field_rotates d (hs 0 le_rfl).1 (hs 0 le_rfl).2.1
       ((htr 0 le_rfl).1.differentiable (by simp)) θ x).trans (congrArg (rotate θ) h₂.symm))
-  obtain ⟨K,σ,hK,hσ,hdec⟩ := weak_energy_theorem d.conductor geo a M L ha hM hL
-  refine ⟨K*‖B 0‖^2,σ,by positivity,hσ,?_⟩
-  intro t ht
-  obtain ⟨hi,he⟩ := d.energy_of_field_representative (hb t ht)
-  refine ⟨hi,?_⟩
-  rw [he]
-  calc _ ≤ K*Real.exp (-σ*t)*‖B 0‖^2 := hdec _ hc _ _ sol hax t ht
-       _ = _ := by ring
+  exact ⟨sol,hax⟩
+
+/-- The physical magnetic energy decays exponentially for a classical solution
+satisfying differential Maxwell–Faraday and conductor Ohm's law. -/
+theorem classical_energy_of_differential_maxwell : EnergyConclusion d := by
+  obtain ⟨sol,hax⟩ := classical_solution_of_differential_maxwell d geo ha hM hL hc hs htr hagree
+    hdiv hv hb hcur hm hB hJ hd hfaraday hohm
+  exact classical_energy_of_representative_solution d geo ha hM hL hc sol hax hb
+
+end
 
 end Cowling

@@ -182,4 +182,47 @@ theorem lifted_laplacian_window_decay (d : PhysicalData) (geo : Weak.Geometry d.
   calc _ ≤ Real.pi*(C*Real.exp (-σ*s)*‖B 0‖^2) := mul_le_mul_of_nonneg_left (hdec s hs₀) Real.pi_pos.le
        _ = _ := by ring
 
+/-- Axisymmetry carries second spatial regularity on the physical slice to
+every point of the closed five-dimensional conductor with the same radius
+and height. This includes the axis and the lifted conductor wall. -/
+theorem lifted_regularity_of_physical_slice (d : PhysicalData) {u : E 5 → ℝ}
+    (hs : Axisymmetric5 u) (h : ∀ x ∈ closure d.conductor, ContDiffAt ℝ 2 u (liftPhysical x))
+    {y : E 5} (hy : y ∈ closure d.conductor5) : ContDiffAt ℝ 2 u y := by
+  have hmap : MapsTo physicalSlice d.conductor5 d.conductor := fun _ he => he
+  have hx := h (physicalSlice y) (hmap.closure (show Continuous physicalSlice by
+    unfold physicalSlice rho5 rhoSquared5
+    fun_prop) hy)
+  have hr : rhoSquared5 y = rhoSquared5 (liftPhysical (physicalSlice y)) := by
+    have hn : 0 ≤ rhoSquared5 y := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+    calc rhoSquared5 y = (rho5 y)^2 := (Real.sq_sqrt hn).symm
+         _ = _ := by simp [liftPhysical,physicalSlice,rhoSquared5,Fin.sum_univ_succ]
+  obtain ⟨R,hyR,hR⟩ := lifted_radius_isometry hr (show y 4 = liftPhysical (physicalSlice y) 4 by rfl)
+  have he : u ∘ R = u := funext (fun v => hs (R v) v (hR v).1 (hR v).2)
+  rw [←hyR] at hx
+  rw [←he]
+  exact hx.comp y R.contDiff.contDiffAt
+
+/-- For the actual classical Faraday trajectory the lifted poloidal current
+dissipation over every unit time interval decays at a rate controlled by
+the initial physical magnetic energy. -/
+theorem ClassicalFaradayRealization.lifted_current_decay {d : PhysicalData} (h : ClassicalFaradayRealization d)
+    (geo : Weak.Geometry d.conductor) {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
+    (hc : Weak.Admissible d.conductor d.weakCoefficients a M L) (hs : d.AxisymmetricData)
+    (hw : ∀ t > (0:ℝ), ∀ x ∈ closure d.conductor, ContDiffAt ℝ 2 (d.wInterior t) (liftPhysical x))
+    (hq : ∀ t > (0:ℝ), ∀ x ∈ d.conductor, DifferentiableAt ℝ (d.qInterior t) (liftPhysical x)) :
+    ∃ C σ : ℝ, 0 < C ∧ 0 < σ ∧ ∀ s ≥ (0:ℝ), (∫ t in Ioc s (s+1), d.poloidalDissipation5 t)
+      ≤ C*Real.exp (-σ*s)*d.magneticEnergy 0 := by
+  have hreg : ∀ᵐ t ∂volume.restrict (Ici (0:ℝ)), ∀ y ∈ closure d.conductor5,
+      ContDiffAt ℝ 2 (d.wInterior t) y := by
+    rw [←restrict_Ioi_eq_restrict_Ici]
+    exact ae_restrict_of_forall_mem measurableSet_Ioi (fun t ht _ hy =>
+      lifted_regularity_of_physical_slice d (hs t (le_of_lt ht)).2.2.1 (hw t ht) hy)
+  have htor : ∀ᵐ t ∂volume.restrict (Ici (0:ℝ)), ∀ x ∈ d.conductor,
+      DifferentiableAt ℝ (d.qInterior t) (liftPhysical x) := by
+    rw [←restrict_Ioi_eq_restrict_Ici]
+    exact ae_restrict_of_forall_mem measurableSet_Ioi hq
+  rw [(d.energy_of_field_representative (h.magnetic 0 le_rfl)).2]
+  exact lifted_laplacian_window_decay d geo ha hM hL hc h.solution h.symmetric hs
+    (ae_restrict_of_forall_mem measurableSet_Ici h.current) hreg htor
+
 end Cowling
