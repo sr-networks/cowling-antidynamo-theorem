@@ -1,7 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=25mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{hyperref}
+\usepackage[pdfusetitle]{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
@@ -9,13 +9,14 @@
 \newcommand{\dd}{\,\mathrm d}
 \newcommand{\Ds}{\Delta^{*}}
 \newcommand{\Om}{\Omega}
+\newcommand{\leanfile}[2]{\href{https://github.com/sr-networks/cowling-antidynamo-theorem/blob/b3cba380fbb4d158566158062f68b8c15a13d997/outputs/cowling-lean/#1}{#2}}
 \title{Cowling's theorem: a corrected decay argument}
-\author{Research note prepared for Sten}
-\date{Revised 27 November 2026}
+\author{ThoughtControl \& GPT Astra 6.2}
+\date{Revised 29 November 2026}
 \begin{document}
 \maketitle
 
-\noindent\textbf{Scope and status.} Theorem~1 treats classical axisymmetric magnetic fields and includes a pointwise current estimate under stronger spatial assumptions. Theorem~\ref{thm:weak} proves an initial-energy bound for every finite-energy variational solution on a fixed smooth conductor of revolution. Its proof treats all vacuum components through global Faraday testing and allows measurable time dependence of the coefficients. Both results concern scalar magnetic diffusivity and constant permeability. This research note has not undergone external peer review. The accompanying Lean project formalizes parts of the argument.
+\noindent\textbf{Scope and status.} Lean verifies the conclusions of Theorems~\ref{thm:classical} and~\ref{thm:weak} under their respective hypotheses. The classical theorem gives exponential decay of magnetic energy and, with additional spatial regularity, uniform decay of the magnetic field and conductor current. The weak theorem gives existence, uniqueness, and exponential energy decay for every compatible axisymmetric initial field of finite energy. Its global Faraday balance includes the signed flux of each toroidal cavity. Both results concern scalar diffusivity and constant permeability. Section~\ref{sec:lean} links the formal statements and their audit. This research note awaits independent peer review.
 
 \section{The precise model and conclusion}
 
@@ -68,7 +69,7 @@ The physical problem also requires global Faraday's law. With $n_j$ pointing out
 \end{equation}
 This equation follows by integrating $B_{\phi,t}=\partial_\rho E_z-\partial_z E_\rho$ over the cavity and matching tangential electric field to $E=\eta\operatorname{curl}B-v\times B$ in the conductor. It expresses the evolution of the cavity flux. Magnetic matching alone does not supply it.
 
-\begin{theorem}
+\begin{theorem}\label{thm:classical}
 Under the assumptions just stated, every such classical solution of finite initial magnetic energy satisfies
 \[
  \int_{\RR^3}|B(x,t)|^2\dd x\le C e^{-\sigma t}
@@ -462,7 +463,7 @@ in the conductor, and the vacuum is current-free, \eqref{zuniformdecay} proves
 \end{equation}
 Here $J_\phi$ denotes $\operatorname{curl}B_m$ in the normalization used in this note; multiplication by a fixed permeability does not affect decay. Axis regularity is explicit in Cartesian coordinates: the transverse components of $B_m$ are $-x_1\partial_{x_5}w$ and $-x_2\partial_{x_5}w$, while the transverse current components are $x_2z$ and $-x_1z$. Thus no division by the cylindrical radius is hidden in the final estimate. This completes the poloidal uniform field and current estimate using only spatial coefficient bounds and the already proved energy decay.
 
-\section{An adjoint weight that includes the cavity fluxes}
+\section{An adjoint weight that includes the cavity fluxes}\label{sec:weight}
 
 Set $K=\sup|\nabla_2\eta+v_m|$ and $B_*=K/\eta_0$. Consider the time-independent nonlinear operator
 \[
@@ -828,26 +829,47 @@ Theorem~\ref{thm:weak} proves existence, uniqueness and exponential magnetic-ene
 
 The decisive regularity step is the exact cancellation in \eqref{boundarycancellation}. It turns the poloidal current equation into a scalar equation with bulk and boundary feedback bounded by a fixed polynomial in $p$. The weighted convexity inequality and Moser iteration then use the already proved energy decay. This avoids assuming a higher-order decay theorem and avoids a nonintegrable $L^2$ to $L^\infty$ forcing estimate in five dimensions.
 
-The scalar positive-weight lemma in the public July 2013 Kaiser--Tilgner manuscript is false as stated. In its homogeneous auxiliary Neumann problem, take $v=0$, $\eta=\eta_0+\alpha\rho^2$, and initial value $P=1$, with $\alpha>0$. Its regular five-dimensional equation then reduces to
+\subsection{Verification in Lean}\label{sec:lean}
+
+For Theorem~\ref{thm:classical}, the formal proof identifies the classical field with the global Faraday evolution at positive times and passes to the initial field in the energy norm. This gives energy decay for all $t\ge0$. Under the additional hypotheses of Section~\ref{sec:poloidalstrong}, the signed wall estimate controls the poloidal current up to every interface. Combining it with the toroidal estimate bounds the stated sum of the two $L^\infty$ norms for $t\ge2$ and controls the one-sided conductor current on each wall. For compatible smooth initial data, right continuity of the initial field and conductor current extends the estimate to $t=0$ with a larger prefactor. The formal statements give the precise hypotheses for the \leanfile{Cowling/ClassicalParabolicEnergy.lean\#L17}{energy estimate}, the \leanfile{Cowling/ClassicalPhysicalTheoremOne.lean\#L111}{pointwise estimate} and its \leanfile{Cowling/ClassicalSmoothInitialCurrent.lean\#L198}{initial-time extension}.
+
+For Theorem~\ref{thm:weak}, the magnetic field is unique at every time and its current is unique almost everywhere. The constants in \eqref{weakresult} are uniform over the stated coefficient class. The proof tests the global Faraday equation with fields that extend into the vacuum cavities. For each admissible nonlinear test, the time-integrated identity retains the signed change in every toroidal cavity's flux between the two endpoints. These conclusions are proved together in the \leanfile{Cowling/WeakPhysicalTheoremTwo.lean\#L32}{weak-solution theorem}.
+
+The Lean energy proof uses the global Faraday formulation. The alternative scalar energy argument presented here remains partially formalized. At revision \texttt{b3cba38}, Lean~4.35.0 checked 2,062 project theorem declarations. The audit found no unfinished proofs and recorded only propositional extensionality, classical choice, and quotient soundness. The \leanfile{verification.json}{verification record} identifies the declarations and source hashes.
+
+\subsection{Comparison with the published SIAM papers}\label{sec:journal}
+
+\paragraph{Vacuum topology.}
+In the July 2013 preprint, equation (2.8) sets $A=\rho B_\phi$ to zero in the vacuum after using decay at infinity. Section~2 of that version gives no explicit connectedness assumption on the vacuum \cite[pp.~5--6]{KTpre}. The published article adds that both the conductor $G$ and its vacuum exterior $\widehat G$ are path-connected \cite[p.~574]{KT}. Vacuum curl-freeness makes $A$ constant on each connected component. Under the published hypothesis there is only the unbounded component, and decay at infinity fixes its constant to zero. A solid torus used as the conductor has connected exterior and is allowed. Removing an off-axis solid torus from the interior of a conducting ball disconnects the vacuum and falls outside the published hypotheses.
+
+In that latter geometry, the cavity may carry an amplitude $C$. For constant $\eta$, $v=0$, and $C\ne0$, solve $\Delta_5q=0$ in the lifted conductor with $q=0$ on the outer wall and $q=C/\rho^2$ on the cavity wall. Then $B_\phi=\rho q$ in the conductor, $B_\phi=C/\rho$ in the cavity, and $B_\phi=0$ outside the ball give a stationary field satisfying the magnetic matching conditions. Global Faraday testing with $B$ would force $\int_{G_3}\eta|\operatorname{curl}B|^2\dd x=0$, which is impossible for this nonzero, divergence-free finite-energy field with current-free vacuum. The circulation equation \eqref{loop} supplies the missing condition in this extension to disconnected vacuum.
+
+\paragraph{The auxiliary weight in the 2014 article.}
+Theorem~2 of Kaiser and Tilgner asserts time-independent positive upper and lower bounds for the solution $P$ of their Neumann problem (4.1). Their azimuthal decay argument uses those bounds in passing from (4.4) to (4.5) \cite[pp.~582--583]{KT}. On the unit ball take $v=0$, $P(\cdot,0)=1$, and $\eta=\eta_*+\alpha\rho^2$, with $\eta_*>|\alpha|>0$. The diffusivity is smooth and bounded below by $\eta_*-|\alpha|>0$, and $\partial_\rho\eta/\rho=2\alpha$ extends across the axis. The five-dimensional equation (A.1) and its boundary condition reduce to
 \[
  P_t=\operatorname{div}_5(\eta\nabla_5P)+4\alpha P,
  \qquad \partial_nP=0.
 \]
-The exact solution is $P=e^{4\alpha t}$. Therefore no time-independent upper bound exists. This is a counterexample to that auxiliary lemma, not to the physical magnetic theorem. The present proof avoids the evolving auxiliary Neumann weight entirely.
+The exact solution $P(x,t)=e^{4\alpha t}$ violates the upper bound for $\alpha>0$ and the positive lower bound for $\alpha<0$. The obstruction is visible by integrating (A.1). The homogeneous Neumann condition and tangency of the velocity give
+\[
+ \frac{\mathrm d}{\mathrm dt}\int_{G_5}P\dd x=-\int_{G_5}cP\dd x,
+ \qquad c=-2\bigl(\partial_\rho\eta/\rho+v_\rho/\rho\bigr).
+\]
+Thus the zeroth-order term in Appendix~A changes the total mass, and the estimates on finite time intervals do not yield (4.3) uniformly in time \cite[pp.~592--593]{KT}. This counterexample concerns the auxiliary scalar. The magnetic decay result here follows independently. Section~\ref{sec:weight} constructs a time-independent weight for the scalar proof.
 
-There is also a geometry issue in the manuscript's magnetic-only equations. Vacuum curl-freeness makes $A$ constant on each connected vacuum component. Decay at infinity sets that constant to zero in the unbounded component; it does not set it to zero in an enclosed toroidal cavity. For example, take a ball with an enclosed solid torus removed, constant $\eta$, and $v=0$. Solve $\Delta_5q=0$ in the lifted conductor with $q=0$ on the outer boundary and $q=C/\rho^2$ on the cavity boundary. Define $B_a=\rho q\,e_\phi$ in the conductor, $B_a=C\rho^{-1}e_\phi$ in the cavity, and $B_a=0$ outside the ball. This is a nonzero stationary field satisfying the printed interior induction, vacuum, magnetic matching, axis, and infinity conditions. It does not satisfy the global Faraday circulation condition. It therefore diagnoses an incomplete boundary formulation, rather than a physical exception to Cowling's theorem.
+\paragraph{Use in the 2018 paper.}
+Kaiser's later paper uses the same forward problem, now with $P(\cdot,0)=1$. Its Lemma~1 asserts that the bounds (6.2) are independent of the time horizon $T$. The example above violates (6.2) already for exactly axisymmetric coefficients. Section~6 invokes this bound in the proof of Theorem~3 for fully variable diffusivity and compressible flow \cite[pp.~3205--3208, 3210]{K2018}. Theorems~1 and~2 of that paper treat weak variations by separate estimates in Sections~4 and~5. Theorems~\ref{thm:classical} and~\ref{thm:weak} of the present paper establish decay for exact axisymmetry.
 
-The proof audit above concerns the public arXiv version. The final journal PDF has not been checked in this investigation. A literature and final-version comparison is still required before making a novelty claim or asserting that the published theorem has no correct alternative proof.
-
-\begin{thebibliography}{9}
-\bibitem{KT} R. Kaiser and A. Tilgner, \emph{The axisymmetric antidynamo theorem revisited}, SIAM J. Appl. Math. 74 (2014), 571--597. Public manuscript: \url{https://arxiv.org/abs/1210.7122}. Journal abstract: \url{https://doi.org/10.1137/130928376}.
+\begin{thebibliography}{10}
+\bibitem{KT} R. Kaiser and A. Tilgner, \emph{The axisymmetric antidynamo theorem revisited}, SIAM J. Appl. Math. 74(2) (2014), 571--597. \url{https://doi.org/10.1137/130928376}.
 \bibitem{GT} D. Gilbarg and N. S. Trudinger, \emph{Elliptic Partial Differential Equations of Second Order}. \url{https://doi.org/10.1007/978-3-642-61798-0}.
 \bibitem{Aronson} D. G. Aronson, \emph{Non-negative solutions of linear parabolic equations}, Ann. Scuola Norm. Sup. Pisa 22 (1968), 607--694. \url{https://www.numdam.org/item/ASNSP_1968_3_22_4_607_0/}.
 \bibitem{DK} H. Dong and D. Kim, \emph{On the $L_p$-solvability of higher order parabolic and elliptic systems with BMO coefficients}, Arch. Ration. Mech. Anal. 199 (2011), 889--941, Theorem 2.11. \url{https://arxiv.org/abs/1003.0969}.
 \bibitem{Taylor} M. Taylor, \emph{The Dirichlet-to-Neumann Map and Fractal Variants}, Sections 2.1--2.3. \url{https://mtaylor.web.unc.edu/wp-content/uploads/sites/16915/2018/04/dton.pdf}.
 \bibitem{EO2024} A. F. M. ter Elst and E. M. Ouhabaz, \emph{Commutator estimates and Poisson bounds for Dirichlet-to-Neumann operators with variable coefficients}, arXiv:2404.18272v2 (2025), Theorem 1.1 and Section 9. \url{https://arxiv.org/abs/2404.18272}.
 \bibitem{KU} R. Kaiser and H. Uecker, \emph{Well-posedness of some initial-boundary-value problems for dynamo-generated poloidal magnetic fields}, corrected version. \url{https://arxiv.org/abs/1212.3180}.
-\bibitem{K2018} R. Kaiser, \emph{Approximately Axisymmetric Antidynamo Theorems}, SIAM J. Appl. Math. 78 (2018). \url{https://doi.org/10.1137/18M1173174}.
+\bibitem{K2018} R. Kaiser, \emph{Approximately axisymmetric antidynamo theorems}, SIAM J. Appl. Math. 78(6) (2018), 3188--3212. \url{https://doi.org/10.1137/18M1173174}.
 \bibitem{LionsForms} W. Arendt, I. Chalendar and R. Eymard, \emph{Lions' representation theorem and applications}, Theorem 5.4 with $\Phi=0$. \url{https://arxiv.org/abs/2204.04414}.
+\bibitem{KTpre} R. Kaiser and A. Tilgner, \emph{The axisymmetric antidynamo theorem revisited}, preprint of 16 July 2013. \href{https://arxiv.org/abs/1210.7122v2}{arXiv:1210.7122v2}.
 \end{thebibliography}
 \end{document}
