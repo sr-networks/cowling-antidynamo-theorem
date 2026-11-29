@@ -43,13 +43,12 @@ theorem newton_shell_pair (w : E 5 → ℝ) (c : E 5) {a : ℝ} (ha : 0 < a) :
       rw [Measure.integral_comp_inv_smul_of_nonneg volume g ha.le,finrank_euclideanSpace_fin,smul_eq_mul,←mul_assoc,
         inv_mul_cancel₀ (pow_ne_zero _ ha.ne'),one_mul]
 
-/-- Testing the physical source identity against two regularizations
-pairs their difference with the conductor current alone. -/
-theorem newton_difference_pair {G : Set (E 5)} {w z : E 5 → ℝ} (hw : Continuous w)
-    (he : ∀ p : TestFunction (⊤ : TopologicalSpace.Opens (E 5)) ℝ ⊤,
-      (∫ y, w y*laplacian p y) = ∫ y in G, z y*p y) (c : E 5) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+/-- Pairing a continuous field against the Laplacian of the compact
+difference test gives the difference of the two shell integrals. -/
+theorem newton_difference_shell_integral {w : E 5 → ℝ} (hw : Continuous w)
+    (c : E 5) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (∫ v, w (c+a • v)*newtonShellProfile ‖v‖)-(∫ v, w (c+b • v)*newtonShellProfile ‖v‖) =
-      ∫ y in G, z y*(newtonRegularization c a y-newtonRegularization c b y) := by
+      ∫ y, w y*laplacian (newtonDifferenceTest c ha hb) y := by
   have hi (r : ℝ) (hr : 0 < r) : Integrable (fun y => w y*laplacian (newtonRegularization c r) y) := by
     have hmap : Continuous (fun y : E 5 => r⁻¹ • (y-c)) := (continuous_id.sub continuous_const).const_smul r⁻¹
     have hs : Continuous (fun y : E 5 => newtonShellProfile ‖r⁻¹ • (y-c)‖) := newton_shell_continuous.comp hmap.norm
@@ -60,9 +59,17 @@ theorem newton_difference_pair {G : Set (E 5)} {w z : E 5 → ℝ} (hw : Continu
     change w y*laplacian (fun u => newtonRegularization c a u-newtonRegularization c b u) y = _
     rw [cartesian_laplacian_sub ((newton_regularization_smooth c a).contDiffAt.of_le (by simp))
       ((newton_regularization_smooth c b).contDiffAt.of_le (by simp)),mul_sub]
-  have test := he (newtonDifferenceTest c ha hb)
-  simp_rw [h] at test
-  rwa [integral_sub (hi a ha) (hi b hb),newton_shell_pair w c ha,newton_shell_pair w c hb] at test
+  simp_rw [h]
+  rw [integral_sub (hi a ha) (hi b hb),newton_shell_pair w c ha,newton_shell_pair w c hb]
+
+/-- Testing the physical source identity against two regularizations
+pairs their difference with the conductor current alone. -/
+theorem newton_difference_pair {G : Set (E 5)} {w z : E 5 → ℝ} (hw : Continuous w)
+    (he : ∀ p : TestFunction (⊤ : TopologicalSpace.Opens (E 5)) ℝ ⊤,
+      (∫ y, w y*laplacian p y) = ∫ y in G, z y*p y) (c : E 5) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    (∫ v, w (c+a • v)*newtonShellProfile ‖v‖)-(∫ v, w (c+b • v)*newtonShellProfile ‖v‖) =
+      ∫ y in G, z y*(newtonRegularization c a y-newtonRegularization c b y) :=
+  (newton_difference_shell_integral hw c ha hb).trans (he (newtonDifferenceTest c ha hb))
 
 /-- Outside a bounded conductor, escape to infinity has the same meaning
 as escape to infinity in the full Euclidean space. -/

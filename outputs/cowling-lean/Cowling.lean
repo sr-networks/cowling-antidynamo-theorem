@@ -74,7 +74,7 @@ public import Cowling.WeakToroidalInitialDensity
 public import Cowling.WeakInitialApproximation
 public import Cowling.WeakEnergyTheorem
 public import Cowling.ClassicalMoser
-public import Cowling.ClassicalNewtonRepresentation
+public import Cowling.ClassicalNewtonGradient
 public import Cowling.ClassicalDiffusivityFlux
 public import Cowling.ClassicalVacuumFluxSign
 public import Cowling.ClassicalWallPowerTrace
