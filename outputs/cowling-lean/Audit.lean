@@ -85,7 +85,10 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ExpUpperBoundFrom.of_le
 #print axioms Cowling.ExpUpperBoundFrom.shift_one
 #print axioms Cowling.ExpUpperBoundFrom.square
+#print axioms Cowling.PhysicalCavityParametrization.amplitude_decay
+#print axioms Cowling.PhysicalCavityParametrization.amplitude_energy
 #print axioms Cowling.PhysicalCavityParametrization.orientedMeridianVacuum
+#print axioms Cowling.PhysicalCavityParametrization.toroidal_vacuum_bound
 #print axioms Cowling.PhysicalData.compact_vacuum_transport
 #print axioms Cowling.PhysicalData.continuous_poloidal_source
 #print axioms Cowling.PhysicalData.current_drift_bounds
@@ -119,6 +122,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidal_current_power_work
 #print axioms Cowling.PhysicalData.poloidal_current_wall_flux
 #print axioms Cowling.PhysicalData.poloidal_current_wall_jump
+#print axioms Cowling.PhysicalData.poloidal_field_and_curl_pointwise_decay
+#print axioms Cowling.PhysicalData.poloidal_field_decay_of_current
 #print axioms Cowling.PhysicalData.poloidal_hessian_energy
 #print axioms Cowling.PhysicalData.poloidal_hessian_weak_equation
 #print axioms Cowling.PhysicalData.poloidal_laplacian_equation
@@ -128,6 +133,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidal_newton_representation
 #print axioms Cowling.PhysicalData.poloidal_newton_second_order_power
 #print axioms Cowling.PhysicalData.poloidal_newton_second_order_square
+#print axioms Cowling.PhysicalData.poloidal_newton_uniform
 #print axioms Cowling.PhysicalData.poloidal_nonlinear_current_balance
 #print axioms Cowling.PhysicalData.poloidal_power_energy_with_wall
 #print axioms Cowling.PhysicalData.poloidal_power_forcing_from_current
@@ -139,8 +145,10 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidal_wall_forcing_from_volume
 #print axioms Cowling.PhysicalData.poloidal_wall_forcing_norm
 #print axioms Cowling.PhysicalData.poloidal_weighted_boundary_flux
+#print axioms Cowling.PhysicalData.poloidal_weighted_derivatives_decay
 #print axioms Cowling.PhysicalData.regularized_poloidal_wall_energy
 #print axioms Cowling.PhysicalData.scalarEnergy5_nonneg
+#print axioms Cowling.PhysicalData.toroidal_forcing_decay_of_poloidal_current
 #print axioms Cowling.PhysicalData.vacuum_current_correction_laplacian
 #print axioms Cowling.PhysicalData.vacuum_jet_integrable
 #print axioms Cowling.PhysicalData.vacuum_potential_on_compact
@@ -1295,6 +1303,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.lifted_radial_partial
 #print axioms Cowling.lifted_radius_isometry
 #print axioms Cowling.lifted_regularity_of_physical_slice
+#print axioms Cowling.lifted_rotational_source_bound
 #print axioms Cowling.lifted_tangent_derivative
 #print axioms Cowling.lifted_velocity_divergence
 #print axioms Cowling.lipschitz_gradient_laplacian_pair
@@ -1396,7 +1405,9 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.newton_smooth_laplacian
 #print axioms Cowling.newton_source_partial_pair
 #print axioms Cowling.newton_test_partial_coe
+#print axioms Cowling.newton_uniform_kernel_mass
 #print axioms Cowling.newton_unit_shell_integrable
+#print axioms Cowling.newton_weighted_derivative_bound
 #print axioms Cowling.nonnegative_meridian_slice
 #print axioms Cowling.off_axis_section_bounded
 #print axioms Cowling.off_axis_section_frontier
@@ -1463,6 +1474,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.poloidal_potential_jet_nonneg
 #print axioms Cowling.poloidal_power_integral_time_derivative
 #print axioms Cowling.poloidal_reconstruction_bound
+#print axioms Cowling.poloidal_reconstruction_weighted_bound
 #print axioms Cowling.poloidal_time_slice_c2
 #print axioms Cowling.poloidal_transport_laplacian_vacuum
 #print axioms Cowling.poloidal_transport_regularity
