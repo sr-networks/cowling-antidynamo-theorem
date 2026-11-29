@@ -43,6 +43,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ConductorWallArea.exterior_gauss
 #print axioms Cowling.ConductorWallArea.harmonic_surface
 #print axioms Cowling.ConductorWallArea.normal_trace_exists
+#print axioms Cowling.ConductorWallArea.variational_surface
 #print axioms Cowling.Energy.absorb_lower_order
 #print axioms Cowling.Energy.absorbed_constant_nonneg
 #print axioms Cowling.Energy.energy_differential_reduction
@@ -94,6 +95,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.SpatialC2BoundOn.derivative_bounds
 #print axioms Cowling.VacuumEnergyExtension.add
 #print axioms Cowling.VacuumEnergyExtension.change_lift
+#print axioms Cowling.VacuumEnergyExtension.classical_gradient
 #print axioms Cowling.VacuumEnergyExtension.distributional_laplacian
 #print axioms Cowling.VacuumEnergyExtension.flux_energy
 #print axioms Cowling.VacuumEnergyExtension.matches_lift
@@ -104,8 +106,12 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.VacuumEnergyExtension.weak_gradient
 #print axioms Cowling.VacuumHarmonicExtension.abs_bound
 #print axioms Cowling.VacuumHarmonicExtension.const_mul
+#print axioms Cowling.VacuumHarmonicExtension.gradient_variation
+#print axioms Cowling.VacuumHarmonicExtension.interior_pair
 #print axioms Cowling.VacuumHarmonicExtension.nonneg
 #print axioms Cowling.VacuumHarmonicExtension.sub
+#print axioms Cowling.VacuumHarmonicExtension.truncated_energy
+#print axioms Cowling.VacuumHarmonicExtension.truncated_test
 #print axioms Cowling.VacuumHarmonicExtension.unique
 #print axioms Cowling.Weak.DiffusionProfile.measurable_physical
 #print axioms Cowling.Weak.DiffusionProfile.normalized_scale
@@ -1206,6 +1212,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.off_axis_section_smooth
 #print axioms Cowling.off_axis_vacuum_curl_correction
 #print axioms Cowling.one_le_auxiliaryProfile
+#print axioms Cowling.open_gradient_zero_on_level
 #print axioms Cowling.ordinary_far_field
 #print axioms Cowling.ordinary_signed_section_connected
 #print axioms Cowling.ordinary_toroidal_time_derivative
@@ -1347,6 +1354,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.vacuum_test_gradient_ae
 #print axioms Cowling.vacuum_test_gradient_memLp
 #print axioms Cowling.vacuum_test_gradient_mem_variations
+#print axioms Cowling.vacuum_test_gradient_zero_off
 #print axioms Cowling.vacuum_test_pair_continuous
 #print axioms Cowling.vacuum_test_pair_integrable
 #print axioms Cowling.vacuum_test_sobolev
@@ -1359,6 +1367,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.vacuum_unit_trace_nonpos
 #print axioms Cowling.vacuum_wall_neighborhood
 #print axioms Cowling.vacuum_weighted_convex_flux
+#print axioms Cowling.vacuum_zero_truncation
 #print axioms Cowling.wall_defining_normal_derivative
 #print axioms Cowling.wall_defining_normal_unique
 #print axioms Cowling.wall_functionals_proportional
