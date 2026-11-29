@@ -69,12 +69,12 @@ theorem PhysicalData.current_continuous_on_positive_slab (d : PhysicalData) (geo
 /-- At each nonnegative time the vacuum falloff of the potential and its
 gradient implies finite three-dimensional magnetic energy, including the
 whole exterior and the bounded toroidal cavities. -/
-theorem PhysicalCavityParametrization.finite_energy_of_poloidal_falloff {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+theorem PhysicalCavitySections.finite_energy_of_poloidal_falloff {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (vac : c.VacuumToroidalValues d)
     (htr : d.TransmissionRegularity) {t : ℝ} (ht : 0 ≤ t) {K R : ℝ} (hK : 0 ≤ K)
     (far : ∀ x : E 3, R < ‖x‖ → |d.w t (liftPhysical x)| ≤ K/(1+‖x‖)^3 ∧
       ‖gradient (d.w t) (liftPhysical x)‖ ≤ K/(1+‖x‖)^4) : d.HasFiniteMagneticEnergy t := by
-  obtain ⟨A,hA⟩ := ordinary_far_field geo c (fun j => (P.orientedMeridianVacuum.cavity j).2.1)
+  obtain ⟨A,hA⟩ := ordinary_far_field geo c (fun j => (P.domains.cavity j).2.1)
   have cont := d.matched_field_continuous htr ht
   obtain ⟨C,hC⟩ := (isCompact_closedBall (0:E 3) (max A R)).exists_bound_of_continuousOn cont.continuousOn
   obtain ⟨U,hU,H⟩ := exterior_poloidal_envelope (S := {t}) (f := d.magneticField) (u := d.w)
@@ -90,5 +90,13 @@ theorem PhysicalCavityParametrization.finite_energy_of_poloidal_falloff {d : Phy
       rfl)
   exact (memLp_two_iff_integrable_sq_norm cont.aestronglyMeasurable).mp
     (hU.mono' cont.aestronglyMeasurable (ae_of_all _ (H t (mem_singleton t))))
+
+/-- The physical boundary parametrization supplies these section data. -/
+theorem PhysicalCavityParametrization.finite_energy_of_poloidal_falloff {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (htr : d.TransmissionRegularity) {t : ℝ} (ht : 0 ≤ t) {K R : ℝ} (hK : 0 ≤ K)
+    (far : ∀ x : E 3, R < ‖x‖ → |d.w t (liftPhysical x)| ≤ K/(1+‖x‖)^3 ∧
+      ‖gradient (d.w t) (liftPhysical x)‖ ≤ K/(1+‖x‖)^4) : d.HasFiniteMagneticEnergy t :=
+  P.sections.finite_energy_of_poloidal_falloff (d := d) vac htr ht hK far
 
 end Cowling

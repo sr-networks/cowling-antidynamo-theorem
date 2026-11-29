@@ -93,8 +93,8 @@ theorem PhysicalData.vacuum_poloidal_representative (d : PhysicalData) (geo : Ge
 
 /-- Each open vacuum component has one smooth toroidal representative near
 its closure. On an off-axis component its denominator stays positive. -/
-theorem PhysicalCavityParametrization.vacuum_toroidal_representative {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+theorem PhysicalCavitySections.vacuum_toroidal_representative {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (vac : c.VacuumToroidalValues d)
     {t : ℝ} (ht : 0 ≤ t) {x : E 3} (hx : x ∉ d.conductor) :
     ∃ u : E 3 → E 3, ContDiffAt ℝ 1 u x ∧ ∀ᶠ y in 𝓝 x, y ∉ closure d.conductor → u y = d.toroidalField t y := by
   have hxD : x ∈ closure (closure d.conductor)ᶜ := by rw [geometry_vacuum_closure geo]; exact hx
@@ -137,10 +137,17 @@ theorem PhysicalCavityParametrization.vacuum_toroidal_representative {d : Physic
       exact active ⟨j,(vacuum_component_of_point hc hrev).symm.trans (H y hy hyD)⟩
     simp [PhysicalData.toroidalField,toroidal_reconstruction_generator,hq no]
 
+/-- The physical boundary parametrization supplies these section data. -/
+theorem PhysicalCavityParametrization.vacuum_toroidal_representative {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    {t : ℝ} (ht : 0 ≤ t) {x : E 3} (hx : x ∉ d.conductor) :
+    ∃ u : E 3 → E 3, ContDiffAt ℝ 1 u x ∧ ∀ᶠ y in 𝓝 x, y ∉ closure d.conductor → u y = d.toroidalField t y :=
+  P.sections.vacuum_toroidal_representative (d := d) vac ht hx
+
 /-- Scalar transmission and the actual vacuum cavity values give the
 matching one-sided magnetic fields needed by global Faraday testing. -/
-theorem PhysicalCavityParametrization.matched_magnetic_field_of_energy_regularity {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+theorem PhysicalCavitySections.matched_magnetic_field_of_energy_regularity {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (vac : c.VacuumToroidalValues d)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity)
     {t : ℝ} (hr : d.PoloidalEnergyRegularity t) (reg : d.ToroidalPowerRegularity) :
     MatchedC1 d.conductor (d.magneticField t) := by
@@ -158,6 +165,14 @@ theorem PhysicalCavityParametrization.matched_magnetic_field_of_energy_regularit
     obtain ⟨u,hu,he⟩ := d.vacuum_poloidal_representative_of_energy_regularity geo htr hr hx
     obtain ⟨v,hv,hv'⟩ := P.vacuum_toroidal_representative vac hr.positive.le hx
     exact ⟨fun y => u y+v y,hu.add hv,he.and hv' |>.mono (fun _ ⟨a,b⟩ hy => congrArg₂ (·+·) (a hy) (b hy))⟩
+
+/-- The physical boundary parametrization supplies these section data. -/
+theorem PhysicalCavityParametrization.matched_magnetic_field_of_energy_regularity {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity)
+    {t : ℝ} (hr : d.PoloidalEnergyRegularity t) (reg : d.ToroidalPowerRegularity) :
+    MatchedC1 d.conductor (d.magneticField t) :=
+  P.sections.matched_magnetic_field_of_energy_regularity (d := d) vac hm htr hr reg
 
 /-- The local current regularity supplies the one-sided energy regularity. -/
 theorem PhysicalCavityParametrization.matched_magnetic_field {d : PhysicalData} {geo : Geometry d.conductor}

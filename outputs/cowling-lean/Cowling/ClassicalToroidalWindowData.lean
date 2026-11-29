@@ -43,8 +43,8 @@ theorem PhysicalData.lifted_toroidal_square (d : PhysicalData) (geo : Geometry d
 
 /-- Magnetic matching transfers the closed-vacuum decay estimate to the
 conductor-side trace on the whole wall, including all absorbing components. -/
-theorem PhysicalCavityParametrization.toroidal_wall_decay {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+theorem PhysicalCavitySections.toroidal_wall_decay {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (vac : c.VacuumToroidalValues d)
     (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree) (energy : EnergyConclusion d) :
     UniformExpBoundFrom d.qInterior (frontier d.conductor5) 0 := by
   obtain ⟨K,σ,hK,hσ,H⟩ := P.toroidal_vacuum_bound vac htr energy
@@ -53,5 +53,12 @@ theorem PhysicalCavityParametrization.toroidal_wall_decay {d : PhysicalData} {ge
   intro t ht x hx
   rw [(hm t ht x (frontier_subset_closure hx)).2]
   exact H t ht x (frontier_subset_closure (hf.symm ▸ hx))
+
+/-- The physical boundary parametrization supplies these section data. -/
+theorem PhysicalCavityParametrization.toroidal_wall_decay {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree) (energy : EnergyConclusion d) :
+    UniformExpBoundFrom d.qInterior (frontier d.conductor5) 0 :=
+  P.sections.toroidal_wall_decay (d := d) vac htr hm energy
 
 end Cowling

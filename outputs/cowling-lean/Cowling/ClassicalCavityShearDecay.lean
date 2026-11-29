@@ -12,10 +12,10 @@ open Weak
 
 /-- Every point on the planar wall of an active cavity lifts to a point on
 the conductor wall at strictly positive radius. -/
-theorem PhysicalCavityParametrization.lifted_wall_point {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (j : Fin c.count) {p : E 2} (hp : p ∈ frontier (c.crossSection j)) :
+theorem PhysicalCavitySections.lifted_wall_point {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (j : Fin c.count) {p : E 2} (hp : p ∈ frontier (c.crossSection j)) :
     0 < p 0 ∧ meridionalPoint p ∈ frontier d.conductor5 := by
-  obtain ⟨δ,hδ,gap⟩ := P.orientedMeridianVacuum.gap j
+  obtain ⟨δ,hδ,gap⟩ := P.domains.gap j
   refine ⟨hδ.trans_le (gap p (frontier_subset_closure hp)),?_⟩
   have h := (mem_toroidalCavities geo).mp (P.component j).property
   rw [P.section_eq] at hp
@@ -25,6 +25,12 @@ theorem PhysicalCavityParametrization.lifted_wall_point {d : PhysicalData} {geo 
     (physicalLiftLinear.continuous.congr physicalLiftLinear_apply)
   rw [(d.lifted_conductor_open_bounded geo).1.frontier_eq,←meridian_physical_lift]
   exact ⟨lift hy.1,fun z => hy.2 ((d.mem_lift_conductor geo _).mp z)⟩
+
+/-- The physical boundary parametrization supplies these section data. -/
+theorem PhysicalCavityParametrization.lifted_wall_point {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (j : Fin c.count) {p : E 2} (hp : p ∈ frontier (c.crossSection j)) :
+    0 < p 0 ∧ meridionalPoint p ∈ frontier d.conductor5 :=
+  P.sections.lifted_wall_point (d := d) j hp
 
 /-- Adding the differential of magnetic flux times angular velocity to the
 oriented rotation term leaves only the derivatives of angular

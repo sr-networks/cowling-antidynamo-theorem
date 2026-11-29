@@ -13,12 +13,12 @@ open Weak
 /-- A fixed point on each active cavity wall recovers its circulation
 amplitude for every nonnegative time. The coefficient is the positive
 squared radius at that point. -/
-theorem PhysicalCavityParametrization.amplitude_wall_sample {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+theorem PhysicalCavitySections.amplitude_wall_sample {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (vac : c.VacuumToroidalValues d)
     (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree) (j : Fin c.count) :
     ∃ y ∈ frontier d.conductor5, ∃ R > (0:ℝ), ∀ t ≥ (0:ℝ), c.amplitude j t = R*d.qInterior t y := by
   let D := c.crossSection j
-  have hd := P.orientedMeridianVacuum.cavity j
+  have hd := P.domains.cavity j
   have notAll : D ≠ univ := by
     intro h
     have h₀ : (0 : E 2) ∈ c.crossSection j := by change (0 : E 2) ∈ D; rw [h]; exact mem_univ _
@@ -46,16 +46,30 @@ theorem PhysicalCavityParametrization.amplitude_wall_sample {d : PhysicalData} {
   change (p 0)^2*d.q t (meridionalPoint p) = c.amplitude j t at hpEq
   rw [(hm t ht _ (frontier_subset_closure hy)).2,hpEq]
 
+/-- The physical boundary parametrization supplies these section data. -/
+theorem PhysicalCavityParametrization.amplitude_wall_sample {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree) (j : Fin c.count) :
+    ∃ y ∈ frontier d.conductor5, ∃ R > (0:ℝ), ∀ t ≥ (0:ℝ), c.amplitude j t = R*d.qInterior t y :=
+  P.sections.amplitude_wall_sample (d := d) vac htr hm j
+
 /-- Joint first-order regularity of the actual conductor scalar gives
 continuous differentiability of the cavity amplitudes at every positive
 time. This follows from magnetic matching and the fixed wall samples. -/
-theorem PhysicalCavityParametrization.amplitude_time_c1 {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+theorem PhysicalCavitySections.amplitude_time_c1 {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (vac : c.VacuumToroidalValues d)
     (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree) (reg : d.ToroidalPowerRegularity)
     (j : Fin c.count) {t : ℝ} (ht : 0 < t) : ContDiffAt ℝ 1 (c.amplitude j) t := by
   obtain ⟨y,hy,R,_,eq⟩ := P.amplitude_wall_sample vac htr hm j
   have jc := (reg.joint t ht y (frontier_subset_closure hy)).comp t (contDiffAt_id.prodMk contDiffAt_const)
   exact (contDiffAt_const.mul jc : ContDiffAt ℝ 1 (fun s => R*d.qInterior s y) t).congr_of_eventuallyEq
     (mem_of_superset (Ioi_mem_nhds ht) (fun s hs => eq s (le_of_lt hs)))
+
+/-- The physical boundary parametrization supplies these section data. -/
+theorem PhysicalCavityParametrization.amplitude_time_c1 {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree) (reg : d.ToroidalPowerRegularity)
+    (j : Fin c.count) {t : ℝ} (ht : 0 < t) : ContDiffAt ℝ 1 (c.amplitude j) t :=
+  P.sections.amplitude_time_c1 (d := d) vac htr hm reg j ht
 
 end Cowling

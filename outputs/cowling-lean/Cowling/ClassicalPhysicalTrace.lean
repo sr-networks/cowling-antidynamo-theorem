@@ -52,8 +52,8 @@ theorem strong_initial_trace_from_exterior {f : ℝ → E 3 → E 3} {R : ℝ} {
 /-- The exterior harmonic falloff for the differentiated potential on
 the initial slab converts classical continuity of the physical field into
 a strong energy trace. The compact ball may enclose arbitrary cavities. -/
-theorem PhysicalCavityParametrization.initial_trace_of_energy_regularity {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+theorem PhysicalCavitySections.initial_trace_of_energy_regularity {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (vac : c.VacuumToroidalValues d)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hr : ∀ t > (0:ℝ), d.PoloidalEnergyRegularity t)
     (h₀ : d.HasFiniteMagneticEnergy 0)
     (hB : ContinuousOn (fun p : ℝ × E 3 => d.magneticField p.1 p.2) (Icc (0:ℝ) 1 ×ˢ univ))
@@ -61,7 +61,7 @@ theorem PhysicalCavityParametrization.initial_trace_of_energy_regularity {d : Ph
       |deriv (fun r => d.w r (liftPhysical x)) t| ≤ K/(1+‖x‖)^3 ∧
       ‖gradient (fun y => deriv (fun r => d.w r y) t) (liftPhysical x)‖ ≤ K/(1+‖x‖)^4) :
     ContinuousWithinAt d.magneticTrajectory (Ici 0) 0 := by
-  obtain ⟨A,hA⟩ := ordinary_far_field geo c (fun j => (P.orientedMeridianVacuum.cavity j).2.1)
+  obtain ⟨A,hA⟩ := ordinary_far_field geo c (fun j => (P.domains.cavity j).2.1)
   let radius := max A R
   let wt (t : ℝ) (y : E 5) := deriv (fun r => d.w r y) t
   let outer (t : ℝ) (x : E 3) := if radius < ‖x‖ then PhysicalData.poloidalFrom (wt t) x else 0
@@ -79,6 +79,18 @@ theorem PhysicalCavityParametrization.initial_trace_of_energy_regularity {d : Ph
   refine ⟨_,pol.add tor,?_⟩
   simpa only [PhysicalData.poloidalElectric,curl_toroidal_reconstruction (reg.differentiable (by decide) _),add_zero,outer,ite_eq_left hx,wt]
     using bound t ht x
+
+/-- The physical boundary parametrization supplies these section data. -/
+theorem PhysicalCavityParametrization.initial_trace_of_energy_regularity {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hr : ∀ t > (0:ℝ), d.PoloidalEnergyRegularity t)
+    (h₀ : d.HasFiniteMagneticEnergy 0)
+    (hB : ContinuousOn (fun p : ℝ × E 3 => d.magneticField p.1 p.2) (Icc (0:ℝ) 1 ×ˢ univ))
+    {K R : ℝ} (hK : 0 ≤ K) (far : ∀ t ∈ Ioo (0:ℝ) 1, ∀ x : E 3, R < ‖x‖ →
+      |deriv (fun r => d.w r (liftPhysical x)) t| ≤ K/(1+‖x‖)^3 ∧
+      ‖gradient (fun y => deriv (fun r => d.w r y) t) (liftPhysical x)‖ ≤ K/(1+‖x‖)^4) :
+    ContinuousWithinAt d.magneticTrajectory (Ici 0) 0 :=
+  P.sections.initial_trace_of_energy_regularity (d := d) vac hm htr hr h₀ hB hK far
 
 /-- The local current regularity supplies the one-sided energy regularity. -/
 theorem PhysicalCavityParametrization.initial_energy_trace {d : PhysicalData} {geo : Geometry d.conductor}

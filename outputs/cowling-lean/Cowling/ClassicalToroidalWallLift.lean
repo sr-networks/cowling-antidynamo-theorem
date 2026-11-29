@@ -32,8 +32,8 @@ theorem PhysicalData.physical_slice_closed_conductor (d : PhysicalData) (geo : G
 /-- Each active cavity has a fixed smooth five-dimensional boundary lifting.
 The sum with the physical circulations agrees with the actual scalar in the
 closed vacuum and with its conductor-side value on every wall. -/
-theorem PhysicalCavityParametrization.smooth_toroidal_wall_lifts {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+theorem PhysicalCavitySections.smooth_toroidal_wall_lifts {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (vac : c.VacuumToroidalValues d)
     (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree) :
     ∃ ψ : Fin c.count → E 5 → ℝ, (∀ j, ContDiff ℝ ∞ (ψ j)) ∧ ∀ t ≥ (0:ℝ),
       let H (y : E 5) := ∑ j, c.amplitude j t*ψ j y
@@ -79,5 +79,14 @@ theorem PhysicalCavityParametrization.smooth_toroidal_wall_lifts {d : PhysicalDa
   have cl : EqOn H (d.q t) (closure (closure d.conductor5)ᶜ) := eq.of_subset_closure hH.continuousOn (htr t ht).2.continuousOn subset_closure (Subset.rfl)
   have wall := smooth_vacuum_frontier (d.lifted_conductor_open_bounded geo).1 geo.liftedBoundary
   exact ⟨cl,fun y hy => (cl (frontier_subset_closure (wall.symm ▸ hy))).trans (hm t ht y (frontier_subset_closure hy)).2.symm⟩
+
+/-- The physical boundary parametrization supplies these section data. -/
+theorem PhysicalCavityParametrization.smooth_toroidal_wall_lifts {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (htr : d.TransmissionRegularity) (hm : d.InteriorExtensionsAgree) :
+    ∃ ψ : Fin c.count → E 5 → ℝ, (∀ j, ContDiff ℝ ∞ (ψ j)) ∧ ∀ t ≥ (0:ℝ),
+      let H (y : E 5) := ∑ j, c.amplitude j t*ψ j y
+      EqOn H (d.q t) (closure (closure d.conductor5)ᶜ) ∧ EqOn H (d.qInterior t) (frontier d.conductor5) :=
+  P.sections.smooth_toroidal_wall_lifts (d := d) vac htr hm
 
 end Cowling

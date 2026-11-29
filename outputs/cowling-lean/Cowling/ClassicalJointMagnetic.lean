@@ -57,8 +57,8 @@ theorem PhysicalData.vacuum_poloidal_joint_extension (d : PhysicalData) (geo : G
 
 /-- Each toroidal cavity has a joint extension through its wall at positive
 radii. The Faraday circulation is recovered from a fixed point of its wall. -/
-theorem PhysicalCavityParametrization.vacuum_toroidal_joint_extension {d : PhysicalData} {geo : Geometry d.conductor}
-    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+theorem PhysicalCavitySections.vacuum_toroidal_joint_extension {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (vac : c.VacuumToroidalValues d)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (reg : d.ToroidalPowerRegularity)
     {t : ℝ} (ht : 0 < t) {x : E 3} (hx : x ∉ d.conductor) :
     ∃ u : ℝ × E 3 → E 3, ContDiffAt ℝ 1 u (t,x) ∧ ∀ᶠ p in 𝓝 (t,x), p.2 ∉ closure d.conductor → u p = d.toroidalField p.1 p.2 := by
@@ -108,5 +108,13 @@ theorem PhysicalCavityParametrization.vacuum_toroidal_joint_extension {d : Physi
       exact active ⟨j,(vacuum_component_of_point hc hrev).symm.trans (H y hy hyD)⟩
     change 0 = d.toroidalField p.1 y
     simp [PhysicalData.toroidalField,toroidal_reconstruction_generator,hq no]
+
+/-- The physical boundary parametrization supplies these section data. -/
+theorem PhysicalCavityParametrization.vacuum_toroidal_joint_extension {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (reg : d.ToroidalPowerRegularity)
+    {t : ℝ} (ht : 0 < t) {x : E 3} (hx : x ∉ d.conductor) :
+    ∃ u : ℝ × E 3 → E 3, ContDiffAt ℝ 1 u (t,x) ∧ ∀ᶠ p in 𝓝 (t,x), p.2 ∉ closure d.conductor → u p = d.toroidalField p.1 p.2 :=
+  P.sections.vacuum_toroidal_joint_extension (d := d) vac hm htr reg ht hx
 
 end Cowling
