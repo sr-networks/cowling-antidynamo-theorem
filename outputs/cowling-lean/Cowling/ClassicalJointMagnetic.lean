@@ -11,16 +11,13 @@ open Weak
 
 /-- Two joint derivatives of the potential give one joint derivative of
 its reconstructed physical field, including on the rotation axis. -/
-theorem joint_poloidal_c1 {W : ℝ × E 5 → ℝ} {t : ℝ} {x : E 3} (h : ContDiffAt ℝ 2 W (t,liftPhysical x)) :
+theorem joint_poloidal_c1 {W : ℝ × E 5 → ℝ} {t : ℝ} {x : E 3} (h : SpatialTimeTwoAt W (t,liftPhysical x)) :
     ContDiffAt ℝ 1 (fun p : ℝ × E 3 => PhysicalData.poloidalFrom (fun y => W (p.1,y)) p.2) (t,x) := by
   let L (p : ℝ × E 3) := (p.1,liftPhysical p.2)
   have hl : ContDiffAt ℝ 1 L (t,x) := (physical_space_time_lift_smooth.of_le (by simp)).contDiffAt
-  have V : ContDiffAt ℝ 1 (W ∘ L) (t,x) := (h.of_le (show (1 : WithTop ℕ∞) ≤ 2 by decide)).comp (f := L) (t,x) hl
-  have F (i : Fin 5) : ContDiffAt ℝ 1 (fun p : ℝ × E 3 => spatialPartial i (fun y => W (p.1,y)) (liftPhysical p.2)) (t,x) := by
-    have ds := (h.fderiv_right (m := 1) (by decide)).clm_apply (contDiffAt_const (c := ((0:ℝ),EuclideanSpace.single i (1:ℝ))))
-    apply (ds.comp (f := L) (t,x) hl).congr_of_eventuallyEq
-    filter_upwards [hl.continuousAt.tendsto.eventually (h.eventually (by decide))] with p hp
-    exact space_slice_jet (t := p.1) (y := liftPhysical p.2) (hp.differentiableAt (by decide)) i
+  have V : ContDiffAt ℝ 1 (W ∘ L) (t,x) := h.point.joint.comp (f := L) (t,x) hl
+  have F (i : Fin 5) : ContDiffAt ℝ 1 (fun p : ℝ × E 3 => spatialPartial i (fun y => W (p.1,y)) (liftPhysical p.2)) (t,x) :=
+    (h.point.spatialJoint i).comp (f := L) (t,x) hl
   have X (i : Fin 3) : ContDiffAt ℝ 1 (fun p : ℝ × E 3 => p.2 i) (t,x) :=
     ((EuclideanSpace.proj i : E 3 →L[ℝ] ℝ).contDiff.comp contDiff_snd).contDiffAt
   apply (contDiffAt_piLp 2).2
@@ -41,7 +38,7 @@ theorem PhysicalData.vacuum_joint_extension_of_energy_regularity (d : PhysicalDa
       exact ⟨hc,fun h => hx ((d.mem_lift_conductor geo x).mp h)⟩
     obtain ⟨W,hW,he⟩ := hr.exterior ⟨_,wall⟩
     refine ⟨_,joint_poloidal_c1 hW,?_⟩
-    have H := d.poloidal_vacuum_first_jets htr hr.positive (hW.of_le (by decide)) he
+    have H := d.poloidal_vacuum_first_jets htr hr.positive hW.point.joint he
     filter_upwards [(physical_space_time_lift_smooth.continuous.tendsto (t,x)).eventually H] with p hp hxv
     obtain ⟨a,b⟩ := hp (subset_closure (physical_meridian_vacuum d p.2 (meridional_point_in_vacuum d geo hxv)))
     change W (p.1,liftPhysical p.2) = d.w p.1 (liftPhysical p.2) at a

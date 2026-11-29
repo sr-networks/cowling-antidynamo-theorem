@@ -14,14 +14,14 @@ regularity give the matched spatial extensions used in the Newton estimates. -/
 theorem PhysicalData.poloidal_matched_spatial_slices (d : PhysicalData) (geo : Geometry d.conductor)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
     {t : ℝ} (ht : 0 < t) (hs : d.PoloidalWallSmoothness t)
-    (hr : ∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,x)) :
+    (hr : ∀ x ∈ (closure d.conductor5)ᶜ, SpatialTimeThreeAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,x)) :
     (∀ x ∈ closure d.conductor5, ContDiffAt ℝ 2 (d.wInterior t) x) ∧ MatchedSpatialExtensions 2 d.conductor5 (d.w t) := by
   have hG := d.lifted_conductor_open_bounded geo
   have hI (x : E 5) (hx : x ∈ closure d.conductor5) : ContDiffAt ℝ 2 (d.wInterior t) x := by
     by_cases h : x ∈ d.conductor5
     · exact (hi t ht).1.contDiffAt (hG.1.mem_nhds h)
     · have hΓ : x ∈ frontier d.conductor5 := hG.1.frontier_eq.symm ▸ ⟨hx,h⟩
-      exact ((hs.interior ⟨x,hΓ⟩).comp (f := fun y : E 5 => (t,y)) x (contDiffAt_const.prodMk contDiffAt_id)).of_le (by decide)
+      exact (hs.interior ⟨x,hΓ⟩).point.spatial.of_le (by decide)
   obtain ⟨a,ha,he⟩ := compact_smooth_side_representative (S := univ) hG.2.isCompact_closure (H := d.wInterior t)
     (fun y hy => ⟨d.wInterior t,hI y hy,EventuallyEq.rfl⟩)
   refine ⟨hI,?_⟩
@@ -48,7 +48,7 @@ theorem PhysicalData.poloidal_current_square_forcing (d : PhysicalData) (geo : G
     ∃ C : ℝ, 0 < C ∧ ∀ {η₀ η₁ k : ℝ}, UniformSpatialBounds d η₀ η₁ k →
       d.InteriorExtensionsAgree → d.TransmissionRegularity → d.InteriorClassicalRegularity →
       d.PoloidalEquation → d.VacuumHarmonicity → ∀ {t : ℝ}, 0 < t → d.PoloidalWallSmoothness t →
-      (∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,x)) →
+      (∀ x ∈ (closure d.conductor5)ᶜ, SpatialTimeThreeAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,x)) →
       Tendsto (d.w t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0) →
       Tendsto (fun x => deriv (fun s => d.w s x) t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0) →
       ∀ H : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*laplacian (d.wInterior t) x),

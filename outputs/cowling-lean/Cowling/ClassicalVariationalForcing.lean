@@ -18,7 +18,7 @@ theorem PhysicalData.variational_wall_forcing_jet (d : PhysicalData) (geo : Geom
     ∃ K : Set (E 5), ∃ C : ℝ, IsCompact K ∧ 0 < C ∧ ∀ {p q η₀ η₁ k : ℝ}, 2 ≤ p → p.HolderConjugate q →
       UniformSpatialBounds d η₀ η₁ k → d.InteriorExtensionsAgree → d.TransmissionRegularity → d.PoloidalEquation →
       d.VacuumHarmonicity → ∀ {t : ℝ}, 0 < t → d.PoloidalWallSmoothness t →
-      (∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x)) →
+      (∀ x ∈ (closure d.conductor5)ᶜ, SpatialTimeThreeAt (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x)) →
       Tendsto (fun x => deriv (fun s => d.w s x) t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0) →
       ∀ {X : VacuumCoreExhaustion d.conductor5} {f v J}, X.Extension f v J →
       EqOn f (fun x => d.eta t x*laplacian (d.wInterior t) x) (frontier d.conductor5) → ∀ g : VacuumEnergyTest ⊤,

@@ -67,7 +67,7 @@ theorem scalar_global_faraday_from_periods (d : PhysicalData) (geo : Geometry d.
     (hreg : ∀ x ∈ closure d.conductor,
       ContDiffAt ℝ 2 (d.wInterior t) (liftPhysical x) ∧ ContDiffAt ℝ 2 (d.qInterior t) (liftPhysical x) ∧
       ∀ f ∈ [d.eta t,d.a t,d.vz t,d.omega t], ContDiffAt ℝ 1 f (liftPhysical x))
-    (hjoint : ∀ x ∉ frontier d.conductor, ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
+    (hjoint : ∀ x ∉ frontier d.conductor, SpatialTimeTwoAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
     (hw : ContDiff ℝ 1 (fun y => deriv (fun s => d.w s y) t)) {K R : ℝ} (hK : 0 ≤ K)
     (hfar : ∀ x : E 3, R < ‖x‖ →
       |deriv (fun s => d.w s (liftPhysical x)) t| ≤ K/(1+‖x‖)^3 ∧
@@ -107,7 +107,7 @@ theorem scalar_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) (c
     (hreg : ∀ x ∈ closure d.conductor,
       ContDiffAt ℝ 2 (d.wInterior t) (liftPhysical x) ∧ ContDiffAt ℝ 2 (d.qInterior t) (liftPhysical x) ∧
       ∀ f ∈ [d.eta t,d.a t,d.vz t,d.omega t], ContDiffAt ℝ 1 f (liftPhysical x))
-    (hjoint : ∀ x ∉ frontier d.conductor, ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
+    (hjoint : ∀ x ∉ frontier d.conductor, SpatialTimeTwoAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
     (hw : ContDiff ℝ 1 (fun y => deriv (fun s => d.w s y) t)) {K R : ℝ} (hK : 0 ≤ K)
     (hfar : ∀ x : E 3, R < ‖x‖ →
       |deriv (fun s => d.w s (liftPhysical x)) t| ≤ K/(1+‖x‖)^3 ∧
@@ -132,7 +132,7 @@ variable (d : PhysicalData) (geo : Geometry d.conductor) (c : CavityFamily)
     (hreg : ∀ t > (0:ℝ), ∀ x ∈ closure d.conductor,
       ContDiffAt ℝ 2 (d.wInterior t) (liftPhysical x) ∧ ContDiffAt ℝ 2 (d.qInterior t) (liftPhysical x) ∧
       ∀ f ∈ [d.eta t,d.a t,d.vz t,d.omega t], ContDiffAt ℝ 1 f (liftPhysical x))
-    (hjoint : ∀ t > (0:ℝ), ∀ x ∉ frontier d.conductor, ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
+    (hjoint : ∀ t > (0:ℝ), ∀ x ∉ frontier d.conductor, SpatialTimeTwoAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
     (hw : ∀ t > (0:ℝ), ContDiff ℝ 1 (fun y => deriv (fun s => d.w s y) t))
     (hnear : ∀ T > (0:ℝ), ∀ R : ℝ, ∃ C : ℝ, ∀ t ∈ Ioo 0 T, ∀ x : E 3, ‖x‖ ≤ R →
       ‖deriv (fun s => d.magneticField s x) t‖ ≤ C)

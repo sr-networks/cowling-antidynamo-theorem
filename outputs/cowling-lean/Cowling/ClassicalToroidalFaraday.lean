@@ -274,7 +274,7 @@ theorem conductor_faraday_of_scalar_equations (d : PhysicalData) (geo : Geometry
     (hs : d.AxisymmetricData) (hr : d.InteriorClassicalRegularity) (hm : d.InteriorExtensionsAgree)
     (hp : d.PoloidalEquation) (hq : d.ToroidalEquation) {t : ℝ} (ht : 0 < t) {x : E 3} (hx : x ∈ d.conductor)
     (hcoef : ∀ f ∈ [d.eta t,d.a t,d.vz t,d.omega t], DifferentiableAt ℝ f (liftPhysical x))
-    (hjoint : ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x)) :
+    (hjoint : SpatialTimeTwoAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x)) :
     HasDerivAt (fun s => d.magneticField s x) (curl3 (fun p => cross3 (d.physicalVelocity t p) (d.magneticField t p)-
       d.eta t (liftPhysical p) • d.conductorCurrent t p) x) t := by
   let y := liftPhysical x
@@ -292,7 +292,7 @@ theorem conductor_faraday_of_scalar_equations (d : PhysicalData) (geo : Geometry
   have heq : (fun p => cross3 (d.physicalVelocity t p) (d.magneticField t p)-
       d.eta t (liftPhysical p) • d.conductorCurrent t p) =ᶠ[𝓝 x] fun p => d.poloidalElectric t p+d.toroidalElectric t p := by
     filter_upwards [geo.isOpen.mem_nhds hx] with p h using conductor_electric_reconstruction d geo hs hr hm hp ht h
-  have hu := physical_slice_contDiffAt (poloidal_mixed_time_space hjoint).1
+  have hu := physical_slice_contDiffAt (show ContDiffAt ℝ 1 (fun y => deriv (fun s => d.w s y) t) (liftPhysical x) from hjoint.point.temporal)
   have hP : DifferentiableAt ℝ (d.poloidalElectric t) x := by
     have hrot : ContDiff ℝ 1 rotationGenerator := by
       apply (contDiff_piLp 2).2
@@ -315,7 +315,7 @@ theorem electric_traces_of_scalar_and_vacuum (d : PhysicalData) (geo : Geometry 
     (hs : d.AxisymmetricData) (hr : d.InteriorClassicalRegularity) (hm : d.InteriorExtensionsAgree)
     (hp : d.PoloidalEquation) (hq : d.ToroidalEquation) {t : ℝ} (ht : 0 < t)
     (hcoef : ∀ x ∈ d.conductor, ∀ f ∈ [d.eta t,d.a t,d.vz t,d.omega t], DifferentiableAt ℝ f (liftPhysical x))
-    (hjoint : ∀ x ∈ d.conductor, ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
+    (hjoint : ∀ x ∈ d.conductor, SpatialTimeTwoAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
     {f g : E 3 → E 3} (hf : ∀ x ∈ closure d.conductor, ContDiffAt ℝ 1 f x)
     (hg : ∀ x ∈ d.conductorᶜ, ContDiffAt ℝ 1 g x)
     (hj : ∀ x ∈ frontier d.conductor, ContDiffAt ℝ 2 (fun y => f y-g y) x)

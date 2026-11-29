@@ -89,7 +89,7 @@ has a common smooth exterior representative through second order, up to
 every wall and independently of how the potential is continued inside. -/
 theorem PhysicalData.vacuum_potential_on_compact (d : PhysicalData) (geo : Geometry d.conductor)
     (htx : d.TransmissionRegularity) {t : ℝ} (ht : 0 < t) (hs : d.PoloidalWallSmoothness t)
-    (hr : ∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x))
+    (hr : ∀ x ∈ (closure d.conductor5)ᶜ, SpatialTimeThreeAt (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x))
     {K : Set (E 5)} (hK : IsCompact K) :
     ∃ u : E 5 → ℝ, ContDiff ℝ 2 u ∧ ∀ x ∈ K ∩ (closure d.conductor5)ᶜ, u =ᶠ[𝓝 x] d.w t := by
   let D := (closure d.conductor5)ᶜ
@@ -98,11 +98,11 @@ theorem PhysicalData.vacuum_potential_on_compact (d : PhysicalData) (geo : Geome
   have space (x : E 5) : ContDiffAt ℝ 3 (fun z : E 5 => (t,z)) x := contDiffAt_const.prodMk contDiffAt_id
   have hside (x : E 5) (hx : x ∈ K ∩ closure D) : SmoothSideAt 2 (d.w t) (closure D) x := by
     by_cases hi : x ∈ D
-    · exact ⟨d.w t,((hr x hi).comp (g := fun m : ℝ × E 5 => d.w m.1 m.2) x (space x)).of_le (by decide),EventuallyEq.rfl⟩
+    · exact ⟨d.w t,(hr x hi).point.spatial.of_le (by decide),EventuallyEq.rfl⟩
     have hΓ : x ∈ frontier d.conductor5 := (smooth_vacuum_frontier hG geo.liftedBoundary) ▸ (hD.frontier_eq.symm ▸ ⟨hx.2,hi⟩)
     obtain ⟨W,hW,he⟩ := hs.exterior ⟨x,hΓ⟩
-    have hloc := d.poloidal_vacuum_first_jets htx ht (hW.of_le (by decide)) he
-    refine ⟨fun y => W (t,y),(hW.comp x (space x)).of_le (by decide),?_⟩
+    have hloc := d.poloidal_vacuum_first_jets htx ht hW.point.lower.point.joint he
+    refine ⟨fun y => W (t,y),hW.point.spatial.of_le (by decide),?_⟩
     filter_upwards [((space x).continuousAt.tendsto.eventually hloc).filter_mono nhdsWithin_le_nhds,self_mem_nhdsWithin] with y hy hyc
     exact (hy hyc).1
   obtain ⟨u,hu,he⟩ := compact_smooth_side_representative (hK.inter_right (isClosed_closure (s := D))) hside

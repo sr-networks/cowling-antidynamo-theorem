@@ -17,7 +17,7 @@ theorem PhysicalData.poloidal_current_power_work_from_harmonic_tests (d : Physic
     ∃ C : ℝ, 0 < C ∧ ∀ {ε p η₀ η₁ k : ℝ}, 0 < ε → 2 ≤ p → UniformSpatialBounds d η₀ η₁ k →
       d.InteriorExtensionsAgree → d.TransmissionRegularity → d.InteriorClassicalRegularity →
       d.PoloidalEquation → d.VacuumHarmonicity → ∀ {t : ℝ}, 0 < t → d.PoloidalWallSmoothness t →
-      (∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x)) →
+      (∀ x ∈ (closure d.conductor5)ᶜ, SpatialTimeThreeAt (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x)) →
       Tendsto (d.w t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0) →
       Tendsto (fun x => deriv (fun s => d.w s x) t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0) →
       ∀ H : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*laplacian (d.wInterior t) x),

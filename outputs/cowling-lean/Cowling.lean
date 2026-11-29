@@ -77,7 +77,7 @@ public import Cowling.ClassicalMoser
 public import Cowling.ClassicalInterfaceCurrentDecay
 public import Cowling.ClassicalInitialDataTheorem
 public import Cowling.ClassicalEnergyInitialData
-public import Cowling.ClassicalConductorTheorem
+public import Cowling.ClassicalOneSidedTheorem
 public import Cowling.ClassicalSurfaceFaraday
 public import Cowling.ClassicalSurfaceFluxBound
 public import Cowling.ClassicalVariationalWallWork
@@ -99,7 +99,7 @@ problem. Every compatible axisymmetric initial field has a unique weak solution,
 and every such solution satisfies a uniform exponential bound on its total energy.
 The scalar equations and physical cavity laws give the energy and full pointwise
 conclusions of Theorem 1 under the explicit classical coefficient, geometry,
-initial-data and regularity hypotheses in ClassicalConductorTheorem. Each actual vacuum
+initial-data and regularity hypotheses in ClassicalOneSidedTheorem. Each actual vacuum
 component uses its own outward surface flux and its physical circulation. The
 variational flux supplies every auxiliary wall test in the current iteration.
 Verification of the assumptions for the entire manuscript class remains open.

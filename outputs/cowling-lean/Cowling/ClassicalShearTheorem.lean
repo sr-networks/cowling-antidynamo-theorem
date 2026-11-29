@@ -71,7 +71,7 @@ theorem PhysicalData.classical_energy_with_bounded_shear (d : PhysicalData) (geo
     (hreg : ∀ t > (0:ℝ), ∀ y ∈ closure d.conductor5,
       ContDiffAt ℝ 2 (d.wInterior t) y ∧ ContDiffAt ℝ 2 (d.qInterior t) y ∧
       ∀ f ∈ [d.eta t,d.a t,d.vz t,d.omega t], ContDiffAt ℝ 1 f y)
-    (hjoint : ∀ t > (0:ℝ), ∀ x ∉ frontier d.conductor, ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
+    (hjoint : ∀ t > (0:ℝ), ∀ x ∉ frontier d.conductor, SpatialTimeTwoAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
     (hw : ∀ t > (0:ℝ), ContDiff ℝ 1 (fun y => deriv (fun s => d.w s y) t))
     (hnear : ∀ T > (0:ℝ), ∀ R : ℝ, ∃ C : ℝ, ∀ t ∈ Ioo 0 T, ∀ x : E 3, ‖x‖ ≤ R →
       ‖deriv (fun s => d.magneticField s x) t‖ ≤ C)

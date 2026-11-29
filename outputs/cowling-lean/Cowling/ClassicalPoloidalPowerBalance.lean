@@ -17,7 +17,7 @@ theorem PhysicalData.poloidal_current_balance_with_density (d : PhysicalData) (g
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary) {t : ℝ} (ht : 0 < t)
     (he : d.PoloidalEquation) {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (hw : ∀ x ∈ closure d.conductor5, ContDiffAt ℝ 4 (d.wInterior t) x)
-    (hjoint : ∀ x ∈ d.conductor5, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.wInterior m.1 m.2) (t,x))
+    (hjoint : ∀ x ∈ d.conductor5, SpatialTimeThreeAt (fun m : ℝ × E 5 => d.wInterior m.1 m.2) (t,x))
     (Hn : E 5 → ℝ)
     {Φ : ℝ → ℝ} (hΦ : ContDiff ℝ 2 Φ) :
     let z := laplacian (d.wInterior t)
@@ -81,7 +81,7 @@ theorem PhysicalData.poloidal_nonlinear_current_balance (d : PhysicalData) (geo 
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary) {t : ℝ} (ht : 0 < t)
     (he : d.PoloidalEquation) {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (hw : ∀ x ∈ closure d.conductor5, ContDiffAt ℝ 4 (d.wInterior t) x)
-    (hjoint : ∀ x ∈ d.conductor5, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.wInterior m.1 m.2) (t,x))
+    (hjoint : ∀ x ∈ d.conductor5, SpatialTimeThreeAt (fun m : ℝ × E 5 => d.wInterior m.1 m.2) (t,x))
     (H : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*laplacian (d.wInterior t) x))
     {Φ : ℝ → ℝ} (hΦ : ContDiff ℝ 2 Φ) :
     let hG := d.lifted_conductor_open_bounded geo

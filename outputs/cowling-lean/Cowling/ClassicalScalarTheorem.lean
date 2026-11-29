@@ -16,7 +16,7 @@ space-time derivatives at every point away from the interfaces. -/
 theorem PhysicalData.poloidal_joint_off_wall_of_energy_regularity (d : PhysicalData) (geo : Geometry d.conductor)
     (hm : d.InteriorExtensionsAgree) {t : ℝ} (hr : d.PoloidalEnergyRegularity t)
     {x : E 3} (hx : x ∉ frontier d.conductor) :
-    ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x) := by
+    SpatialTimeTwoAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x) := by
   by_cases hg : x ∈ d.conductor
   · have hy := (d.mem_lift_conductor geo x).mpr hg
     apply (hr.interior _ (subset_closure hy)).congr_of_eventuallyEq
@@ -30,7 +30,7 @@ theorem PhysicalData.poloidal_joint_off_wall_of_energy_regularity (d : PhysicalD
 theorem PhysicalData.poloidal_joint_off_wall (d : PhysicalData) (geo : Geometry d.conductor)
     (hm : d.InteriorExtensionsAgree) {t : ℝ} (hr : d.CurrentSliceRegularity t)
     {x : E 3} (hx : x ∉ frontier d.conductor) :
-    ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x) :=
+    SpatialTimeTwoAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x) :=
   d.poloidal_joint_off_wall_of_energy_regularity geo hm hr.energy hx
 
 /-- The scalar conductor and vacuum equations, magnetic transmission, and

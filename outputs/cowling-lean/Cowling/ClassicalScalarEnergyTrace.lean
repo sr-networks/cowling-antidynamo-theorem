@@ -21,7 +21,7 @@ theorem PhysicalData.interior_regular_of_energy_profiles (d : PhysicalData)
   refine ⟨fun x hx => ((w t ht).spatial x (subset_closure hx)).contDiffWithinAt,
     fun x hx => (q.spatial t ht x (subset_closure hx)).contDiffWithinAt,?_,?_⟩
   · intro x hx
-    exact (((w t ht).interior x (subset_closure hx)).differentiableAt (by decide)).comp (f := fun s => (s,x)) t
+    exact (((w t ht).interior x (subset_closure hx)).point.joint.differentiableAt_one).comp (f := fun s => (s,x)) t
       (cut x).differentiableAt_one
   · intro x hx
     exact ((q.joint t ht x (subset_closure hx)).differentiableAt_one).comp (f := fun s => (s,x)) t (cut x).differentiableAt_one

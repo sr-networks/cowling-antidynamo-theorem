@@ -17,7 +17,7 @@ theorem PhysicalData.current_wall_poisson_decomposition (d : PhysicalData) (geo 
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
     (hm : d.InteriorExtensionsAgree) (htx : d.TransmissionRegularity) (hp : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
     {t : ℝ} (ht : 0 < t) (hs : d.PoloidalWallSmoothness t)
-    (hr : ∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x))
+    (hr : ∀ x ∈ (closure d.conductor5)ᶜ, SpatialTimeThreeAt (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x))
     (hfar : Tendsto (fun x => deriv (fun s => d.w s x) t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0))
     {X : VacuumCoreExhaustion d.conductor5} {f v L F u J} (h : X.Extension f v L) (k : X.Extension F u J)
     (data : EqOn f (fun x => d.eta t x*laplacian (d.wInterior t) x) (frontier d.conductor5))

@@ -1,6 +1,6 @@
 module
 
-public import Cowling.ClassicalElectricProfiles
+public import Cowling.ClassicalSpatialTimeHigher
 
 @[expose] public section
 noncomputable section
@@ -90,18 +90,6 @@ theorem poloidal_electric_wall_trace (d : PhysicalData) (geo : Geometry d.conduc
   exact fun _ hx => poloidal_electric_of_scalar_equation d geo hs hr hm hp ht hx
 
 
-theorem time_slice_jet {n : ℕ} {W : ℝ × E n → ℝ} {t : ℝ} {y : E n}
-    (h : DifferentiableAt ℝ W (t,y)) :
-    HasDerivAt (fun s => W (s,y)) (fderiv ℝ W (t,y) (1,0)) t :=
-  h.hasFDerivAt.comp_hasDerivAt t ((hasDerivAt_id t).prodMk (hasDerivAt_const t y))
-
-theorem space_slice_jet {n : ℕ} {W : ℝ × E n → ℝ} {t : ℝ} {y : E n}
-    (h : DifferentiableAt ℝ W (t,y)) (i : Fin n) :
-    spatialPartial i (fun z => W (t,z)) y = fderiv ℝ W (t,y) (0,EuclideanSpace.single i 1) := by
-  have he := (h.hasFDerivAt.comp y ((hasFDerivAt_const t y).prodMk (hasFDerivAt_id y))).fderiv
-  change fderiv ℝ (W ∘ Prod.mk t) y _ = _
-  rw [he]; rfl
-
 /-- The time derivative of a jointly twice differentiable flux is continuously
 differentiable in space locally, and its Cartesian gradient is the time
 derivative of the spatial gradient. -/
@@ -142,10 +130,11 @@ theorem physical_hasDerivAt_coordinates {n : ℕ} {f : ℝ → E n} {b : E n} {t
 equation with the azimuthal electric potential wherever the lifted flux has
 the stated joint regularity. The identity includes interior points on the axis. -/
 theorem poloidal_component_faraday (d : PhysicalData) {t : ℝ} {x : E 3}
-    (h : ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x)) :
+    (h : SpatialTimeTwoAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x)) :
     HasDerivAt (fun s => d.poloidalField s x) (curl3 (d.poloidalElectric t) x) t := by
-  obtain ⟨ht,hm⟩ := poloidal_mixed_time_space h
-  have htime := (time_slice_jet (h.differentiableAt (by decide))).differentiableAt.hasDerivAt
+  have ht : ContDiffAt ℝ 1 (fun y => deriv (fun s => d.w s y) t) (liftPhysical x) := h.point.temporal
+  have hm := h.time_of_partial
+  have htime := (time_slice_jet h.point.joint.differentiableAt_one).differentiableAt.hasDerivAt
   rw [PhysicalData.poloidalElectric,curl_toroidal_reconstruction ht.differentiableAt_one]
   apply physical_hasDerivAt_coordinates
   intro i
@@ -187,7 +176,7 @@ itself. The electric field is constructed everywhere from the time derivative
 of the flux. Ordinary joint regularity is needed off the wall, and the matched
 spatial first derivative and far-field estimates give energy-space fields. -/
 theorem poloidal_global_faraday_fields (d : PhysicalData) (geo : Geometry d.conductor) {t : ℝ}
-    (hjoint : ∀ x ∉ frontier d.conductor, ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
+    (hjoint : ∀ x ∉ frontier d.conductor, SpatialTimeTwoAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
     (hw : ContDiff ℝ 1 (fun y => deriv (fun s => d.w s y) t))
     {K R : ℝ} (hK : 0 ≤ K) (hfar : ∀ x : E 3, R < ‖x‖ →
       |deriv (fun s => d.w s (liftPhysical x)) t| ≤ K/(1+‖x‖)^3 ∧
@@ -229,7 +218,7 @@ theorem poloidal_global_faraday_fields (d : PhysicalData) (geo : Geometry d.cond
 
 /-- The reconstructed azimuthal electric field has the weak curl prescribed by poloidal evolution. -/
 theorem poloidal_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) {t : ℝ}
-    (hjoint : ∀ x ∉ frontier d.conductor, ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
+    (hjoint : ∀ x ∉ frontier d.conductor, SpatialTimeTwoAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
     (hw : ContDiff ℝ 1 (fun y => deriv (fun s => d.w s y) t))
     {K R : ℝ} (hK : 0 ≤ K) (hfar : ∀ x : E 3, R < ‖x‖ →
       |deriv (fun s => d.w s (liftPhysical x)) t| ≤ K/(1+‖x‖)^3 ∧

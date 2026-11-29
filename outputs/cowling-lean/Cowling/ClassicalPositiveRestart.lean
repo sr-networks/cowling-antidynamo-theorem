@@ -30,7 +30,7 @@ theorem PhysicalData.faraday_restart_from_periods (d : PhysicalData) (geo : Geom
     (hreg : ∀ t > (0:ℝ), ∀ x ∈ closure d.conductor,
       ContDiffAt ℝ 2 (d.wInterior t) (liftPhysical x) ∧ ContDiffAt ℝ 2 (d.qInterior t) (liftPhysical x) ∧
       ∀ f ∈ [d.eta t,d.a t,d.vz t,d.omega t], ContDiffAt ℝ 1 f (liftPhysical x))
-    (hjoint : ∀ t > (0:ℝ), ∀ x ∉ frontier d.conductor, ContDiffAt ℝ 2
+    (hjoint : ∀ t > (0:ℝ), ∀ x ∉ frontier d.conductor, SpatialTimeTwoAt
       (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
     (hw : ∀ t > (0:ℝ), ContDiff ℝ 1 (fun y => deriv (fun r => d.w r y) t))
     {s : ℝ} (hs₀ : 0 < s) (hinit : d.HasFiniteMagneticEnergy s)
@@ -106,7 +106,7 @@ theorem PhysicalData.faraday_restart_from_scalar_equations (d : PhysicalData) (g
     (hreg : ∀ t > (0:ℝ), ∀ x ∈ closure d.conductor,
       ContDiffAt ℝ 2 (d.wInterior t) (liftPhysical x) ∧ ContDiffAt ℝ 2 (d.qInterior t) (liftPhysical x) ∧
       ∀ f ∈ [d.eta t,d.a t,d.vz t,d.omega t], ContDiffAt ℝ 1 f (liftPhysical x))
-    (hjoint : ∀ t > (0:ℝ), ∀ x ∉ frontier d.conductor, ContDiffAt ℝ 2
+    (hjoint : ∀ t > (0:ℝ), ∀ x ∉ frontier d.conductor, SpatialTimeTwoAt
       (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
     (hw : ∀ t > (0:ℝ), ContDiff ℝ 1 (fun y => deriv (fun r => d.w r y) t))
     {s : ℝ} (hs₀ : 0 < s) (hinit : d.HasFiniteMagneticEnergy s)

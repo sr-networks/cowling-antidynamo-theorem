@@ -24,7 +24,7 @@ theorem PhysicalData.current_joint_regular (d : PhysicalData) {s : ℝ} (hr : d.
     {x : E 5} (hx : x ∈ closure d.conductor5) :
     ContDiffAt ℝ 1 (fun q : ℝ × E 5 => laplacian (d.wInterior q.1) q.2) (s,x) := by
   obtain ⟨a,b,ha,hb,h⟩ := hr.joint
-  exact poloidal_laplacian_joint_c1 (h s ⟨ha.le,hb.le⟩ x hx)
+  exact (h s ⟨ha.le,hb.le⟩ x hx).laplacian_c1
 
 /-- The actual poloidal equation and its flux on every wall give all the
 finite-exponent inequalities on every positive-time unit slab, under the stated

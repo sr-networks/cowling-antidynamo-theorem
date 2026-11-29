@@ -65,8 +65,8 @@ theorem PhysicalData.poloidal_wall_first_jets (d : PhysicalData) (geo : Geometry
 
 /-- Differentiating the two matching traces along time gives matching
 values and matching full spatial differentials of the time derivatives. -/
-theorem matching_wall_time_derivatives {n : ℕ} {u v : ℝ × E n → ℝ} {t : ℝ} {x : E n}
-    (hu : ContDiffAt ℝ 2 u (t,x)) (hv : ContDiffAt ℝ 2 v (t,x))
+theorem matching_wall_time_derivatives_of_spatial_time {n : ℕ} {u v : ℝ × E n → ℝ} {t : ℝ} {x : E n}
+    (hu : SpatialTimeTwoAt u (t,x)) (hv : SpatialTimeTwoAt v (t,x))
     (he : ∀ᶠ s in 𝓝 t, u (s,x) = v (s,x) ∧
       fderiv ℝ (fun y => u (s,y)) x = fderiv ℝ (fun y => v (s,y)) x) :
     let ut (y : E n) := deriv (fun s => u (s,y)) t
@@ -78,7 +78,17 @@ theorem matching_wall_time_derivatives {n : ℕ} {u v : ℝ × E n → ℝ} {t :
   ext i
   have hc : (fun s => spatialPartial i (fun y => u (s,y)) x) =ᶠ[𝓝 t] fun s => spatialPartial i (fun y => v (s,y)) x :=
     he.mono (fun s h => congrArg (fun L : E n →L[ℝ] ℝ => L (EuclideanSpace.single i 1)) h.2)
-  exact ((poloidal_mixed_time_space hu).2 i).deriv.symm.trans (hc.deriv_eq.trans ((poloidal_mixed_time_space hv).2 i).deriv)
+  exact (hu.time_of_partial i).deriv.symm.trans (hc.deriv_eq.trans (hv.time_of_partial i).deriv)
+
+/-- Full joint smoothness implies the same differentiated wall matching. -/
+theorem matching_wall_time_derivatives {n : ℕ} {u v : ℝ × E n → ℝ} {t : ℝ} {x : E n}
+    (hu : ContDiffAt ℝ 2 u (t,x)) (hv : ContDiffAt ℝ 2 v (t,x))
+    (he : ∀ᶠ s in 𝓝 t, u (s,x) = v (s,x) ∧
+      fderiv ℝ (fun y => u (s,y)) x = fderiv ℝ (fun y => v (s,y)) x) :
+    let ut (y : E n) := deriv (fun s => u (s,y)) t
+    let vt (y : E n) := deriv (fun s => v (s,y)) t
+    ut x = vt x ∧ fderiv ℝ ut x = fderiv ℝ vt x :=
+  matching_wall_time_derivatives_of_spatial_time (SpatialTimeTwoAt.of_joint hu) (SpatialTimeTwoAt.of_joint hv) he
 
 /-- This is the advective and zeroth-order part of the lifted induction
 operator. The Fréchet form agrees with velocity dotted into the gradient. -/
@@ -105,8 +115,8 @@ from the induction equation, harmonicity and the matching of the potential. -/
 theorem PhysicalData.poloidal_current_wall_jump (d : PhysicalData) (geo : Geometry d.conductor)
     (hm : d.InteriorExtensionsAgree) (htx : d.TransmissionRegularity) (hp : d.PoloidalEquation) (hh : d.VacuumHarmonicity)
     {t : ℝ} (ht : 0 < t) (y : ↥(frontier d.conductor5)) {W : ℝ × E 5 → ℝ}
-    (hi : ContDiffAt ℝ 3 (fun p : ℝ × E 5 => d.wInterior p.1 p.2) (t,(y:E 5)))
-    (he : ContDiffAt ℝ 3 W (t,(y:E 5)))
+    (hi : SpatialTimeThreeAt (fun p : ℝ × E 5 => d.wInterior p.1 p.2) (t,(y:E 5)))
+    (he : SpatialTimeThreeAt W (t,(y:E 5)))
     (hW : ∀ᶠ p in 𝓝 (t,(y:E 5)), p.2 ∈ (closure d.conductor5)ᶜ → W p = d.w p.1 p.2)
     (hη : ContDiffAt ℝ 1 (d.eta t) y) (ha : ContDiffAt ℝ 1 (d.a t) y) (hV : ContDiffAt ℝ 1 (d.liftedVelocity t) y) :
     let N := smoothWallNormal geo.liftedBoundary y
@@ -122,14 +132,14 @@ theorem PhysicalData.poloidal_current_wall_jump (d : PhysicalData) (geo : Geomet
   let P := poloidalTransport (d.liftedVelocity t) (d.a t)
   obtain ⟨ho,hb⟩ := d.lifted_conductor_open_bounded geo
   obtain ⟨ρ⟩ := smooth_wall_global_defining_function ho geo.liftedBoundary hb
-  have js := d.poloidal_wall_first_jets geo hm htx ht y (hi.of_le (by decide)) (he.of_le (by decide)) hW
+  have js := d.poloidal_wall_first_jets geo hm htx ht y hi.point.lower.point.joint he.point.lower.point.joint hW
   have space : ContDiffAt ℝ 3 (fun x : E 5 => (t,x)) y := contDiffAt_const.prodMk contDiffAt_id
   have time : ContinuousAt (fun s : ℝ => (s,(y:E 5))) t := continuousAt_id.prodMk continuousAt_const
-  have hsi : ContDiffAt ℝ 3 w y := hi.comp (y:E 5) space
-  have hse : ContDiffAt ℝ 3 v y := he.comp (y:E 5) space
-  have hti : ContDiffAt ℝ 1 ut y := (poloidal_mixed_time_space (hi.of_le (by decide))).1
-  have hte : ContDiffAt ℝ 1 vt y := (poloidal_mixed_time_space (he.of_le (by decide))).1
-  have htjets := matching_wall_time_derivatives (hi.of_le (by decide)) (he.of_le (by decide))
+  have hsi : ContDiffAt ℝ 3 w y := hi.point.spatial
+  have hse : ContDiffAt ℝ 3 v y := he.point.spatial
+  have hti : ContDiffAt ℝ 1 ut y := hi.point.lower.point.temporal
+  have hte : ContDiffAt ℝ 1 vt y := he.point.lower.point.temporal
+  have htjets := matching_wall_time_derivatives_of_spatial_time hi.point.lower he.point.lower
     ((time.tendsto.eventually js).mono (fun s hs => hs y.property))
   have hwall : fderiv ℝ w =ᶠ[𝓝[frontier d.conductor5] (y:E 5)] fderiv ℝ v := by
     filter_upwards [(space.continuousAt.tendsto.eventually js).filter_mono nhdsWithin_le_nhds,self_mem_nhdsWithin] with x hx hΓ using (hx hΓ).2

@@ -29,7 +29,7 @@ theorem power_norm_le_of_pointwise {n : ℕ} {S : Set (E n)} (hS : MeasurableSet
 fixed compact vacuum region, even when the Hessian jumps at a wall. -/
 theorem PhysicalData.vacuum_jet_integrable (d : PhysicalData) (geo : Geometry d.conductor)
     (htx : d.TransmissionRegularity) {t : ℝ} (ht : 0 < t) (hs : d.PoloidalWallSmoothness t)
-    (hr : ∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x))
+    (hr : ∀ x ∈ (closure d.conductor5)ᶜ, SpatialTimeThreeAt (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x))
     {K : Set (E 5)} (hK : IsCompact K) {p : ℝ} (hp : 0 ≤ p) :
     IntegrableOn (fun x => poloidalPotentialJet (d.w t) x^p) (K ∩ (closure d.conductor5)ᶜ) volume := by
   obtain ⟨u,hu,he⟩ := d.vacuum_potential_on_compact geo htx ht hs hr hK
@@ -68,7 +68,7 @@ theorem PhysicalData.poloidal_wall_forcing_potential_estimate (d : PhysicalData)
       ∀ {p η₀ η₁ k : ℝ}, 2 ≤ p → UniformSpatialBounds d η₀ η₁ k →
       d.InteriorExtensionsAgree → d.TransmissionRegularity → d.PoloidalEquation → d.VacuumHarmonicity →
       ∀ {t : ℝ}, 0 < t → d.PoloidalWallSmoothness t →
-        (∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x)) →
+        (∀ x ∈ (closure d.conductor5)ᶜ, SpatialTimeThreeAt (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x)) →
         Tendsto (fun x => deriv (fun s => d.w s x) t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0) →
         ∀ H : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*laplacian (d.wInterior t) x),
         let hG := d.lifted_conductor_open_bounded geo

@@ -69,18 +69,18 @@ theorem PhysicalData.matched_time_derivative_of_energy_regularity (d : PhysicalD
   apply contDiff_iff_contDiffAt.mpr
   intro x
   by_cases hc : x ∈ closure G
-  · have hw : ContDiffAt ℝ 2 W (t,x) := hr.interior _ hc
-    have ur : ContDiffAt ℝ 1 u x := (poloidal_mixed_time_space hw).1
+  · have hw : SpatialTimeTwoAt W (t,x) := hr.interior _ hc
+    have ur : ContDiffAt ℝ 1 u x := hw.point.temporal
     by_cases hi : x ∈ G
     · exact ur.congr_of_eventuallyEq (mem_of_superset (ho.mem_nhds hi) (fun y hy => (inTime y (subset_closure hy)).symm))
     have wall : x ∈ frontier d.conductor5 := by rw [ho.frontier_eq]; exact ⟨hc,hi⟩
     obtain ⟨V,hV,he⟩ := hr.exterior ⟨x,wall⟩
     let v (y : E 5) := deriv (fun s => V (s,y)) t
-    have vr : ContDiffAt ℝ 1 v x := (poloidal_mixed_time_space hV).1
+    have vr : ContDiffAt ℝ 1 v x := hV.point.temporal
     have space : ContinuousAt (fun y : E 5 => (t,y)) x := continuousAt_const.prodMk continuousAt_id
     have time (y : E 5) : ContinuousAt (fun s : ℝ => (s,y)) t := continuousAt_id.prodMk continuousAt_const
-    have extj := d.poloidal_vacuum_first_jets htr hr.positive (hV.of_le (by decide)) he
-    have wallj := d.poloidal_wall_first_jets geo hm htr hr.positive ⟨x,wall⟩ (hw.of_le (by decide)) (hV.of_le (by decide)) he
+    have extj := d.poloidal_vacuum_first_jets htr hr.positive hV.point.joint he
+    have wallj := d.poloidal_wall_first_jets geo hm htr hr.positive ⟨x,wall⟩ hw.point.joint hV.point.joint he
     apply local_matched_first_derivative ho ur vr (Eventually.of_forall inTime)
     · filter_upwards [space.tendsto.eventually (eventually_eventually_nhds.mpr extj)] with y hy hyE
       have hy' : y ∈ closure (closure d.conductor5)ᶜ := by
@@ -88,10 +88,10 @@ theorem PhysicalData.matched_time_derivative_of_energy_regularity (d : PhysicalD
       exact (show (fun s => V (s,y)) =ᶠ[𝓝 t] fun s => d.w s y from ((time y).tendsto.eventually hy).mono
         (fun _ hz => (hz hy').1)).deriv_eq
     · filter_upwards [space.tendsto.eventually (eventually_eventually_nhds.mpr wallj),
-        space.tendsto.eventually (hw.eventually (by decide)),space.tendsto.eventually (hV.eventually (by decide))] with y hy hyI hyE hyΓ
-      exact (matching_wall_time_derivatives hyI hyE
+        space.tendsto.eventually hw.eventually,space.tendsto.eventually hV.eventually] with y hy hyI hyE hyΓ
+      exact (matching_wall_time_derivatives_of_spatial_time hyI hyE
         (((time y).tendsto.eventually hy).mono (fun _ hz => hz hyΓ))).2
-  · exact (poloidal_mixed_time_space (hr.vacuum x hc)).1
+  · exact (hr.vacuum x hc).point.temporal
 
 /-- The local current regularity supplies the one-sided energy regularity. -/
 theorem PhysicalData.matched_potential_time_c1 (d : PhysicalData) (geo : Geometry d.conductor)

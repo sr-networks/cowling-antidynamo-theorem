@@ -14,8 +14,8 @@ open Weak
 representative on each side of every wall. The coefficient derivatives in
 this condition are spatial. -/
 structure PhysicalData.PoloidalWallSmoothness (d : PhysicalData) (t : ℝ) : Prop where
-  interior : ∀ y : ↥(frontier d.conductor5), ContDiffAt ℝ 3 (fun p : ℝ × E 5 => d.wInterior p.1 p.2) (t,(y:E 5))
-  exterior : ∀ y : ↥(frontier d.conductor5), ∃ W : ℝ × E 5 → ℝ, ContDiffAt ℝ 3 W (t,(y:E 5)) ∧
+  interior : ∀ y : ↥(frontier d.conductor5), SpatialTimeThreeAt (fun p : ℝ × E 5 => d.wInterior p.1 p.2) (t,(y:E 5))
+  exterior : ∀ y : ↥(frontier d.conductor5), ∃ W : ℝ × E 5 → ℝ, SpatialTimeThreeAt W (t,(y:E 5)) ∧
     ∀ᶠ p in 𝓝 (t,(y:E 5)), p.2 ∈ (closure d.conductor5)ᶜ → W p = d.w p.1 p.2
   diffusivity : ∀ y : ↥(frontier d.conductor5), ContDiffAt ℝ 1 (d.eta t) y
   reaction : ∀ y : ↥(frontier d.conductor5), ContDiffAt ℝ 1 (d.a t) y
@@ -37,9 +37,9 @@ theorem PhysicalData.vacuum_time_wall_extension (d : PhysicalData) (htx : d.Tran
     {t : ℝ} (ht : 0 < t) (hs : d.PoloidalWallSmoothness t) (y : ↥(frontier d.conductor5)) :
     SmoothSideAt 2 (fun x => deriv (fun s => d.w s x) t) (closure (closure d.conductor5)ᶜ) y := by
   obtain ⟨V,hV,he⟩ := hs.exterior y
-  have jets := d.poloidal_vacuum_first_jets htx ht (hV.of_le (by decide)) he
+  have jets := d.poloidal_vacuum_first_jets htx ht hV.point.lower.point.joint he
   have space : ContinuousAt (fun z : E 5 => (t,z)) (y:E 5) := continuousAt_const.prodMk continuousAt_id
-  refine ⟨fun z => deriv (fun s => V (s,z)) t,poloidal_time_slice_c2 hV,?_⟩
+  refine ⟨fun z => deriv (fun s => V (s,z)) t,hV.point.temporal,?_⟩
   filter_upwards [(space.tendsto.eventually (eventually_eventually_nhds.mpr jets)).filter_mono nhdsWithin_le_nhds,self_mem_nhdsWithin] with x hx hxc
   have time : ContinuousAt (fun s : ℝ => (s,x)) t := continuousAt_id.prodMk continuousAt_const
   exact (show (fun s => V (s,x)) =ᶠ[𝓝 t] fun s => d.w s x from
@@ -51,7 +51,7 @@ suffice on the unbounded component and every cavity. -/
 theorem PhysicalData.vacuum_time_harmonic (d : PhysicalData) (geo : Geometry d.conductor)
     (htx : d.TransmissionRegularity) (hh : d.VacuumHarmonicity) {t : ℝ} (ht : 0 < t)
     (hs : d.PoloidalWallSmoothness t)
-    (hr : ∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,x))
+    (hr : ∀ x ∈ (closure d.conductor5)ᶜ, SpatialTimeThreeAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,x))
     (hfar : Tendsto (fun x => deriv (fun s => d.w s x) t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0)) :
     let u (x : E 5) := deriv (fun s => d.w s x) t
     VacuumHarmonicExtension (closure d.conductor5)ᶜ u u := by
@@ -59,7 +59,7 @@ theorem PhysicalData.vacuum_time_harmonic (d : PhysicalData) (geo : Geometry d.c
   let D := (closure d.conductor5)ᶜ
   let W (p : ℝ × E 5) := d.w p.1 p.2
   have hD : IsOpen D := isClosed_closure.isOpen_compl
-  have hreg (x : E 5) (hx : x ∈ D) : ContDiffAt ℝ 2 u x := poloidal_time_slice_c2 (W := W) (hr x hx)
+  have hreg (x : E 5) (hx : x ∈ D) : ContDiffAt ℝ 2 u x := (hr x hx).point.temporal
   refine ⟨?_,hreg,?_,fun _ _ => rfl,hfar⟩
   · intro x hx
     by_cases hin : x ∈ D
@@ -69,7 +69,7 @@ theorem PhysicalData.vacuum_time_harmonic (d : PhysicalData) (geo : Geometry d.c
     exact hV.continuousAt.continuousWithinAt.congr_of_eventuallyEq he.symm (he.self_of_nhdsWithin hx).symm
   · intro x hx
     have he : (fun s => laplacian (d.w s) x) =ᶠ[𝓝 t] fun _ => 0 := mem_of_superset (Ioi_mem_nhds ht) (fun s hs => hh s (le_of_lt hs) x hx)
-    exact (poloidal_laplacian_time (W := W) (hr x hx)).deriv.symm.trans (he.deriv_eq.trans (deriv_const _ _))
+    exact (hr x hx).laplacian_time.deriv.symm.trans (he.deriv_eq.trans (deriv_const _ _))
 
 /-- The forcing left in the poloidal current boundary condition equals the
 difference between the normal derivatives of any matching transport
@@ -130,7 +130,7 @@ theorem PhysicalData.poloidal_wall_forcing_norm_from_harmonic_tests (d : Physica
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary) {K : Set (E 5)} (hK : IsCompact K) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ {p : ℝ}, 2 ≤ p → d.InteriorExtensionsAgree → d.TransmissionRegularity → d.PoloidalEquation → d.VacuumHarmonicity →
     ∀ {t : ℝ}, 0 < t → d.PoloidalWallSmoothness t →
-      (∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x)) →
+      (∀ x ∈ (closure d.conductor5)ᶜ, SpatialTimeThreeAt (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x)) →
       Tendsto (fun x => deriv (fun s => d.w s x) t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0) →
       ∀ {F : E 5 → ℝ}, ContDiff ℝ 2 F → HasCompactSupport F → (∀ x ∈ (closure d.conductor5)ᶜ, x ∉ K → laplacian F x = 0) →
       (∀ y : ↥(frontier d.conductor5), F =ᶠ[𝓝[closure (closure d.conductor5)ᶜ] (y:E 5)] poloidalTransport (d.liftedVelocity t) (d.a t) (d.w t)) →

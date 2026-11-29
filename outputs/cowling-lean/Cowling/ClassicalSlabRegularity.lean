@@ -49,7 +49,7 @@ theorem PhysicalData.current_continuous_of_energy_regularity (d : PhysicalData) 
   · intro p hp
     have ht := hs₀.trans_le hp.1.1
     have hy := lift hp.2
-    have hZ : ContinuousAt Z (L p) := joint_laplacian_continuousAt (W := fun q => d.wInterior q.1 q.2) ((hr p.1 ht).interior _ hy)
+    have hZ : ContinuousAt Z (L p) := ((hr p.1 ht).interior _ hy).laplacian_continuous
     exact (((hZ.comp (f := L) physical_space_time_lift_smooth.continuous.continuousAt).neg.smul
       (rotation_generator_smooth.continuous.comp continuous_snd).continuousAt).add
       (joint_poloidal_continuousAt (W := fun m => d.qInterior m.1 m.2) (reg.joint _ ht _ hy))).continuousWithinAt

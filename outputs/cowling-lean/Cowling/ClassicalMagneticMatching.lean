@@ -73,9 +73,9 @@ theorem PhysicalData.vacuum_poloidal_representative_of_energy_regularity (d : Ph
       exact ⟨hc,fun h => hx ((d.mem_lift_conductor geo x).mp h)⟩
     obtain ⟨W,hW,he⟩ := hr.exterior ⟨_,wall⟩
     let w (z : E 5) := W (t,z)
-    have wh : ContDiffAt ℝ 2 w (liftPhysical x) := hW.comp _ space.contDiffAt
+    have wh : ContDiffAt ℝ 2 w (liftPhysical x) := hW.point.spatial
     refine ⟨PhysicalData.poloidalFrom w,local_poloidal_reconstruction wh,?_⟩
-    have H := d.poloidal_vacuum_first_jets htr hr.positive (hW.of_le (by decide)) he
+    have H := d.poloidal_vacuum_first_jets htr hr.positive hW.point.joint he
     have lift := physicalLiftLinear.continuous.congr physicalLiftLinear_apply
     filter_upwards [((space.continuous.comp lift).tendsto x).eventually H] with y hy hyD
     obtain ⟨eq,jet⟩ := hy (subset_closure (physical_meridian_vacuum d y (meridional_point_in_vacuum d geo hyD)))
@@ -83,7 +83,7 @@ theorem PhysicalData.vacuum_poloidal_representative_of_energy_regularity (d : Ph
     change fderiv ℝ w (liftPhysical y) = fderiv ℝ (d.w t) (liftPhysical y) at jet
     simp only [PhysicalData.poloidalField,PhysicalData.poloidalFrom,spatialPartial,eq,jet]
   · have h := hr.vacuum _ hc
-    exact ⟨d.poloidalField t,local_poloidal_reconstruction (h.comp _ space.contDiffAt),Eventually.of_forall (fun _ _ => rfl)⟩
+    exact ⟨d.poloidalField t,local_poloidal_reconstruction h.point.spatial,Eventually.of_forall (fun _ _ => rfl)⟩
 
 /-- The local current regularity supplies the one-sided energy regularity. -/
 theorem PhysicalData.vacuum_poloidal_representative (d : PhysicalData) (geo : Geometry d.conductor)

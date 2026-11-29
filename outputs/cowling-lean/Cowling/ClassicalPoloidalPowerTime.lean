@@ -76,13 +76,13 @@ theorem conductor_power_integral_time_derivative {n : ℕ} {G : Set (E n)} (ho :
 three local derivatives of the conductor-side potential on the slab. -/
 theorem poloidal_power_integral_time_derivative {n : ℕ} {G : Set (E n)} (ho : IsOpen G) (hb : Bornology.IsBounded G)
     {W : ℝ × E n → ℝ} {a t b : ℝ} (ha : a < t) (hb' : t < b)
-    (hc : ∀ s ∈ Icc a b, ∀ x ∈ closure G, ContDiffAt ℝ 3 W (s,x))
+    (hc : ∀ s ∈ Icc a b, ∀ x ∈ closure G, SpatialTimeThreeAt W (s,x))
     {Φ : ℝ → ℝ} (hΦ : ContDiff ℝ 1 Φ) :
     let z (s : ℝ) (x : E n) := laplacian (fun y => W (s,y)) x
     let v (x : E n) := deriv Φ (z t x)*deriv (fun s => z s x) t
     IntegrableOn v G ∧
       HasDerivAt (fun s => ∫ x in G, Φ (z s x)) (∫ x in G, v x) t := by
   intro z v
-  exact conductor_power_integral_time_derivative (z := z) ho hb ha hb' (fun s hs x hx => poloidal_laplacian_joint_c1 (hc s hs x hx)) hΦ
+  exact conductor_power_integral_time_derivative (z := z) ho hb ha hb' (fun s hs x hx => (hc s hs x hx).laplacian_c1) hΦ
 
 end Cowling

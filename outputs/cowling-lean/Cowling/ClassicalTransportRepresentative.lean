@@ -21,7 +21,7 @@ ambient representative of exterior transport. Its vacuum Laplacian is
 exactly the volume forcing with the two cutoff coefficients. -/
 theorem PhysicalData.compact_vacuum_transport (d : PhysicalData) (geo : Geometry d.conductor)
     (htx : d.TransmissionRegularity) (hh : d.VacuumHarmonicity) {t : ℝ} (ht : 0 < t) (hs : d.PoloidalWallSmoothness t)
-    (hr : ∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x))
+    (hr : ∀ x ∈ (closure d.conductor5)ᶜ, SpatialTimeThreeAt (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x))
     (hV : ContDiff ℝ 2 (d.liftedVelocity t)) (ha : ContDiff ℝ 2 (d.a t))
     {β : E 5 → ℝ} (hβ : ContDiff ℝ 2 β) (hk : HasCompactSupport β)
     (hone : ∀ y : ↥(frontier d.conductor5), β =ᶠ[𝓝 (y:E 5)] fun _ => 1) :
@@ -38,14 +38,14 @@ theorem PhysicalData.compact_vacuum_transport (d : PhysicalData) (geo : Geometry
   have ho := (d.lifted_conductor_open_bounded geo).1
   have space (x : E 5) : ContDiffAt ℝ 3 (fun z : E 5 => (t,z)) x := contDiffAt_const.prodMk contDiffAt_id
   have hw (x : E 5) (hx : x ∈ D) : ContDiffAt ℝ 3 w x :=
-    (hr x hx).comp (f := fun z : E 5 => (t,z)) (g := fun p : ℝ × E 5 => d.w p.1 p.2) x (space x)
+    (hr x hx).point.spatial
   have hside (x : E 5) (hx : x ∈ tsupport β ∩ closure D) : SmoothSideAt 2 P (closure D) x := by
     by_cases hi : x ∈ D
     · exact ⟨P,poloidal_transport_regularity hV.contDiffAt ha.contDiffAt (hw x hi),EventuallyEq.rfl⟩
     have hΓ : x ∈ frontier d.conductor5 := (smooth_vacuum_frontier ho geo.liftedBoundary) ▸ (hD.frontier_eq.symm ▸ ⟨hx.2,hi⟩)
     obtain ⟨W,hW,heW⟩ := hs.exterior ⟨x,hΓ⟩
-    have hloc := d.poloidal_vacuum_first_jets htx ht (hW.of_le (by decide)) heW
-    refine ⟨poloidalTransport V a (fun z => W (t,z)),poloidal_transport_regularity hV.contDiffAt ha.contDiffAt (hW.comp x (space x)),?_⟩
+    have hloc := d.poloidal_vacuum_first_jets htx ht hW.point.lower.point.joint heW
+    refine ⟨poloidalTransport V a (fun z => W (t,z)),poloidal_transport_regularity hV.contDiffAt ha.contDiffAt hW.point.spatial,?_⟩
     filter_upwards [((space x).continuousAt.tendsto.eventually hloc).filter_mono nhdsWithin_le_nhds,self_mem_nhdsWithin] with y hy hcy
     obtain ⟨hval,hd⟩ := hy hcy
     change fderiv ℝ (fun z => W (t,z)) y (V y)+2*a y*W (t,y) = fderiv ℝ w y (V y)+2*a y*w y
@@ -83,7 +83,7 @@ theorem PhysicalData.poloidal_wall_forcing_volume_estimate (d : PhysicalData) (g
       ∀ {p η₀ η₁ k : ℝ}, 2 ≤ p → UniformSpatialBounds d η₀ η₁ k →
       d.InteriorExtensionsAgree → d.TransmissionRegularity → d.PoloidalEquation → d.VacuumHarmonicity →
       ∀ {t : ℝ}, 0 < t → d.PoloidalWallSmoothness t →
-        (∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x)) →
+        (∀ x ∈ (closure d.conductor5)ᶜ, SpatialTimeThreeAt (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x)) →
         Tendsto (fun x => deriv (fun s => d.w s x) t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0) →
         ∀ H : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*laplacian (d.wInterior t) x),
         let hG := d.lifted_conductor_open_bounded geo

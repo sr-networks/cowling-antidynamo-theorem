@@ -142,7 +142,7 @@ Every derivative of a coefficient in this identity is spatial. -/
 theorem PhysicalData.poloidal_laplacian_equation (d : PhysicalData) (geo : Weak.Geometry d.conductor)
     (hp : d.PoloidalEquation) {t : ℝ} (ht : 0 < t) {x : E 5} (hx : x ∈ d.conductor5)
     (hw : ContDiffAt ℝ 4 (d.wInterior t) x)
-    (hjoint : ContDiffAt ℝ 3 (fun p : ℝ × E 5 => d.wInterior p.1 p.2) (t,x))
+    (hjoint : SpatialTimeThreeAt (fun p : ℝ × E 5 => d.wInterior p.1 p.2) (t,x))
     (hη : ContDiffAt ℝ 2 (d.eta t) x) (ha : ContDiffAt ℝ 2 (d.a t) x)
     (hV : ∀ j, ContDiffAt ℝ 2 (fun y => d.liftedVelocity t y j) x) :
     let w := d.wInterior t
@@ -166,7 +166,7 @@ theorem PhysicalData.poloidal_laplacian_equation (d : PhysicalData) (geo : Weak.
       fun y => η y*z y-F y-2*(a y*w y) := by
     filter_upwards [(d.lifted_conductor_open_bounded geo).1.mem_nhds hx] with y hy
     exact (hp t ht y hy).trans (by dsimp only [η,z,F,V,a,w]; ring)
-  have hdt := (poloidal_laplacian_time hjoint).deriv.trans (cartesian_laplacian_congr_near he)
+  have hdt := hjoint.laplacian_time.deriv.trans (cartesian_laplacian_congr_near he)
   have hprod : ContDiffAt ℝ 2 (fun y => a y*w y) x := ha.mul hs₂
   rw [cartesian_laplacian_sub ((hη.mul hz).sub hF) (contDiffAt_const.mul hprod),
     cartesian_laplacian_sub (hη.mul hz) hF,cartesian_laplacian_const_mul hprod 2,

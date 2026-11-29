@@ -11,14 +11,14 @@ open Weak
 
 /-- These local hypotheses justify differentiating the poloidal equation twice in space
 and integrating its nonlinear test at one positive time. The fourth spatial derivatives
-on the conductor side and the third joint derivatives have no uniform size requirement. -/
+on the conductor side and the mixed derivatives with one time differentiation carry no uniform size requirement. -/
 structure PhysicalData.CurrentSliceRegularity (d : PhysicalData) (t : ℝ) : Prop where
   positive : 0 < t
   wall : d.PoloidalWallSmoothness t
   spatial : ∀ x ∈ closure d.conductor5, ContDiffAt ℝ 4 (d.wInterior t) x
   joint : ∃ a b : ℝ, a < t ∧ t < b ∧ ∀ s ∈ Icc a b, ∀ x ∈ closure d.conductor5,
-    ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.wInterior m.1 m.2) (s,x)
-  vacuum : ∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x)
+    SpatialTimeThreeAt (fun m : ℝ × E 5 => d.wInterior m.1 m.2) (s,x)
+  vacuum : ∀ x ∈ (closure d.conductor5)ᶜ, SpatialTimeThreeAt (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x)
   far : Tendsto (d.w t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0)
   timeFar : Tendsto (fun x => deriv (fun s => d.w s x) t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0)
 

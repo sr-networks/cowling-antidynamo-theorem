@@ -22,8 +22,8 @@ term on each interface. -/
 theorem PhysicalData.poloidal_total_wall_trace (d : PhysicalData) (geo : Geometry d.conductor)
     (hm : d.InteriorExtensionsAgree) (htx : d.TransmissionRegularity) (hp : d.PoloidalEquation) (hh : d.VacuumHarmonicity)
     {t : ℝ} (ht : 0 < t) (y : ↥(frontier d.conductor5)) {W : ℝ × E 5 → ℝ}
-    (hi : ContDiffAt ℝ 3 (fun p : ℝ × E 5 => d.wInterior p.1 p.2) (t,(y:E 5)))
-    (he : ContDiffAt ℝ 3 W (t,(y:E 5)))
+    (hi : SpatialTimeThreeAt (fun p : ℝ × E 5 => d.wInterior p.1 p.2) (t,(y:E 5)))
+    (he : SpatialTimeThreeAt W (t,(y:E 5)))
     (hW : ∀ᶠ p in 𝓝 (t,(y:E 5)), p.2 ∈ (closure d.conductor5)ᶜ → W p = d.w p.1 p.2)
     (hη : ContDiffAt ℝ 1 (d.eta t) y) (ha : ContDiffAt ℝ 1 (d.a t) y) (hV : ContDiffAt ℝ 1 (d.liftedVelocity t) y) :
     let N := smoothWallNormal geo.liftedBoundary y
@@ -37,7 +37,7 @@ theorem PhysicalData.poloidal_total_wall_trace (d : PhysicalData) (geo : Geometr
   let F (x : E 5) := deriv (fun s => d.w s x) t+poloidalTransport (d.liftedVelocity t) (d.a t) (d.w t) x
   have hyΓ : (y:E 5) ∈ frontier (closure d.conductor5)ᶜ := (smooth_vacuum_frontier ho geo.liftedBoundary).symm ▸ y.property
   have space : ContDiffAt ℝ 3 (fun x : E 5 => (t,x)) y := contDiffAt_const.prodMk contDiffAt_id
-  have hs := d.poloidal_vacuum_first_jets htx ht (he.of_le (by decide)) hW
+  have hs := d.poloidal_vacuum_first_jets htx ht he.point.lower.point.joint hW
   have side : L =ᶠ[𝓝[closure (closure d.conductor5)ᶜ] (y:E 5)] F := by
     filter_upwards [(space.continuousAt.tendsto.eventually (eventually_eventually_nhds.mpr hs)).filter_mono nhdsWithin_le_nhds,
       self_mem_nhdsWithin] with x hx hxc
@@ -47,13 +47,13 @@ theorem PhysicalData.poloidal_total_wall_trace (d : PhysicalData) (geo : Geometr
     change deriv (fun s => W (s,x)) t + (fderiv ℝ (fun u => W (t,u)) x _ + 2*_ *W (t,x)) =
       deriv (fun s => d.w s x) t + (fderiv ℝ (d.w t) x _ + 2*_ *d.w t x)
     rw [htime.deriv_eq,hg.1,hg.2]
-  have hw : ContDiffAt ℝ 2 (fun u => W (t,u)) (y:E 5) := (he.comp (y:E 5) space).of_le (by decide)
-  have hL : ContDiffAt ℝ 1 L y := (poloidal_mixed_time_space (he.of_le (by decide))).1.add (poloidal_transport_regularity hV ha hw)
+  have hw : ContDiffAt ℝ 2 (fun u => W (t,u)) (y:E 5) := he.point.spatial.of_le (by decide)
+  have hL : ContDiffAt ℝ 1 L y := he.point.lower.point.temporal.add (poloidal_transport_regularity hV ha hw)
   have j := d.poloidal_current_wall_jump geo hm htx hp hh ht y hi he hW hη ha hV
   have hN := vacuum_normal_trace_of_side ho geo.liftedBoundary y hL.differentiableAt_one side
   refine ⟨(side.self_of_nhdsWithin (frontier_subset_closure hyΓ)).symm.trans j.1.symm,?_⟩
   have hdiff : DifferentiableAt ℝ z (y:E 5) :=
-    (cartesian_laplacian_c1_at (hi.comp (y:E 5) space)).differentiableAt_one
+    (cartesian_laplacian_c1_at hi.point.spatial).differentiableAt_one
   have hdiffusion : fderiv ℝ (fun x => d.eta t x*z x) y N-fderiv ℝ L y N = inner ℝ N (d.liftedVelocity t y)*z y := j.2
   rw [fderiv_fun_mul hη.differentiableAt_one hdiff] at hdiffusion
   simp only [add_apply,smul_apply,smul_eq_mul] at hdiffusion
@@ -67,8 +67,8 @@ diffusivity and velocity term, minus the harmonic-extension flux. -/
 theorem PhysicalData.poloidal_current_wall_flux (d : PhysicalData) (geo : Geometry d.conductor)
     (hm : d.InteriorExtensionsAgree) (htx : d.TransmissionRegularity) (hp : d.PoloidalEquation) (hh : d.VacuumHarmonicity)
     {t : ℝ} (ht : 0 < t) (y : ↥(frontier d.conductor5)) {W : ℝ × E 5 → ℝ}
-    (hi : ContDiffAt ℝ 3 (fun p : ℝ × E 5 => d.wInterior p.1 p.2) (t,(y:E 5)))
-    (he : ContDiffAt ℝ 3 W (t,(y:E 5)))
+    (hi : SpatialTimeThreeAt (fun p : ℝ × E 5 => d.wInterior p.1 p.2) (t,(y:E 5)))
+    (he : SpatialTimeThreeAt W (t,(y:E 5)))
     (hW : ∀ᶠ p in 𝓝 (t,(y:E 5)), p.2 ∈ (closure d.conductor5)ᶜ → W p = d.w p.1 p.2)
     (hη : ContDiffAt ℝ 1 (d.eta t) y) (ha : ContDiffAt ℝ 1 (d.a t) y) (hV : ContDiffAt ℝ 1 (d.liftedVelocity t) y)
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
@@ -114,25 +114,21 @@ The physical time derivative vanishes from the source because the potential is
 harmonic at all nearby times. -/
 theorem PhysicalData.vacuum_current_correction_laplacian (d : PhysicalData) (hh : d.VacuumHarmonicity)
     {t : ℝ} (ht : 0 < t) {x : E 5} (hx : x ∈ (closure d.conductor5)ᶜ)
-    (hw : ContDiffAt ℝ 3 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,x))
+    (hw : SpatialTimeThreeAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,x))
     (hV : ContDiffAt ℝ 2 (d.liftedVelocity t) x) (ha : ContDiffAt ℝ 2 (d.a t) x)
     {b : E 5 → ℝ} (H : ClassicalDirichletProfile d.conductor5 b) :
     laplacian (d.vacuumCurrentCorrection t H.value) x = -poloidalLaplacianForcing (d.liftedVelocity t) (d.a t) (d.w t) x := by
   let W (p : ℝ × E 5) := d.w p.1 p.2
   let wt (z : E 5) := deriv (fun s => d.w s z) t
   let P := poloidalTransport (d.liftedVelocity t) (d.a t) (d.w t)
-  have space : ContDiffAt ℝ 3 (fun z : E 5 => (t,z)) x := contDiffAt_const.prodMk contDiffAt_id
-  have hs : ContDiffAt ℝ 3 (d.w t) x := hw.comp (f := fun z : E 5 => (t,z)) (g := W) x space
-  have hg : ContDiffAt ℝ 2 (fun z => fderiv ℝ W (t,z) (1,0)) x :=
-    ((hw.fderiv_right (m := 2) (by decide)).clm_apply contDiffAt_const).comp x (space.of_le (by decide))
-  have hwt : ContDiffAt ℝ 2 wt x := hg.congr_of_eventuallyEq ((space.continuousAt.tendsto.eventually (hw.eventually (by decide))).mono
-    (fun z hz => (time_slice_jet (W := W) (hz.differentiableAt (by decide))).deriv))
+  have hs : ContDiffAt ℝ 3 (d.w t) x := hw.point.spatial
+  have hwt : ContDiffAt ℝ 2 wt x := hw.point.temporal
   have hP : ContDiffAt ℝ 2 P x := poloidal_transport_regularity hV ha hs
   have hnear : laplacian (d.w t) =ᶠ[𝓝 x] fun _ => 0 :=
     mem_of_superset (isClosed_closure.isOpen_compl.mem_nhds hx) (fun y hy => hh t ht.le y hy)
   have htime : (fun s => laplacian (d.w s) x) =ᶠ[𝓝 t] fun _ => 0 :=
     mem_of_superset (Ioi_mem_nhds ht) (fun s hs => hh s (le_of_lt hs) x hx)
-  have hl : laplacian wt x = 0 := (poloidal_laplacian_time (W := W) hw).deriv.symm.trans
+  have hl : laplacian wt x = 0 := hw.laplacian_time.deriv.symm.trans
     (htime.deriv_eq.trans (deriv_const _ _))
   change laplacian (fun z => wt z + P z - H.value z) x = _
   rw [cartesian_laplacian_sub (hwt.add hP) (H.harmonic.regular x hx),cartesian_laplacian_add hwt hP,

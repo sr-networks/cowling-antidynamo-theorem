@@ -194,7 +194,7 @@ def main() -> int:
         "classical_scalar_theorem_with_explicit_hypotheses_proved": True,
         "weak_well_posedness_proved": True,
         "weak_energy_pde_theorem_proved": True,
-        "status": "Theorem 2 is proved for the global finite-energy Faraday problem. The scalar conductor, vacuum and cavity equations imply the energy and pointwise conclusions of Theorem 1 under the explicit hypotheses in ClassicalConductorTheorem. Equivalence with the entire manuscript class remains open.",
+        "status": "Theorem 2 is proved for the global finite-energy Faraday problem. The scalar conductor, vacuum and cavity equations imply the energy and pointwise conclusions of Theorem 1 under the explicit hypotheses in ClassicalOneSidedTheorem. Equivalence with the entire manuscript class remains open.",
         "theorems": names,
         "source_sha256": {
             str(path.relative_to(PROJECT)): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -203,7 +203,7 @@ def main() -> int:
     }
     (PROJECT / "verification.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"PASS: build and axiom audit for {len(names)} theorems.")
-    print("Lean checked Theorem 2 and both classical conclusions under the hypotheses in ClassicalConductorTheorem.")
+    print("Lean checked Theorem 2 and both classical conclusions under the hypotheses in ClassicalOneSidedTheorem.")
     return 0
 
 
