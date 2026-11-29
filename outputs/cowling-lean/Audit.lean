@@ -162,6 +162,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalCavitySections.magnetic_continuity_of_energy_regularity
 #print axioms Cowling.PhysicalCavitySections.magnetic_time_bound_of_energy_regularity
 #print axioms Cowling.PhysicalCavitySections.matched_magnetic_field_of_energy_regularity
+#print axioms Cowling.PhysicalCavitySections.pointwise_from_smooth_initial_trace
 #print axioms Cowling.PhysicalCavitySections.rate_estimate_from_surface_equation
 #print axioms Cowling.PhysicalCavitySections.rigid_normal_flux_zero
 #print axioms Cowling.PhysicalCavitySections.rotating_faraday_periods
@@ -197,6 +198,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.classical_energy_from_surface_equations
 #print axioms Cowling.PhysicalData.classical_energy_on_actual_vacuum_components
 #print axioms Cowling.PhysicalData.classical_energy_with_bounded_shear
+#print axioms Cowling.PhysicalData.classical_pointwise_from_smooth_initial_data
 #print axioms Cowling.PhysicalData.classical_theorem_one_from_conductor_spatial_bounds
 #print axioms Cowling.PhysicalData.classical_theorem_one_from_faraday
 #print axioms Cowling.PhysicalData.classical_theorem_one_from_initial_trace
@@ -1495,6 +1497,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.conductor_time_integral_continuous
 #print axioms Cowling.connected_vacuum_truncation
 #print axioms Cowling.contDiff_toroidal_reconstruction
+#print axioms Cowling.continuousOn_closed_initial_slab
 #print axioms Cowling.continuous_mixed_partials_commute
 #print axioms Cowling.continuous_poloidal_reconstruction
 #print axioms Cowling.convex_boundary_tangent
@@ -1783,6 +1786,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.poloidal_potential_jet_nonneg
 #print axioms Cowling.poloidal_power_integral_time_derivative
 #print axioms Cowling.poloidal_reconstruction_bound
+#print axioms Cowling.poloidal_reconstruction_exterior_bound
 #print axioms Cowling.poloidal_reconstruction_weighted_bound
 #print axioms Cowling.poloidal_time_slice_c2
 #print axioms Cowling.poloidal_transport_laplacian_vacuum
