@@ -74,6 +74,7 @@ public import Cowling.WeakToroidalInitialDensity
 public import Cowling.WeakInitialApproximation
 public import Cowling.WeakEnergyTheorem
 public import Cowling.ClassicalMoser
+public import Cowling.ClassicalElectricProfiles
 
 @[expose] public section
 

@@ -144,13 +144,17 @@ theorem lifted_partial_differentiableAt {u : E 5 → ℝ} {y : E 5} (h : ContDif
     DifferentiableAt ℝ (spatialPartial i u) y :=
   ((h.fderiv_right (m := 1) (by decide)).clm_apply contDiffAt_const).differentiableAt (by decide)
 
-theorem lifted_mixed_partials {u : E 5 → ℝ} {y : E 5} (h : ContDiffAt ℝ 2 u y) (i j : Fin 5) :
+theorem cartesian_mixed_partials_at {n : ℕ} {u : E n → ℝ} {y : E n} (h : ContDiffAt ℝ 2 u y) (i j : Fin n) :
     spatialPartial i (spatialPartial j u) y = spatialPartial j (spatialPartial i u) y := by
   have hd := (h.fderiv_right (m := 1) (by decide)).differentiableAt (by decide)
   unfold spatialPartial
   simp only [fderiv_clm_apply hd (differentiableAt_const _),fderiv_const_apply,
     ContinuousLinearMap.comp_zero,zero_add,ContinuousLinearMap.flip_apply]
   exact h.isSymmSndFDerivAt (by simp) _ _
+
+theorem lifted_mixed_partials {u : E 5 → ℝ} {y : E 5} (h : ContDiffAt ℝ 2 u y) (i j : Fin 5) :
+    spatialPartial i (spatialPartial j u) y = spatialPartial j (spatialPartial i u) y :=
+  cartesian_mixed_partials_at h i j
 
 /-- The derivative of the axial field contains the Hessian of the lifted
 potential and the derivatives of the two horizontal coordinate factors. -/

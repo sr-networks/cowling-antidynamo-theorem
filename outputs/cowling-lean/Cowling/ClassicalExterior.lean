@@ -36,16 +36,21 @@ theorem poloidal_reconstruction_bound (u : E 5 → ℝ) (x : E 3) :
   change _ ≤ 2*|u y|+4*‖x‖*‖gradient u y‖
   linarith only [hb,hA,hB,h 0 4,h 1 4,h 0 0,h 1 1]
 
-/-- The inverse cubic exterior profile is square-integrable in physical space. -/
-theorem exterior_profile_memLp : MemLp (fun x : E 3 => ((1+‖x‖)^3)⁻¹) 2 volume := by
+/-- In three physical dimensions an inverse power is square-integrable when
+its squared decay exponent exceeds three. -/
+theorem exterior_power_memLp (k : ℕ) (hk : 3 < 2*k) : MemLp (fun x : E 3 => ((1+‖x‖)^k)⁻¹) 2 volume := by
   apply (memLp_two_iff_integrable_sq (by fun_prop)).mpr
-  have hi := integrable_one_add_norm (E := E 3) (μ := volume) (r := 6)
-    (by norm_num [finrank_euclideanSpace_fin])
+  have hi := integrable_one_add_norm (E := E 3) (μ := volume) (r := (2*k : ℕ))
+    (by simpa only [finrank_euclideanSpace_fin,Nat.cast_lt] using hk)
   apply hi.congr
   filter_upwards with x
   rw [Real.rpow_neg (by positivity)]
   norm_cast
-  field_simp [show 1+‖x‖ ≠ 0 by positivity]
+  rw [inv_pow,←pow_mul,Nat.mul_comm]
+
+/-- The inverse cubic exterior profile is square-integrable in physical space. -/
+theorem exterior_profile_memLp : MemLp (fun x : E 3 => ((1+‖x‖)^3)⁻¹) 2 volume :=
+  exterior_power_memLp 3 (by decide)
 
 /-- Uniform compact-time bounds in a ball and the far-field bounds for a lifted
 poloidal potential produce one square-integrable spatial envelope for its field.
