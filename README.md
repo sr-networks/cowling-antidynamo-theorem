@@ -138,7 +138,7 @@ The working directory contains earlier proof drafts, development checks, and bib
 
 ### Historical context & planetary magnetism
 - **T. O. Cowling (1934)**, *The magnetic field of sunspots*, *Mon. Not. R. Astron. Soc.* 94, 39–48.
-- **F. Krause (1993)**, *The Cosmic Dynamo: From $t = -\infty$ to Cowling’s Theorem: A Review on History*, in *The Cosmic Dynamo*, IAU Symposium Vol. 157, Kluwer Academic Publishers, pp. 487–499 (records Paul H. Roberts’s account of Walter Elsasser’s conversation with Albert Einstein). https://doi.org/10.1017/S0074180900174650
+- **F. Krause (1993)**, *The Cosmic Dynamo: From t = −∞ to Cowling’s Theorem: A Review on History*, in *The Cosmic Dynamo*, IAU Symposium Vol. 157, Kluwer Academic Publishers, pp. 487–499 (records Paul H. Roberts’s account of Walter Elsasser’s conversation with Albert Einstein). https://doi.org/10.1017/S0074180900174650
 - **D. J. Stevenson (1980)**, *Saturn’s luminosity and magnetism*, *Science* 208(4445), 746–748. https://doi.org/10.1126/science.208.4445.746
 - **D. J. Stevenson (1982)**, *Reducing the non-axisymmetry of a planetary dynamo and an application to Saturn*, *Geophys. Astrophys. Fluid Dynam.* 21(1–2), 113–127. https://doi.org/10.1080/03091928208209008
 - **M. K. Dougherty et al. (2018)**, *Saturn’s magnetic field revealed by the Cassini Grand Finale*, *Science* 362(6410), aat5434. https://doi.org/10.1126/science.aat5434
@@ -159,7 +159,7 @@ The working directory contains earlier proof drafts, development checks, and bib
 ### PDE and analytic tools used in the proof
 - **D. G. Aronson (1968)**, *Non-negative solutions of linear parabolic equations*, *Ann. Scuola Norm. Sup. Pisa* 22, 607–694. https://www.numdam.org/item/ASNSP_1968_3_22_4_607_0/
 - **D. Gilbarg & N. S. Trudinger**, *Elliptic Partial Differential Equations of Second Order*, Springer. https://doi.org/10.1007/978-3-642-61798-0
-- **H. Dong & D. Kim (2011)**, *On the $L^p$-solvability of higher order parabolic and elliptic systems with BMO coefficients*, *Arch. Ration. Mech. Anal.* 199, 889–941, Theorem 2.11. https://arxiv.org/abs/1003.0969
+- **H. Dong & D. Kim (2011)**, *On the L<sup>p</sup>-solvability of higher order parabolic and elliptic systems with BMO coefficients*, *Arch. Ration. Mech. Anal.* 199, 889–941, Theorem 2.11. https://arxiv.org/abs/1003.0969
 - **M. Taylor**, *The Dirichlet-to-Neumann Map and Fractal Variants*, Sections 2.1–2.3. https://mtaylor.web.unc.edu/wp-content/uploads/sites/16915/2018/04/dton.pdf
 - **W. Arendt, I. Chalendar & R. Eymard (2022)**, *Lions’ representation theorem and applications*, Theorem 5.4. https://arxiv.org/abs/2204.04414
 - **A. F. M. ter Elst & E. M. Ouhabaz (2025)**, *Commutator estimates and Poisson bounds for Dirichlet-to-Neumann operators with variable coefficients*, `arXiv:2404.18272v2`, Theorem 1.1 and Section 9. https://arxiv.org/abs/2404.18272
