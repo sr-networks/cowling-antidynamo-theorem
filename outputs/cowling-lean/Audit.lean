@@ -55,7 +55,9 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ConductorWallArea.integrable_continuous
 #print axioms Cowling.ConductorWallArea.integrable_vacuum_trace
 #print axioms Cowling.ConductorWallArea.local_harmonic_mass
+#print axioms Cowling.ConductorWallArea.local_quadratic_trace
 #print axioms Cowling.ConductorWallArea.local_subharmonic_mass
+#print axioms Cowling.ConductorWallArea.nonlinear_diffusion_green
 #print axioms Cowling.ConductorWallArea.normal_trace_exists
 #print axioms Cowling.ConductorWallArea.pair_bound_continuous
 #print axioms Cowling.ConductorWallArea.poisson_normal_flux_bound
@@ -86,6 +88,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalCavityParametrization.orientedMeridianVacuum
 #print axioms Cowling.PhysicalData.compact_vacuum_transport
 #print axioms Cowling.PhysicalData.continuous_poloidal_source
+#print axioms Cowling.PhysicalData.current_drift_bounds
 #print axioms Cowling.PhysicalData.current_wall_forcing_representation
 #print axioms Cowling.PhysicalData.cutoff_poloidal_forcing_bound
 #print axioms Cowling.PhysicalData.diffusivity_normal_flux_bound
@@ -108,6 +111,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidalFrom_dot_toroidalFrom
 #print axioms Cowling.PhysicalData.poloidalFrom_inner_toroidalFrom
 #print axioms Cowling.PhysicalData.poloidal_bulk_forcing_from_potential
+#print axioms Cowling.PhysicalData.poloidal_current_caccioppoli
 #print axioms Cowling.PhysicalData.poloidal_current_power_work
 #print axioms Cowling.PhysicalData.poloidal_current_wall_flux
 #print axioms Cowling.PhysicalData.poloidal_current_wall_jump
@@ -120,6 +124,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidal_newton_representation
 #print axioms Cowling.PhysicalData.poloidal_newton_second_order_power
 #print axioms Cowling.PhysicalData.poloidal_newton_second_order_square
+#print axioms Cowling.PhysicalData.poloidal_nonlinear_current_balance
+#print axioms Cowling.PhysicalData.poloidal_power_energy_with_wall
 #print axioms Cowling.PhysicalData.poloidal_power_forcing_from_current
 #print axioms Cowling.PhysicalData.poloidal_square_forcing_from_current
 #print axioms Cowling.PhysicalData.poloidal_vacuum_first_jets
@@ -1107,6 +1113,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.cartesian_gradient_c1
 #print axioms Cowling.cartesian_gradient_continuous
 #print axioms Cowling.cartesian_gradient_dual
+#print axioms Cowling.cartesian_gradient_scalar_chain
 #print axioms Cowling.cartesian_gradient_smooth
 #print axioms Cowling.cartesian_gradient_support
 #print axioms Cowling.cartesian_hessian_comp
@@ -1310,7 +1317,9 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.moser_power_curvature
 #print axioms Cowling.moser_power_deriv_eq
 #print axioms Cowling.moser_power_diffusion_lower
+#print axioms Cowling.moser_power_drift_cost
 #print axioms Cowling.moser_power_magnitude
+#print axioms Cowling.moser_power_reaction_cost
 #print axioms Cowling.moser_power_signed_work
 #print axioms Cowling.moser_power_slope
 #print axioms Cowling.moser_power_slope_absolute
@@ -1424,12 +1433,14 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.poloidal_hessian_coordinate_power
 #print axioms Cowling.poloidal_jet_square_bound
 #print axioms Cowling.poloidal_laplacian_decay_of_moser_steps
+#print axioms Cowling.poloidal_laplacian_joint_c1
 #print axioms Cowling.poloidal_laplacian_time
 #print axioms Cowling.poloidal_mixed_time_space
 #print axioms Cowling.poloidal_potential_jet_congr
 #print axioms Cowling.poloidal_potential_jet_continuous
 #print axioms Cowling.poloidal_potential_jet_continuousAt
 #print axioms Cowling.poloidal_potential_jet_nonneg
+#print axioms Cowling.poloidal_power_integral_time_derivative
 #print axioms Cowling.poloidal_reconstruction_bound
 #print axioms Cowling.poloidal_time_slice_c2
 #print axioms Cowling.poloidal_transport_laplacian_vacuum
