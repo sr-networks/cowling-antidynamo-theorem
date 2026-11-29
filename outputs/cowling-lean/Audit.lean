@@ -961,6 +961,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.auxiliaryProfile_timeDerivative_eq_extendedReaction
 #print axioms Cowling.auxiliaryProfile_timeDerivative_eq_radialReaction
 #print axioms Cowling.auxiliaryProfile_zero
+#print axioms Cowling.azimuthal_of_moment
 #print axioms Cowling.cartesian_laplacian_in_basis
 #print axioms Cowling.cartesian_laplacian_isometry
 #print axioms Cowling.cartesian_mixed_partials_at
@@ -971,6 +972,9 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.classical_field_rotates
 #print axioms Cowling.classical_laplacian_current_integral
 #print axioms Cowling.classical_laplacian_window_decay
+#print axioms Cowling.conductor_ohm_moment
+#print axioms Cowling.contDiff_toroidal_reconstruction
+#print axioms Cowling.continuous_poloidal_reconstruction
 #print axioms Cowling.curl_poloidal_reconstruction
 #print axioms Cowling.curl_toroidal_reconstruction
 #print axioms Cowling.cylinder_two_norm_sq
@@ -1025,12 +1029,19 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.physicalSlice_norm
 #print axioms Cowling.physical_axial_partial
 #print axioms Cowling.physical_coord_partial
+#print axioms Cowling.physical_hasDerivAt_coordinates
+#print axioms Cowling.physical_lifted_advection
 #print axioms Cowling.physical_neg_coord_partial
 #print axioms Cowling.physical_norm_le_components
 #print axioms Cowling.physical_slice_partial
 #print axioms Cowling.pointwise_of_moser_norms
+#print axioms Cowling.poloidal_component_faraday
 #print axioms Cowling.poloidal_decay_of_analytic_estimates
+#print axioms Cowling.poloidal_electric_of_scalar_equation
+#print axioms Cowling.poloidal_electric_wall_trace
+#print axioms Cowling.poloidal_global_faraday
 #print axioms Cowling.poloidal_laplacian_decay_of_moser_steps
+#print axioms Cowling.poloidal_mixed_time_space
 #print axioms Cowling.poloidal_reconstruction_bound
 #print axioms Cowling.radialDerivativeRatio_agrees
 #print axioms Cowling.radialDerivativeRatio_contDiff
@@ -1041,5 +1052,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.radialDiffusivity_pos
 #print axioms Cowling.radial_four_two_integral
 #print axioms Cowling.radial_reaction_coefficient
+#print axioms Cowling.space_slice_jet
 #print axioms Cowling.strong_conclusion_of_uniform_estimates
+#print axioms Cowling.time_slice_jet
+#print axioms Cowling.toroidal_reconstruction_generator
 #print axioms Cowling.uniformExpBounds_common_constants
