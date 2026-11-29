@@ -178,10 +178,13 @@ def main() -> int:
             raise RuntimeError(f"The audit did not report theorem {name}.")
     source_paths = [PROJECT / "Cowling.lean", PROJECT / "Audit.lean"]
     source_paths += sorted((PROJECT / "Cowling").glob("*.lean"))
+    manifest = json.loads((PROJECT / "lake-manifest.json").read_text())
+    revisions = {package["name"]: package["rev"] for package in manifest["packages"] if package["type"] == "git"}
     report = {
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
         "lean": version,
-        "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "mathlib_revision": revisions["mathlib"],
+        "elliptic_regularity_revision": revisions["elliptic_regularity"],
         "build_passed": True,
         "audited_theorem_count": len(names),
         "axioms": sorted(axioms),
