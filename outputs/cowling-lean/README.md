@@ -203,7 +203,9 @@ hypothesis of the handwritten theorem or of Kaiser and Tilgner's paper.
 
 A second proof of the classical energy bound starts from differential Maxwell–Faraday on compact smooth tests in physical space and Ohm’s law inside the conductor. Lean shows that a magnetic field with matching one-sided $C^1$ extensions has the required distributional curl and divergence across every wall. It identifies the conductor current with the curl of the classical reconstruction and proves the weak energy bound for its physical integral. Lean constructs the differentiable magnetic trajectory in $L^2$ from finite initial energy, pointwise time differentiation on compact time intervals, and the inverse-cubic exterior decay of the potential’s time derivative. Continuity of the one-sided conductor current up to each wall on compact time intervals gives its local square integrability after extension by zero. The result uses a whole-space electric field satisfying differential Maxwell–Faraday. Deriving this law from the scalar transmission and cavity equations remains a separate step. Lean also proves exponential decay of the squared current integrated over each sliding unit time interval. [Energy from the physical profiles](Cowling/ClassicalExterior.lean) · [Energy-space time regularity](Cowling/ClassicalTime.lean) · [Faraday and the current estimate](Cowling/ClassicalFaraday.lean)
 
-Lean also identifies the azimuthal current in the conductor as $-\rho\Delta_5 w$. It proves the Cartesian identity on the axis and obtains exponential decay of the unit-time integral of $\rho^2|\Delta_5 w|^2$ in physical volume whenever the classical profiles represent the weak current. This supplies an integral estimate for the quantity that the manuscript subsequently bounds pointwise. [Classical current identities and the time-window estimate](Cowling/ClassicalCurrent.lean)
+Lean also identifies the azimuthal current in the conductor as $-\rho\Delta_5 w$. It proves the Cartesian identity on the axis and obtains exponential decay of the unit-time integral of $\rho^2|\Delta_5 w|^2$ in physical volume whenever the classical profiles represent the weak current. The lifted dissipation is exactly $\pi$ times this physical integral, so the initial five-dimensional estimate for the current follows from Theorem 2. [Classical current identities](Cowling/ClassicalCurrent.lean) · [Change of variables and lifted window estimate](Cowling/ClassicalLiftedVolume.lean)
+
+For the classical poloidal pointwise estimate, Lean proves that the manuscript’s finite-exponent estimate on shrinking cylinders gives a bound up to the conductor wall and final time. The proof handles the full sequence of exponents, the uniform product of constants, the limit to a pointwise bound, and removal of the positive regularization. It converts the unit-window energy rate to a pointwise rate half as large. The hypothesis `MoserStepOn` still requires a proof from the poloidal differential equation and its exterior boundary condition. [Moser iteration and endpoint estimate](Cowling/ClassicalMoser.lean)
 
 ## Analytic proofs that remain for the classical theorem
 
@@ -221,7 +223,7 @@ The following steps in the manuscript’s classical proof remain to be formalize
 6. The parabolic window-smoothing bound must be proved. The current
    `window_smoothing` field is an explicit assumption.
 7. The exterior Dirichlet-to-Neumann boundary identity, its quantitative
-   Calderón–Zygmund estimates, and the feedback Moser iteration must be proved.
+   Calderón–Zygmund estimates, and the finite-exponent bound for the Moser iteration must be derived from the poloidal equation.
 8. The toroidal parabolic boundary regularity estimate must be proved.
 9. The complete geometry and regularity hypotheses must be stated and connected
    to these estimates without adding unjustified assumptions.
