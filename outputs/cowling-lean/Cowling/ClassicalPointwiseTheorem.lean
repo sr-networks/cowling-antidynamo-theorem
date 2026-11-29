@@ -14,6 +14,27 @@ the total energy decays from time zero,
 and the full magnetic field and conductor current decay pointwise from
 time two. The closed conductor includes the one-sided current on every
 interface. The physical law also controls each cavity circulation rate. -/
+theorem PhysicalData.classical_decay_from_poloidal_current (d : PhysicalData) (geo : Geometry d.conductor)
+    (hs : d.AxisymmetricData) (energy : EnergyConclusion d)
+    (z : UniformExpBoundFrom (fun t => laplacian (d.wInterior t)) (closure d.conductor5) 2)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
+    (hv : d.VacuumHarmonicity)
+    (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t)
+    (reg : d.ToroidalPowerRegularity) (eq : d.ToroidalEquation)
+    (hΩ : ∀ t ≥ (2:ℝ), ∀ y ∈ frontier d.conductor5, ContDiffAt ℝ 1 (d.omega t) y)
+    {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d) (law : c.FaradayEquation d) :
+    NoteTheorem1Target d ∧ UniformExpBoundFrom (fun t j => deriv (c.amplitude j) t) univ 2 := by
+  obtain ⟨q,data⟩ := P.toroidal_data_from_poloidal_current vac law htr hm hs hc reg eq hi hv hr hΩ energy z
+  have grad := P.toroidal_gradient_decay vac law htr hm hc reg eq data
+  have node := (P.toroidal_wall_and_circulation_decay vac law htr hm hc reg eq data).2
+  have physical := d.magnetic_field_decay_from_poloidal_current geo hs energy z hc hm htr hi hv hr reg eq P vac
+  have lift := (show MapsTo liftPhysical d.conductor d.conductor5 from fun x hx => (d.mem_lift_conductor geo x).mpr hx).closure
+    (physicalLiftLinear.continuous.congr physicalLiftLinear_apply)
+  have current := d.current_decay_from_toroidal_gradient geo lift Subset.rfl hs hr reg physical.2 q grad
+  exact ⟨⟨energy,strong_conclusion_of_uniform_estimates physical.1 current⟩,node⟩
+
+/-- The physical global Faraday realization supplies the energy and current estimates for the classical conclusion. -/
 theorem PhysicalData.classical_theorem_one_from_faraday (d : PhysicalData) (geo : Geometry d.conductor)
     (realization : ClassicalFaradayRealization d) (hs : d.AxisymmetricData)
     {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L) (hweak : Admissible d.conductor d.weakCoefficients a M L)
@@ -27,14 +48,7 @@ theorem PhysicalData.classical_theorem_one_from_faraday (d : PhysicalData) (geo 
     NoteTheorem1Target d ∧ UniformExpBoundFrom (fun t j => deriv (c.amplitude j) t) univ 2 := by
   have energy := realization.energy geo ha hM hL hweak
   have z := d.poloidal_current_pointwise_decay_from_equations geo realization hs ha hM hL hweak hc hm htr hi he hv hr
-  obtain ⟨q,data⟩ := P.toroidal_data_from_poloidal_current vac law htr hm hs hc reg eq hi hv hr hΩ energy z
-  have grad := P.toroidal_gradient_decay vac law htr hm hc reg eq data
-  have node := (P.toroidal_wall_and_circulation_decay vac law htr hm hc reg eq data).2
-  have physical := d.magnetic_field_and_azimuthal_current_decay_from_equations geo realization hs ha hM hL hweak hc hm htr hi he hv hr reg eq P vac
-  have lift := (show MapsTo liftPhysical d.conductor d.conductor5 from fun x hx => (d.mem_lift_conductor geo x).mpr hx).closure
-    (physicalLiftLinear.continuous.congr physicalLiftLinear_apply)
-  have current := d.current_decay_from_toroidal_gradient geo lift Subset.rfl hs hr reg physical.2 q grad
-  exact ⟨⟨energy,strong_conclusion_of_uniform_estimates physical.1 current⟩,node⟩
+  exact d.classical_decay_from_poloidal_current geo hs energy z hc hm htr hi hv hr reg eq hΩ P vac law
 
 set_option linter.unusedVariables false in
 /-- The earlier formulation also allows callers to supply classical harmonic wall profiles. -/

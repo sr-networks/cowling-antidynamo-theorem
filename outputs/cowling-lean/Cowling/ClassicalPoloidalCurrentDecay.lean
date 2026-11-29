@@ -13,10 +13,9 @@ open Weak
 classical Faraday trajectory, the conductor equation and all wall fluxes. The
 initial energy supplies the base of the iteration, and the variational
 normal flux controls its nonlinear wall terms. -/
-theorem PhysicalData.poloidal_current_pointwise_decay_from_equations (d : PhysicalData) (geo : Geometry d.conductor)
-    (realization : ClassicalFaradayRealization d) (hs : d.AxisymmetricData)
-    {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
-    (hweak : Admissible d.conductor d.weakCoefficients a M L)
+theorem PhysicalData.poloidal_current_decay_from_dissipation (d : PhysicalData) (geo : Geometry d.conductor)
+    (budget : ∃ P γ : ℝ, 0 < P ∧ 0 < γ ∧ ∀ s ≥ (0:ℝ),
+      (∫ t in Ioc s (s+1), d.poloidalDissipation5 t) ≤ P*Real.exp (-γ*s)*d.magneticEnergy 0)
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
     (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
@@ -25,11 +24,7 @@ theorem PhysicalData.poloidal_current_pointwise_decay_from_equations (d : Physic
   obtain ⟨ho,hb⟩ := d.lifted_conductor_open_bounded geo
   obtain ⟨A⟩ := smooth_conductor_gauss_green ho geo.liftedBoundary hb
   obtain ⟨C,hC,steps⟩ := d.poloidal_current_moser_steps_from_equations geo A hc hm htr hi he hv hr
-  have hmap : MapsTo liftPhysical d.conductor d.conductor5 := fun x hx => (d.mem_lift_conductor geo x).mpr hx
-  have hclosure := hmap.closure (physicalLiftLinear.continuous.congr physicalLiftLinear_apply)
-  obtain ⟨P,γ,hP,hγ,hwin⟩ := realization.lifted_current_decay geo ha hM hL hweak hs
-    (fun t ht x hx => ((hr t ht).spatial _ (hclosure hx)).of_le (by decide))
-    (fun t ht x hx => ((hi t ht).2.1.contDiffAt (ho.mem_nhds (hmap hx))).differentiableAt (by decide))
+  obtain ⟨P,γ,hP,hγ,hwin⟩ := budget
   have h₀ : 0 ≤ d.magneticEnergy 0 := integral_nonneg (fun _ => sq_nonneg _)
   let Z (q : ℝ × E 5) := laplacian (d.wInterior q.1) q.2
   have regular (t : ℝ) (ht : 2 ≤ t) : ContinuousOn Z (Icc (t-1) t ×ˢ closure d.conductor5) := by
@@ -39,6 +34,24 @@ theorem PhysicalData.poloidal_current_pointwise_decay_from_equations (d : Physic
     (A := P*d.magneticEnergy 0) (mul_nonneg hP.le h₀) regular (fun t ht => steps t (by linarith))
     (fun s hs₀ => (hwin s hs₀).trans_eq (by ring))
   exact ⟨K,γ/2,hK,half_pos hγ,bound⟩
+
+/-- The global Faraday solution supplies the sliding dissipation estimate. -/
+theorem PhysicalData.poloidal_current_pointwise_decay_from_equations (d : PhysicalData) (geo : Geometry d.conductor)
+    (realization : ClassicalFaradayRealization d) (hs : d.AxisymmetricData)
+    {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
+    (hweak : Admissible d.conductor d.weakCoefficients a M L)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
+    (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
+    (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) :
+    UniformExpBoundFrom (fun t => laplacian (d.wInterior t)) (closure d.conductor5) 2 := by
+  have ho := (d.lifted_conductor_open_bounded geo).1
+  have hmap : MapsTo liftPhysical d.conductor d.conductor5 := fun x hx => (d.mem_lift_conductor geo x).mpr hx
+  have hclosure := hmap.closure (physicalLiftLinear.continuous.congr physicalLiftLinear_apply)
+  apply d.poloidal_current_decay_from_dissipation geo _ hc hm htr hi he hv hr
+  exact realization.lifted_current_decay geo ha hM hL hweak hs
+    (fun t ht x hx => ((hr t ht).spatial _ (hclosure hx)).of_le (by decide))
+    (fun t ht x hx => ((hi t ht).2.1.contDiffAt (ho.mem_nhds (hmap hx))).differentiableAt (by decide))
 
 set_option linter.unusedVariables false in
 /-- The earlier formulation also allows callers to supply classical harmonic wall profiles. -/
