@@ -170,23 +170,24 @@ theorem field_norm_product_integral_le (b k : Field) : (∫ x, ‖b x‖*‖k x�
 
 /-- The conductor electromotive pairing is bounded uniformly over physical L²
 test currents at almost every time, with a square-integrable time envelope. -/
-theorem solution_emf_dual_bound {G : Set (E 3)} (geo : Geometry G)
+theorem trajectory_emf_dual_bound {G : Set (E 3)} (geo : Geometry G)
     {η₀ η₁ L : ℝ} (hη : 0 < η₀) (hη₁ : η₀ ≤ η₁) (hL : 0 ≤ L) :
     ∃ V : ℝ, 0 ≤ V ∧ ∀ c : Coefficients, Admissible G c η₀ η₁ L →
-      ∀ B J : ℝ → Field, Solution G c B J →
+      ∀ B J : ℝ → Field, ContinuousOn B (Ici 0) →
+      (∀ T > (0:ℝ), MemLp J 2 (volume.restrict (Icc 0 T))) →
       let m := fun t => V*‖B t‖+η₁*‖J t‖
       (∀ T : ℝ, 0 < T → MemLp m 2 (volume.restrict (Icc 0 T))) ∧
       ∀ᵐ t ∂volume.restrict (Ici (0:ℝ)), ∀ K : Field, |emfPair G c B J K t| ≤ m t*‖K‖ := by
   obtain ⟨V,hV,hv⟩ := uniform_velocity_bound (η₀ := η₀) (η₁ := η₁) geo.isOpen.measurableSet geo.bounded hL
   refine ⟨V,hV,?_⟩
-  intro c hc B J sol
+  intro c hc B J hcontB hJ
   constructor
   · intro T hT
-    have hcont : ContinuousOn B (Icc (0:ℝ) T) := sol.continuous.mono (fun _ h => h.1)
+    have hcont : ContinuousOn B (Icc (0:ℝ) T) := hcontB.mono (fun _ h => h.1)
     obtain ⟨C,hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hcont
     have hB : MemLp B 2 (volume.restrict (Icc 0 T)) := MemLp.of_bound
       (hcont.aestronglyMeasurable measurableSet_Icc) C (ae_restrict_of_forall_mem measurableSet_Icc hC)
-    exact (hB.norm.const_mul V).add ((sol.currentL2 T hT).norm.const_mul η₁)
+    exact (hB.norm.const_mul V).add ((hJ T hT).norm.const_mul η₁)
   · filter_upwards [hv c hc,hc.2.2.2.2.2.2] with t hv' hb
     intro K
     let f := fun x : E 3 => V*(‖B t x‖*‖K x‖)+η₁*(‖J t x‖*‖K x‖)
@@ -212,6 +213,18 @@ theorem solution_emf_dual_bound {G : Set (E 3)} (geo : Geometry G)
         rw [add_mul]
         exact add_le_add ((mul_le_mul_of_nonneg_left (field_norm_product_integral_le _ _) hV).trans_eq (mul_assoc _ _ _).symm)
           ((mul_le_mul_of_nonneg_left (field_norm_product_integral_le _ _) h₀).trans_eq (mul_assoc _ _ _).symm)
+
+/-- Every finite-energy Faraday solution has a square-integrable bound for the
+conductor electromotive pairing on each finite time interval. -/
+theorem solution_emf_dual_bound {G : Set (E 3)} (geo : Geometry G)
+    {η₀ η₁ L : ℝ} (hη : 0 < η₀) (hη₁ : η₀ ≤ η₁) (hL : 0 ≤ L) :
+    ∃ V : ℝ, 0 ≤ V ∧ ∀ c : Coefficients, Admissible G c η₀ η₁ L →
+      ∀ B J : ℝ → Field, Solution G c B J →
+      let m := fun t => V*‖B t‖+η₁*‖J t‖
+      (∀ T : ℝ, 0 < T → MemLp m 2 (volume.restrict (Icc 0 T))) ∧
+      ∀ᵐ t ∂volume.restrict (Ici (0:ℝ)), ∀ K : Field, |emfPair G c B J K t| ≤ m t*‖K‖ := by
+  obtain ⟨V,hV,h⟩ := trajectory_emf_dual_bound geo hη hη₁ hL
+  exact ⟨V,hV,fun c hc B J sol => h c hc B J sol.continuous sol.currentL2⟩
 
 /-- Each smooth conductor moment of the recovered coefficient has the physical
 Faraday source as its square-integrable time derivative on every finite interval. -/

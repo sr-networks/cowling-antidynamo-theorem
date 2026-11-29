@@ -201,6 +201,8 @@ and the lifted scalar equations also remains to be proved. Accordingly there is
 no claim that the current formal hypotheses are already identical to every
 hypothesis of the handwritten theorem or of Kaiser and Tilgner's paper.
 
+A second proof of the classical energy bound starts from differential Maxwell–Faraday on compact smooth tests in physical space and Ohm’s law inside the conductor. Lean shows that a magnetic field with matching one-sided $C^1$ extensions has the required distributional curl and divergence across every wall. It identifies the conductor current with the curl of the classical reconstruction and proves the weak energy bound for its physical integral. This result assumes a differentiable magnetic trajectory in $L^2$, a locally square-integrable current, and a whole-space electric field satisfying differential Maxwell–Faraday. Deriving those hypotheses directly from the manuscript’s scalar transmission and cavity equations remains a separate step. Lean also proves exponential decay of the squared current integrated over each sliding unit time interval. [Classical energy](Cowling/ClassicalEnergy.lean) · [Faraday and the current estimate](Cowling/ClassicalFaraday.lean)
+
 ## Analytic proofs that remain for the classical theorem
 
 The following steps in the manuscript’s classical proof remain to be formalized for Theorem 1.

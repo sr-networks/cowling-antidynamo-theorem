@@ -50,10 +50,13 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ExpUpperBoundFrom.of_le
 #print axioms Cowling.ExpUpperBoundFrom.shift_one
 #print axioms Cowling.ExpUpperBoundFrom.square
+#print axioms Cowling.PhysicalData.energy_of_field_representative
 #print axioms Cowling.PhysicalData.hasFiniteMagneticEnergy_of_components
+#print axioms Cowling.PhysicalData.interior_field_and_current
 #print axioms Cowling.PhysicalData.magneticEnergy_eq_components
 #print axioms Cowling.PhysicalData.magneticField_norm_le
 #print axioms Cowling.PhysicalData.magneticField_norm_sq
+#print axioms Cowling.PhysicalData.mem_lift_conductor
 #print axioms Cowling.PhysicalData.poloidalDissipation5_nonneg
 #print axioms Cowling.PhysicalData.poloidalEnergy5_nonneg
 #print axioms Cowling.PhysicalData.poloidalField_inner_toroidalField
@@ -66,6 +69,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.IntervalSolution.congr
 #print axioms Cowling.Weak.IntervalSolution.field_in_graph_closure
 #print axioms Cowling.Weak.IntervalSolution.join
+#print axioms Cowling.Weak.MatchedC1.curl_div_pair
+#print axioms Cowling.Weak.MatchedC1.locallyLipschitz
 #print axioms Cowling.Weak.MovesWall.comp
 #print axioms Cowling.Weak.PoloidalDiffusionScale.energy_zero
 #print axioms Cowling.Weak.PoloidalDiffusionScale.inner_le
@@ -140,6 +145,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.bounded_graph_curl_truncation
 #print axioms Cowling.Weak.bounded_region_norm_integral
 #print axioms Cowling.Weak.bounded_spacetime_diffusivity
+#print axioms Cowling.Weak.cartesian_curl_div_pair
 #print axioms Cowling.Weak.cartesian_linear_apply
 #print axioms Cowling.Weak.cavityBoundaryMeasure_ne_zero
 #print axioms Cowling.Weak.cavityMeridianBoundary_measurable
@@ -229,6 +235,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.currentMultiplier_ae
 #print axioms Cowling.Weak.currentMultiplier_coercive
 #print axioms Cowling.Weak.currentMultiplier_symmetric
+#print axioms Cowling.Weak.current_unit_window_decay
 #print axioms Cowling.Weak.curvature_defect_le_mass_gap
 #print axioms Cowling.Weak.cutoffGradient_bound
 #print axioms Cowling.Weak.cutoffGradient_continuous
@@ -281,6 +288,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.exists_rotation_selectors
 #print axioms Cowling.Weak.exists_test_contraction
 #print axioms Cowling.Weak.exists_weak_transmission_barrier
+#print axioms Cowling.Weak.expanding_maxwell_cutoffs
 #print axioms Cowling.Weak.exponential_interval_balance
 #print axioms Cowling.Weak.exponential_interval_memLp
 #print axioms Cowling.Weak.exponential_of_uniform_half_life
@@ -328,6 +336,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.geometry_toroidal_variational_weight
 #print axioms Cowling.Weak.geometry_vacuum_closure
 #print axioms Cowling.Weak.geometry_variable_signed_diffusion
+#print axioms Cowling.Weak.global_curl_graph_pair
+#print axioms Cowling.Weak.global_curl_smooth_pair
 #print axioms Cowling.Weak.graphMagnetic_injective
 #print axioms Cowling.Weak.graph_faraday_chain
 #print axioms Cowling.Weak.graph_faraday_garding
@@ -376,6 +386,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.leastWallProduct_le
 #print axioms Cowling.Weak.lipschitz_axis_test_weight
 #print axioms Cowling.Weak.local_vacuum_deformation
+#print axioms Cowling.Weak.locally_lipschitz_partial_pair
 #print axioms Cowling.Weak.magneticPullback_error
 #print axioms Cowling.Weak.magneticPullback_inner
 #print axioms Cowling.Weak.magneticPullback_smooth
@@ -386,6 +397,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.massSlope_bounds
 #print axioms Cowling.Weak.mass_chain_from_endpoint_flux
 #print axioms Cowling.Weak.mass_multipliers
+#print axioms Cowling.Weak.matched_magnetic_graph
 #print axioms Cowling.Weak.measurable_coercive_minimizer
 #print axioms Cowling.Weak.measurable_grid_profile
 #print axioms Cowling.Weak.memLp_bounded_multiplier
@@ -451,6 +463,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.norm_cross3_le
 #print axioms Cowling.Weak.normalizedCavityMoment_of_component
 #print axioms Cowling.Weak.null_near_regular_level
+#print axioms Cowling.Weak.ohm_graph_pair
 #print axioms Cowling.Weak.openMeridianConductor_isOpen
 #print axioms Cowling.Weak.oscillating_admissible
 #print axioms Cowling.Weak.oscillating_torsion_not_boundedVariation
@@ -612,6 +625,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.scaledDrift_halving
 #print axioms Cowling.Weak.scaledDrift_le_slope_sq
 #print axioms Cowling.Weak.scaledDrift_sum
+#print axioms Cowling.Weak.segment_hits_interface
 #print axioms Cowling.Weak.separable_diffusivity_of_profile
 #print axioms Cowling.Weak.separable_diffusivity_of_uniform
 #print axioms Cowling.Weak.shiftedEvolutionForm_pair
@@ -702,6 +716,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.solution_nonlinear_rotation_split
 #print axioms Cowling.Weak.solution_nonlinear_rotational_power_bound
 #print axioms Cowling.Weak.solution_nonlinear_test_admissible
+#print axioms Cowling.Weak.solution_of_differential_maxwell
 #print axioms Cowling.Weak.solution_of_unit_intervals
 #print axioms Cowling.Weak.solution_physical_mass_flux_bounds
 #print axioms Cowling.Weak.solution_poloidal_conductor_evolution
@@ -823,6 +838,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.Weak.toroidal_weight_normal_derivative
 #print axioms Cowling.Weak.torsion_current_stability
 #print axioms Cowling.Weak.torsion_diffusion_of_representative
+#print axioms Cowling.Weak.trajectory_emf_dual_bound
 #print axioms Cowling.Weak.transmissionBarrier_finite_energy
 #print axioms Cowling.Weak.transmissionBarrier_slope
 #print axioms Cowling.Weak.transmissionBarrier_smooth
@@ -915,6 +931,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.auxiliaryProfile_timeDerivative_eq_extendedReaction
 #print axioms Cowling.auxiliaryProfile_timeDerivative_eq_radialReaction
 #print axioms Cowling.auxiliaryProfile_zero
+#print axioms Cowling.classical_energy_of_differential_maxwell
+#print axioms Cowling.classical_field_rotates
 #print axioms Cowling.energy_decay_of_analytic_estimates
 #print axioms Cowling.energy_expUpperBoundFrom
 #print axioms Cowling.expUpperBoundFrom_of_exponential_forced
@@ -925,6 +943,10 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.exponential_forced_bound
 #print axioms Cowling.inner_eq_dot
 #print axioms Cowling.le_radialDiffusivity
+#print axioms Cowling.lifted_poloidal_derivatives_rotate
+#print axioms Cowling.meridianSlicePoint_at_field
+#print axioms Cowling.meridianSlicePoint_coords
+#print axioms Cowling.meridianSlicePoint_rotation
 #print axioms Cowling.one_le_auxiliaryProfile
 #print axioms Cowling.poloidal_decay_of_analytic_estimates
 #print axioms Cowling.radialDerivativeRatio_agrees

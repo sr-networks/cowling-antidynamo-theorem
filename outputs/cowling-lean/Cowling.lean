@@ -73,6 +73,7 @@ public import Cowling.WeakUniformMagneticEnergy
 public import Cowling.WeakToroidalInitialDensity
 public import Cowling.WeakInitialApproximation
 public import Cowling.WeakEnergyTheorem
+public import Cowling.ClassicalEnergy
 
 @[expose] public section
 

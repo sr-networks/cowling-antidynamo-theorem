@@ -153,38 +153,52 @@ theorem smooth_inner_expand {f : E 3 → E 3} (hf : Continuous f) (v : Test (E 3
   exact integral_finsetSum _ (fun i _ => product_test_integrable
     ((EuclideanSpace.proj i : E 3 →L[ℝ] ℝ).continuous.comp hf) (coordTest v i))
 
-/-- Cartesian integration by parts holds globally for a smooth field, with only the
-probe required to have compact support. This retains the cancellation at every interface. -/
-theorem smooth_curl_div_pair {f : E 3 → E 3} (hf : ContDiff ℝ ∞ f) :
+/-- Scalar integration by parts in the three Cartesian directions gives the
+global distributional divergence and curl identities. The component derivatives
+need only be integrable against compact smooth probes. -/
+theorem cartesian_curl_div_pair {f : E 3 → E 3} (hf : Continuous f)
+    (hp : ∀ (j i : Fin 3) (p : Test ℝ),
+      Integrable (fun x => spatialPartial i (fun y => f y j) x*p x) volume ∧
+      (∫ x, f x j*spatialPartial i p x) = -(∫ x, spatialPartial i (fun y => f y j) x*p x)) :
     (∀ p : Test ℝ, (∫ x, inner ℝ (f x) (gradient p x)) = -(∫ x, divergence f x*p x)) ∧
     ∀ v : Test (E 3), (∫ x, inner ℝ (f x) (curl3 v x)) = ∫ x, inner ℝ (curl3 f x) (v x) := by
   let fp (i : Fin 3) := fun x => f x i
-  have hd (i : Fin 3) : ContDiff ℝ ∞ (fp i) := (EuclideanSpace.proj i : E 3 →L[ℝ] ℝ).contDiff.comp hf
-  have hc : Continuous (curl3 f) := by
-    apply ContDiff.continuous (𝕜 := ℝ) (n := ∞)
-    apply (contDiff_piLp 2).mpr
-    intro i; fin_cases i <;> exact ((smooth_partial (hd _) _).sub (smooth_partial (hd _) _))
+  have hd (i : Fin 3) : Continuous (fp i) := (EuclideanSpace.proj i : E 3 →L[ℝ] ℝ).continuous.comp hf
+  have hparts (j i : Fin 3) (p : Test ℝ) :
+      (∫ x, fp j x*spatialPartial i p x) = -(∫ x, spatialPartial i (fp j) x*p x) := (hp j i p).2
   constructor
   · intro p
     change (∫ x, inner ℝ (f x) (gradTest p x)) = _
-    rw [smooth_inner_expand hf.continuous]
+    rw [smooth_inner_expand hf]
     change _ = -(∫ x, (∑ i : Fin 3, spatialPartial i (fp i) x)*p x)
     simp only [Finset.sum_mul]
-    rw [integral_finsetSum _ (fun i _ => product_test_integrable (smooth_partial (hd i) i).continuous p),←Finset.sum_neg_distrib]
+    rw [integral_finsetSum _ (fun i _ => (hp i i p).1),←Finset.sum_neg_distrib]
     apply Finset.sum_congr rfl; intro i _
-    exact smooth_partial_pair (hd i) i p
+    exact hparts i i p
   · intro v
     let P := fun i => coordTest v i
     have h1 (i a b c d : Fin 3) : (∫ x, fp i x*(partialTest a (P b) x-partialTest c (P d) x)) =
         -(∫ x, spatialPartial a (fp i) x*P b x)+(∫ x, spatialPartial c (fp i) x*P d x) := by
-      simp_rw [mul_sub,integral_sub (product_test_integrable (hd i).continuous _) (product_test_integrable (hd i).continuous _),
-        smooth_partial_pair (hd i),sub_neg_eq_add]
+      simp only [mul_sub]
+      rw [integral_sub (product_test_integrable (hd i) _) (product_test_integrable (hd i) _)]
+      change (∫ x, fp i x*spatialPartial a (P b) x)-(∫ x, fp i x*spatialPartial c (P d) x) = _
+      rw [hparts,hparts,sub_neg_eq_add]
     have h2 (i a b c d : Fin 3) : (∫ x, (spatialPartial a (fp b) x-spatialPartial c (fp d) x)*P i x) =
         (∫ x, spatialPartial a (fp b) x*P i x)-(∫ x, spatialPartial c (fp d) x*P i x) := by
-      simp_rw [sub_mul,integral_sub (product_test_integrable (smooth_partial (hd b) a).continuous _)
-        (product_test_integrable (smooth_partial (hd d) c).continuous _)]
+      simp only [sub_mul]
+      exact integral_sub (hp b a (P i)).1 (hp d c (P i)).1
+    let a : Fin 3 → Fin 3 := ![1,2,0]
+    let b : Fin 3 → Fin 3 := ![2,0,1]
+    have hci (i : Fin 3) : Integrable (fun x => curl3 f x i*P i x) volume := by
+      have hc (x) : curl3 f x i = spatialPartial (a i) (fp (b i)) x-spatialPartial (b i) (fp (a i)) x := by
+        fin_cases i <;> rfl
+      simp_rw [hc,sub_mul]
+      exact (hp (b i) (a i) _).1.sub (hp (a i) (b i) _).1
+    have he : (∫ x, inner ℝ (curl3 f x) (v x)) = ∑ i : Fin 3, ∫ x, curl3 f x i*P i x := by
+      simp_rw [inner_eq_dot,dot]
+      exact integral_finsetSum _ (fun i _ => hci i)
     simp_rw [←curlTest_apply v]
-    rw [smooth_inner_expand hf.continuous,smooth_inner_expand hc,Fin.sum_univ_three,Fin.sum_univ_three]
+    rw [smooth_inner_expand hf,he,Fin.sum_univ_three,Fin.sum_univ_three]
     change (∫ x, fp 0 x*(partialTest 1 (P 2) x-partialTest 2 (P 1) x))+
       (∫ x, fp 1 x*(partialTest 2 (P 0) x-partialTest 0 (P 2) x))+
       (∫ x, fp 2 x*(partialTest 0 (P 1) x-partialTest 1 (P 0) x)) =
@@ -192,5 +206,15 @@ theorem smooth_curl_div_pair {f : E 3 → E 3} (hf : ContDiff ℝ ∞ f) :
       (∫ x, (spatialPartial 2 (fp 0) x-spatialPartial 0 (fp 2) x)*P 1 x)+
       (∫ x, (spatialPartial 0 (fp 1) x-spatialPartial 1 (fp 0) x)*P 2 x)
     simp only [h1,h2]; ring
+
+/-- Cartesian integration by parts holds globally for a smooth field, with only the
+probe required to have compact support. -/
+theorem smooth_curl_div_pair {f : E 3 → E 3} (hf : ContDiff ℝ ∞ f) :
+    (∀ p : Test ℝ, (∫ x, inner ℝ (f x) (gradient p x)) = -(∫ x, divergence f x*p x)) ∧
+    ∀ v : Test (E 3), (∫ x, inner ℝ (f x) (curl3 v x)) = ∫ x, inner ℝ (curl3 f x) (v x) := by
+  apply cartesian_curl_div_pair hf.continuous
+  intro j i p
+  have hd := (EuclideanSpace.proj j : E 3 →L[ℝ] ℝ).contDiff.comp hf
+  exact ⟨product_test_integrable (smooth_partial hd i).continuous p,smooth_partial_pair hd i p⟩
 
 end Cowling.Weak
