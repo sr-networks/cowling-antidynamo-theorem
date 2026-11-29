@@ -223,6 +223,8 @@ For classical vacuum solutions with local one-sided $C^2$ regularity on the wall
 
 On the same smooth conductor, Lean proves the quadratic trace inequality with any positive coefficient in front of the bulk gradient energy. It also proves a trace estimate for a scalar and its tangential gradient with one constant for every real exponent $p\ge 2$. These geometric estimates follow from the divergence theorem. [Quadratic trace estimate](Cowling/ClassicalWallTraceInequality.lean) · [Uniform power and tangential trace estimates](Cowling/ClassicalWallPowerTrace.lean)
 
+For the classical poloidal current, Lean derives the differentiated transmission condition on every wall from the induction equation, vacuum harmonicity, and first-derivative matching. The local representatives must be jointly $C^3$ up to each side. If $z=\Delta w_{\mathrm{in}}$ and $n$ points into the vacuum, the jump of the Hessian is $z\,n\otimes n$. The normal derivative of transport therefore picks up precisely $V_n z$. Given a classical harmonic extension $H$ of $\eta z$, the exterior correction $R=w_t+V\cdot\nabla w+2aw-H$ vanishes on each wall. Its derivative into the vacuum is $\eta\partial_n z+(\partial_n\eta-V_n)z-\partial_n H$. Lean also identifies its vacuum Laplacian with the negative of the spatial forcing expression in the conductor equation, evaluated using the vacuum potential and extended coefficients. A separate Green identity pairs the flux of a compact scalar minus its harmonic extension with volume forcing over every vacuum component. [Hessian jump](Cowling/ClassicalWallHessian.lean) · [Transmission from the physical equations](Cowling/ClassicalCurrentTransmission.lean) · [Vacuum correction](Cowling/ClassicalVacuumCurrent.lean) · [Green identity](Cowling/ClassicalVacuumPoissonPair.lean)
+
 For the classical poloidal pointwise estimate, Lean proves that the manuscript’s finite-exponent estimate on shrinking cylinders gives a bound up to the conductor wall and final time. The proof handles the full sequence of exponents, the uniform product of constants, the limit to a pointwise bound, and removal of the positive regularization. It converts the unit-window energy rate to a pointwise rate half as large. The hypothesis `MoserStepOn` still requires a proof from the poloidal differential equation and its exterior boundary condition. [Moser iteration and endpoint estimate](Cowling/ClassicalMoser.lean)
 
 ## Analytic proofs that remain for the classical theorem
@@ -239,7 +241,7 @@ The following steps in the manuscript’s classical proof remain to be formalize
    proved from the coupled conductor and Faraday equations.
 6. The parabolic window-smoothing bound must be proved. The current
    `window_smoothing` field is an explicit assumption.
-7. The regularity of the exterior Dirichlet solutions up to every wall, the differentiated transmission condition for the current, the quantitative Calderón–Zygmund and commutator estimates, and the finite-exponent bound for the Moser iteration must be derived under the manuscript hypotheses.
+7. The existence of classical auxiliary Dirichlet solutions regular up to every wall, the quantitative volume and boundary forcing estimates, and the finite-exponent bound for the Moser iteration must be derived under the manuscript hypotheses.
 8. The toroidal parabolic boundary regularity estimate must be proved.
 9. The complete geometry and regularity hypotheses must be stated and connected
    to these estimates without adding unjustified assumptions.
