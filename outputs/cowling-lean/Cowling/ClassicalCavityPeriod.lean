@@ -26,22 +26,17 @@ theorem meridianLiftLinear_apply (p : E 2) : meridianLiftLinear p = meridionalPo
   ext i
   fin_cases i <;> simp [meridianLiftLinear,meridionalPoint]
 
-theorem meridian_scalar_gradient (d : PhysicalData) {p : E 2} {t : ℝ}
-    (hq : DifferentiableAt ℝ (d.qInterior t) (meridionalPoint p)) :
-    let y := meridionalPoint p
-    gradient (d.toroidalScalar t) p =
-      !₂[d.qInterior t y+p 0*spatialPartial 0 (d.qInterior t) y,p 0*spatialPartial 4 (d.qInterior t) y] := by
-  let q := d.qInterior t
+/-- Restriction to the fixed meridian selects the radial and axial Cartesian
+derivatives of any differentiable lifted scalar. -/
+theorem meridian_pullback_derivatives {q : E 5 → ℝ} {p : E 2} (hq : DifferentiableAt ℝ q (meridionalPoint p)) :
+    DifferentiableAt ℝ (fun z => q (meridionalPoint z)) p ∧ ∀ i : Fin 2,
+      spatialPartial i (fun z => q (meridionalPoint z)) p = spatialPartial (![0,4] i) q (meridionalPoint p) := by
   let y := meridionalPoint p
   let I : Fin 2 → Fin 5 := ![0,4]
   have hd : DifferentiableAt ℝ q (meridianLiftLinear p) := (meridianLiftLinear_apply p) ▸ hq
   have hcomp := (hd.hasFDerivAt.comp p meridianLiftLinear.hasFDerivAt)
   have hc : DifferentiableAt ℝ (fun z => q (meridionalPoint z)) p := by
     simpa only [Function.comp_def,meridianLiftLinear_apply] using hcomp.differentiableAt
-  have hcoord (i : Fin 2) : spatialPartial i (fun z : E 2 => z 0) p = (if (0 : Fin 2)=i then 1 else 0) := by
-    change fderiv ℝ (EuclideanSpace.proj 0 : E 2 →L[ℝ] ℝ) p _ = _
-    rw [(EuclideanSpace.proj 0 : E 2 →L[ℝ] ℝ).hasFDerivAt.fderiv]
-    fin_cases i <;> simp [EuclideanSpace.single]
   have hsingle (i : Fin 2) : meridianLiftLinear (EuclideanSpace.single i 1) = EuclideanSpace.single (I i) 1 := by
     rw [meridianLiftLinear_apply]; ext j
     fin_cases i <;> fin_cases j <;> simp [meridionalPoint,I]
@@ -50,6 +45,21 @@ theorem meridian_scalar_gradient (d : PhysicalData) {p : E 2} {t : ℝ}
     simp only [Function.comp_def,meridianLiftLinear_apply] at hd'
     unfold spatialPartial
     rw [hd',ContinuousLinearMap.comp_apply,hsingle]
+  exact ⟨hc,hp⟩
+
+theorem meridian_scalar_gradient (d : PhysicalData) {p : E 2} {t : ℝ}
+    (hq : DifferentiableAt ℝ (d.qInterior t) (meridionalPoint p)) :
+    let y := meridionalPoint p
+    gradient (d.toroidalScalar t) p =
+      !₂[d.qInterior t y+p 0*spatialPartial 0 (d.qInterior t) y,p 0*spatialPartial 4 (d.qInterior t) y] := by
+  let q := d.qInterior t
+  let y := meridionalPoint p
+  let I : Fin 2 → Fin 5 := ![0,4]
+  obtain ⟨hc,hp⟩ := meridian_pullback_derivatives hq
+  have hcoord (i : Fin 2) : spatialPartial i (fun z : E 2 => z 0) p = (if (0 : Fin 2)=i then 1 else 0) := by
+    change fderiv ℝ (EuclideanSpace.proj 0 : E 2 →L[ℝ] ℝ) p _ = _
+    rw [(EuclideanSpace.proj 0 : E 2 →L[ℝ] ℝ).hasFDerivAt.fderiv]
+    fin_cases i <;> simp [EuclideanSpace.single]
   have h (i : Fin 2) : spatialPartial i (d.toroidalScalar t) p =
       p 0*spatialPartial (I i) q y + q y*(if (0 : Fin 2)=i then 1 else 0) := by
     have h₀ : DifferentiableAt ℝ (fun z : E 2 => z 0) p := (EuclideanSpace.proj 0 : E 2 →L[ℝ] ℝ).differentiableAt

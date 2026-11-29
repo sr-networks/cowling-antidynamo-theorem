@@ -87,12 +87,26 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ExpUpperBoundFrom.square
 #print axioms Cowling.PhysicalCavityParametrization.amplitude_decay
 #print axioms Cowling.PhysicalCavityParametrization.amplitude_energy
+#print axioms Cowling.PhysicalCavityParametrization.amplitude_time_c1
+#print axioms Cowling.PhysicalCavityParametrization.amplitude_wall_sample
+#print axioms Cowling.PhysicalCavityParametrization.cavity_derivative_wall_bound
+#print axioms Cowling.PhysicalCavityParametrization.cavity_shear_decay
+#print axioms Cowling.PhysicalCavityParametrization.lifted_wall_point
 #print axioms Cowling.PhysicalCavityParametrization.orientedMeridianVacuum
+#print axioms Cowling.PhysicalCavityParametrization.smooth_toroidal_wall_lifts
+#print axioms Cowling.PhysicalCavityParametrization.toroidal_data_from_poloidal_current
 #print axioms Cowling.PhysicalCavityParametrization.toroidal_field_decay
 #print axioms Cowling.PhysicalCavityParametrization.toroidal_vacuum_bound
+#print axioms Cowling.PhysicalCavityParametrization.toroidal_wall_and_circulation_decay
 #print axioms Cowling.PhysicalCavityParametrization.toroidal_wall_decay
+#print axioms Cowling.PhysicalCavityParametrization.toroidal_wall_feedback
+#print axioms Cowling.PhysicalCavityParametrization.toroidal_window_data_decay
+#print axioms Cowling.PhysicalCavityParametrization.toroidal_window_wall_and_nodes
+#print axioms Cowling.PhysicalData.cavity_shear_differential
+#print axioms Cowling.PhysicalData.cavity_toroidal_flux_jet
 #print axioms Cowling.PhysicalData.compact_vacuum_transport
 #print axioms Cowling.PhysicalData.continuous_poloidal_source
+#print axioms Cowling.PhysicalData.current_decay_from_toroidal_gradient
 #print axioms Cowling.PhysicalData.current_drift_bounds
 #print axioms Cowling.PhysicalData.current_joint_regular
 #print axioms Cowling.PhysicalData.current_wall_forcing_representation
@@ -112,7 +126,9 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.magneticField_norm_le
 #print axioms Cowling.PhysicalData.magneticField_norm_sq
 #print axioms Cowling.PhysicalData.magnetic_field_and_azimuthal_current_decay
+#print axioms Cowling.PhysicalData.magnetic_field_and_interface_current_decay
 #print axioms Cowling.PhysicalData.mem_lift_conductor
+#print axioms Cowling.PhysicalData.physical_slice_closed_conductor
 #print axioms Cowling.PhysicalData.poloidalDissipation5_nonneg
 #print axioms Cowling.PhysicalData.poloidalDissipation_change_of_variables
 #print axioms Cowling.PhysicalData.poloidalEnergy5_nonneg
@@ -153,7 +169,9 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidal_weighted_derivatives_decay
 #print axioms Cowling.PhysicalData.regularized_poloidal_wall_energy
 #print axioms Cowling.PhysicalData.scalarEnergy5_nonneg
+#print axioms Cowling.PhysicalData.sqrt_diffusivity_lipschitz
 #print axioms Cowling.PhysicalData.toroidal_forcing_decay_of_poloidal_current
+#print axioms Cowling.PhysicalData.toroidal_nondivergence_data
 #print axioms Cowling.PhysicalData.toroidal_power_energy_inequality
 #print axioms Cowling.PhysicalData.toroidal_scalar_decay
 #print axioms Cowling.PhysicalData.toroidal_slab_smoothing
@@ -171,6 +189,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.RegularWallFunction.cut_integral_le
 #print axioms Cowling.RegularWallFunction.cut_power_limit
 #print axioms Cowling.RegularWallFunction.gradient_collar
+#print axioms Cowling.RegularWallFunction.gradient_of_wall_bound
 #print axioms Cowling.RegularWallFunction.inward_segments
 #print axioms Cowling.RegularWallFunction.layer_bound
 #print axioms Cowling.RegularWallFunction.layer_carried
@@ -179,11 +198,17 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.RegularWallFunction.layer_divergence_limit
 #print axioms Cowling.RegularWallFunction.layer_flux
 #print axioms Cowling.RegularWallFunction.layer_integral
+#print axioms Cowling.RegularWallFunction.lipschitz_on_closure
 #print axioms Cowling.RegularWallFunction.normal_eq
 #print axioms Cowling.RegularWallFunction.normal_layer_integral
+#print axioms Cowling.RegularWallFunction.parabolic_barrier
+#print axioms Cowling.RegularWallFunction.parabolic_wall_estimate
 #print axioms Cowling.RegularWallFunction.sobolev_cut_gradient
 #print axioms Cowling.RegularWallFunction.wall_tangent_derivative
 #print axioms Cowling.RegularWallFunction.weighted_layer_gradient
+#print axioms Cowling.RepresentsCavityBoundary.flux_bound_modulo_gradient
+#print axioms Cowling.RepresentsCavityBoundary.smooth_potential_period
+#print axioms Cowling.RepresentsCavityBoundary.speed_integrable
 #print axioms Cowling.SpatialC2BoundOn.congr_conductor
 #print axioms Cowling.SpatialC2BoundOn.derivative_bounds
 #print axioms Cowling.ToroidalThresholdMagnitude.differential_density
@@ -1126,6 +1151,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.bounded_cavity_total_flux_zero
 #print axioms Cowling.bounded_conductor_indicator_memLp
 #print axioms Cowling.bounded_conductor_vacuum_infinity
+#print axioms Cowling.bounded_half_feedback
 #print axioms Cowling.bounded_source_newton_first_order_power
 #print axioms Cowling.bounded_source_newton_first_order_square_integrable
 #print axioms Cowling.bounded_source_newton_partial
@@ -1141,8 +1167,10 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.cartesian_evaluation_le
 #print axioms Cowling.cartesian_gradient_c1
 #print axioms Cowling.cartesian_gradient_c1_at
+#print axioms Cowling.cartesian_gradient_const_mul
 #print axioms Cowling.cartesian_gradient_continuous
 #print axioms Cowling.cartesian_gradient_dual
+#print axioms Cowling.cartesian_gradient_linear_difference
 #print axioms Cowling.cartesian_gradient_scalar_chain
 #print axioms Cowling.cartesian_gradient_smooth
 #print axioms Cowling.cartesian_gradient_support
@@ -1166,6 +1194,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.cartesian_laplacian_sum
 #print axioms Cowling.cartesian_laplacian_transport
 #print axioms Cowling.cartesian_laplacian_zero_off
+#print axioms Cowling.cartesian_maximum_jet
 #print axioms Cowling.cartesian_mixed_partial
 #print axioms Cowling.cartesian_mixed_partials_at
 #print axioms Cowling.cartesian_partial_congr_near
@@ -1178,6 +1207,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.cavity_compact_wall_lift
 #print axioms Cowling.cavity_continuous_integrable
 #print axioms Cowling.cavity_control_of_cover
+#print axioms Cowling.cavity_coordinate_variation_nonnegative
 #print axioms Cowling.cavity_electric_of_circulation
 #print axioms Cowling.cavity_electric_period
 #print axioms Cowling.cavity_flux_electric_components
@@ -1214,6 +1244,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.classical_realization_from_scalar_equations
 #print axioms Cowling.classical_solution_of_differential_maxwell
 #print axioms Cowling.classical_toroidal_time_regular
+#print axioms Cowling.compact_c1_derivative_approximation
 #print axioms Cowling.compact_cartesian_divergence
 #print axioms Cowling.compact_conductor_meridional_lift
 #print axioms Cowling.compact_coordinate_jet_bound
@@ -1228,6 +1259,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.compact_planar_curl_pair
 #print axioms Cowling.compact_smooth_side_representative
 #print axioms Cowling.compact_spatial_jet_bound
+#print axioms Cowling.compact_wall_mode_bounds
 #print axioms Cowling.component_at_meridian
 #print axioms Cowling.conductor_electric_reconstruction
 #print axioms Cowling.conductor_faraday_of_scalar_equations
@@ -1296,6 +1328,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.hessian_square_nonneg
 #print axioms Cowling.horizontal_norm_five
 #print axioms Cowling.horizontal_norm_three
+#print axioms Cowling.inner_collar_polynomial_bounds
+#print axioms Cowling.inner_collar_polynomial_jet
 #print axioms Cowling.inner_eq_dot
 #print axioms Cowling.integrable_cavity_angle_pair
 #print axioms Cowling.integrated_angular_faraday
@@ -1312,6 +1346,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.lifted_laplacian_window_decay
 #print axioms Cowling.lifted_meridional_derivatives
 #print axioms Cowling.lifted_mixed_partials
+#print axioms Cowling.lifted_norm_of_coordinate_bound
 #print axioms Cowling.lifted_norm_sq
 #print axioms Cowling.lifted_partial_differentiableAt
 #print axioms Cowling.lifted_poloidal_derivatives_rotate
@@ -1326,6 +1361,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.local_curl_smul
 #print axioms Cowling.local_meridional_transport
 #print axioms Cowling.local_poloidal_reconstruction
+#print axioms Cowling.loop_flux_integrand_scalar_multiple
 #print axioms Cowling.matched_cutoff_hessian_energy
 #print axioms Cowling.matched_global_hessian_energy
 #print axioms Cowling.matched_potential_laplacian_pair
@@ -1343,6 +1379,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.meridian_physical_embedding
 #print axioms Cowling.meridian_physical_lift
 #print axioms Cowling.meridian_physical_norm
+#print axioms Cowling.meridian_pullback_derivatives
 #print axioms Cowling.meridian_scalar_gradient
 #print axioms Cowling.meridian_wall_transverse_derivative
 #print axioms Cowling.meridional_ohm_invariant
@@ -1437,7 +1474,10 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ordinary_far_field
 #print axioms Cowling.ordinary_signed_section_connected
 #print axioms Cowling.ordinary_toroidal_time_derivative
+#print axioms Cowling.parabolic_cylinder_maximum
 #print axioms Cowling.parabolic_power_gain
+#print axioms Cowling.parabolic_small_wall_gradient
+#print axioms Cowling.parabolic_wall_gradient_with_modes
 #print axioms Cowling.physicalLiftLinear_apply
 #print axioms Cowling.physicalLiftLinear_single
 #print axioms Cowling.physicalSlice_norm
@@ -1570,6 +1610,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.strong_conclusion_of_uniform_estimates
 #print axioms Cowling.sublevel_derivative_product
 #print axioms Cowling.symmetric_meridional_lift
+#print axioms Cowling.time_derivative_at_right_maximum
 #print axioms Cowling.time_slice_jet
 #print axioms Cowling.toroidal_advection_curl
 #print axioms Cowling.toroidal_diffusion_curl
@@ -1638,6 +1679,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.wall_layer_support_strip
 #print axioms Cowling.wall_measures_compact_limit
 #print axioms Cowling.wall_mixed_power_le
+#print axioms Cowling.wall_mode_sum_spatial
+#print axioms Cowling.wall_mode_sum_time
 #print axioms Cowling.wall_sample_differential
 #print axioms Cowling.wall_sample_hessian
 #print axioms Cowling.wall_sample_smooth
