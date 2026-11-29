@@ -2,8 +2,8 @@ $ lake env lean --version
 Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 
 $ lake build
-✔ [4047/4048] Built Cowling (9.9s)
-Build completed successfully (4048 jobs).
+✔ [4050/4051] Built Cowling (9.7s)
+Build completed successfully (4051 jobs).
 
 $ lake env lean Audit.lean
 Cowling.NoteTheorem1Target (d : Cowling.PhysicalData) : Prop
@@ -36,12 +36,22 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.AuxiliaryPDE.rhoSquared5_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.CavityControlled.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.CavityControlled.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.ClassicalDirichletProfile.normalDerivative_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.ClassicalDirichletProfile.surface_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.ClassicalDirichletProfile.surface_symmetry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.ClassicalDirichletProfile.total_flux_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.ClassicalElectricTraces.realization' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.ClassicalFaradayRealization.energy' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.ClassicalFaradayRealization.lifted_current_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.ConductorWallArea.exterior_gauss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.ConductorWallArea.first_order_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.ConductorWallArea.harmonic_surface' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.ConductorWallArea.integrable_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.ConductorWallArea.normal_trace_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.ConductorWallArea.quadratic_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.ConductorWallArea.transverse_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.ConductorWallArea.uniform_first_derivative_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.ConductorWallArea.uniform_power_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.ConductorWallArea.variational_surface' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Energy.absorb_lower_order' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.Energy.absorbed_constant_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -81,6 +91,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.PhysicalData.poloidalFrom_inner_toroidalFrom' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_laplacian_equation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.poloidal_weighted_boundary_flux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.PhysicalData.regularized_poloidal_wall_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.scalarEnergy5_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.PhysicalData.variational_diffusivity_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.RegularWallFunction.active_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -108,6 +119,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.VacuumEnergyExtension.variations' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.VacuumEnergyExtension.weak_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.VacuumHarmonicExtension.abs_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.VacuumHarmonicExtension.congr_datum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.VacuumHarmonicExtension.const_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.VacuumHarmonicExtension.gradient_variation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.VacuumHarmonicExtension.interior_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1206,6 +1218,10 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.moserMagnitude_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moserRadius_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moser_endpoint_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.moser_power_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.moser_power_magnitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.moser_power_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.moser_power_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moser_sequence_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moser_slab_memLp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moser_smoothing_of_regularized_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1316,6 +1332,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.smooth_cavity_poincare' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.smooth_conductor_gauss_green' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.smooth_diffusivity_flux_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.smooth_side_compact_wall_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.smooth_vacuum_frontier' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.smooth_vacuum_truncation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.smooth_vacuum_wall_barriers' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1383,3 +1400,5 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.wall_layer_slope_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.wall_layer_support_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.wall_measures_compact_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.wall_mixed_power_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.wall_tangential_projection_norm' depends on axioms: [propext, Classical.choice, Quot.sound]

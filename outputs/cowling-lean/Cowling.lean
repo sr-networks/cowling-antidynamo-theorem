@@ -77,7 +77,7 @@ public import Cowling.ClassicalMoser
 public import Cowling.ClassicalNewtonSource
 public import Cowling.ClassicalDiffusivityFlux
 public import Cowling.ClassicalVacuumFluxSign
-public import Cowling.ClassicalVacuumAgreement
+public import Cowling.ClassicalWallPowerTrace
 public import Cowling.ClassicalScalarEnergy
 
 @[expose] public section
