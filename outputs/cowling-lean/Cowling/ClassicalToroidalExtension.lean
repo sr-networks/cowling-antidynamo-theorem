@@ -33,6 +33,55 @@ structure OrientedMeridianVacuum (G : Set (E 3)) (c : CavityFamily) : Prop where
     Pairwise (fun i j => Disjoint (meridionalVacuumRegion c D i) (meridionalVacuumRegion c D j)) ∧
     ∀ x ∉ closure G, physicalMeridian x ∈ K → 0 < physicalMeridian x 0 → ∃ i, x ∈ meridionalVacuumRegion c D i
 
+/-- The open vacuum regions cover the support of every meridional test
+and each active cavity has a strictly positive radial gap. -/
+structure MeridianVacuumCover (G : Set (E 3)) (c : CavityFamily) : Prop where
+  cavity : ∀ j, IsOpen (c.crossSection j) ∧ Bornology.IsBounded (c.crossSection j) ∧
+    IsConnected (c.crossSection j) ∧ SmoothBoundary (c.crossSection j)
+  gap : ∀ j, ∃ δ > 0, ∀ p ∈ closure (c.crossSection j), δ ≤ p 0
+  vacuum : ∀ j, revolvedDomain (c.crossSection j) ⊆ (closure G)ᶜ
+  truncation : ∀ K : Set (E 2), IsCompact K → ∃ n : ℕ, ∃ D : Fin n → Set (E 2),
+    (∀ k, IsOpen (D k) ∧ Bornology.IsBounded (D k) ∧ IsConnected (D k) ∧ SmoothBoundary (D k) ∧
+      (∀ p, radiusReflection p ∈ D k ↔ p ∈ D k) ∧ revolvedDomain (D k ∩ positiveMeridian) ⊆ (closure G)ᶜ) ∧
+    Pairwise (fun i j => Disjoint (meridionalVacuumRegion c D i) (meridionalVacuumRegion c D j)) ∧
+    ∀ x ∉ closure G, physicalMeridian x ∈ K → 0 < physicalMeridian x 0 → ∃ i, x ∈ meridionalVacuumRegion c D i
+
+theorem OrientedMeridianVacuum.cover {G : Set (E 3)} {c : CavityFamily} (H : OrientedMeridianVacuum G c) : MeridianVacuumCover G c :=
+  ⟨H.cavity,H.gap,H.vacuum,H.truncation⟩
+
+/-- The circulation period pairs each physical conductor-side electric
+trace with the rate of change of its own cavity amplitude. -/
+structure CavityFaradayPeriods (d : PhysicalData) (c : CavityFamily) (t : ℝ) : Prop where
+  capacities : c.FinitePositiveCapacities
+  differentiable : ∀ j, DifferentiableAt ℝ (c.amplitude j) t
+  period : ∀ j (e : E 2 → E 2), ContDiff ℝ 1 e → EqOn e (d.cavityWallElectric t) (meridianPhysical ⁻¹' closure d.conductor) →
+    (∫ p in c.crossSection j, cavityPlanarCurl e p) = c.capacity j * deriv (c.amplitude j) t
+
+/-- The signed curve law gives the required period for every smooth
+extension of the physical electric trace. -/
+theorem OrientedMeridianVacuum.faradayPeriods {d : PhysicalData} {c : CavityFamily}
+    (H : OrientedMeridianVacuum d.conductor c) (law : c.FaradayEquation d) {t : ℝ} (ht : 0 < t)
+    (rot : Axisymmetric5 (d.wInterior t)) (reg : ∀ x ∈ closure d.conductor,
+      ContDiffAt ℝ 2 (d.wInterior t) (liftPhysical x) ∧ ContDiffAt ℝ 2 (d.qInterior t) (liftPhysical x)) :
+    CavityFaradayPeriods d c t := by
+  refine ⟨law.1,fun j => (law.2 j t ht).1,?_⟩
+  intro j e he match'
+  obtain ⟨δ,hδ,gap⟩ := H.gap j
+  have period := cavity_electric_period d c law ht j rot (fun k u hu => by
+    obtain ⟨hc,hx⟩ := H.wall j k u hu
+    have z := reg _ hx
+    rw [meridian_physical_lift] at z
+    exact ⟨(hδ.trans_le (gap _ hc)).ne',z.1.differentiableAt (by decide),z.2.differentiableAt (by decide)⟩)
+  rw [((H.boundary j) e he).2]
+  apply Eq.trans _ period.symm
+  apply Finset.sum_congr rfl
+  intro i _
+  apply setIntegral_congr_fun measurableSet_Icc
+  intro u hu
+  rw [←physical_cavity_wall_line]
+  unfold cavityLine
+  rw [match' ((H.wall j i u hu).2)]
+
 /-- A positive-radius point of open physical vacuum has its standard
 meridional representative in the open lifted vacuum. -/
 theorem meridional_point_in_vacuum (d : PhysicalData) (geo : Geometry d.conductor)
@@ -66,10 +115,10 @@ theorem ordinary_toroidal_time_derivative (d : PhysicalData) (geo : Geometry d.c
 and cavity circulation laws construct a single whole-space Faraday field
 for the toroidal magnetic evolution at every positive time. Its value in
 the conductor is the true meridional Ohm field. -/
-theorem toroidal_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) (c : CavityFamily)
-    (hgeo : OrientedMeridianVacuum d.conductor c) (hs : d.AxisymmetricData)
+theorem toroidal_faraday_from_periods (d : PhysicalData) (geo : Geometry d.conductor) (c : CavityFamily)
+    (hgeo : MeridianVacuumCover d.conductor c) (hs : d.AxisymmetricData)
     (hr : d.InteriorClassicalRegularity) (hm : d.InteriorExtensionsAgree) (hq : d.ToroidalEquation)
-    (hlaw : c.FaradayEquation d) (hv : c.VacuumToroidalValues d) {t : ℝ} (ht : 0 < t)
+    (hv : c.VacuumToroidalValues d) {t : ℝ} (ht : 0 < t) (periods : CavityFaradayPeriods d c t)
     (hreg : ∀ x ∈ closure d.conductor,
       ContDiffAt ℝ 2 (d.wInterior t) (liftPhysical x) ∧ ContDiffAt ℝ 2 (d.qInterior t) (liftPhysical x) ∧
       ∀ f ∈ [d.eta t,d.a t,d.vz t,d.omega t], ContDiffAt ℝ 1 f (liftPhysical x)) :
@@ -89,14 +138,8 @@ theorem toroidal_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) 
     | inl j =>
       obtain ⟨δ,hδ,hgap⟩ := hgeo.gap j
       obtain ⟨ho,hb,hc,hsmooth⟩ := hgeo.cavity j
-      refine off_axis_vacuum_curl_correction d c hlaw ht j (hs t ht.le).2.2.1 ho hb hc hsmooth
-        (hgeo.boundary j) hδ (fun p h => hgap p (subset_closure h)) ?_ he ?_
-      · intro k u hu
-        obtain ⟨hcl,hw⟩ := hgeo.wall j k u hu
-        have h := hreg _ hw
-        rw [meridian_physical_lift] at h
-        exact ⟨(hδ.trans_le (hgap _ hcl)).ne',h.1.differentiableAt (by decide),h.2.1.differentiableAt (by decide)⟩
-      · exact fun k u hu => hw (hgeo.wall j k u hu).2
+      exact off_axis_correction_from_period c periods.capacities j ho hb hc hsmooth hδ
+        (fun p h => hgap p (subset_closure h)) he (periods.period j e he hw)
     | inr k =>
       obtain ⟨ho,hb,hc,hsmooth,href,_⟩ := hD k
       simpa only [src,Ω,meridionalVacuumRegion,Sum.elim_inr,zero_sub] using reflected_vacuum_curl_correction ho hb hc hsmooth href he hR
@@ -121,7 +164,7 @@ theorem toroidal_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) 
       rw [hsome i hi]
       cases i with
       | inl j =>
-        exact revolved_cavity_magnetic_derivative d c hv ht (hlaw.2 j t ht).1 hρ hi (meridional_point_in_vacuum d geo hvac)
+        exact revolved_cavity_magnetic_derivative d c hv ht (periods.differentiable j) hρ hi (meridional_point_in_vacuum d geo hvac)
       | inr k =>
         have hex (j) : x ∉ revolvedDomain (c.crossSection j) := fun h =>
           disjoint_left.mp (hsep (show (Sum.inl j : Fin c.count ⊕ Fin n) ≠ Sum.inr k by simp)) h hi
@@ -140,5 +183,19 @@ theorem toroidal_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) 
           fin_cases i <;> simp [revolvedSource,cavity_planar_curl_off_support hout]
         rw [hz]
         exact ordinary_toroidal_time_derivative d geo c hv ht hvac (fun j => ball (.inl j))
+
+/-- Oriented cavity curves give the toroidal global Faraday law through their signed periods. -/
+theorem toroidal_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) (c : CavityFamily)
+    (hgeo : OrientedMeridianVacuum d.conductor c) (hs : d.AxisymmetricData)
+    (hr : d.InteriorClassicalRegularity) (hm : d.InteriorExtensionsAgree) (hq : d.ToroidalEquation)
+    (hlaw : c.FaradayEquation d) (hv : c.VacuumToroidalValues d) {t : ℝ} (ht : 0 < t)
+    (hreg : ∀ x ∈ closure d.conductor,
+      ContDiffAt ℝ 2 (d.wInterior t) (liftPhysical x) ∧ ContDiffAt ℝ 2 (d.qInterior t) (liftPhysical x) ∧
+      ∀ f ∈ [d.eta t,d.a t,d.vz t,d.omega t], ContDiffAt ℝ 1 f (liftPhysical x)) :
+    ∃ P H : Field, HasGlobalCurl P H ∧
+      (∀ᵐ x ∂volume.restrict d.conductor, P x = d.toroidalElectric t x) ∧
+      ∀ᵐ x ∂volume, HasDerivAt (fun s => d.toroidalField s x) (H x) t := by
+  exact toroidal_faraday_from_periods d geo c hgeo.cover hs hr hm hq hv ht
+    (hgeo.faradayPeriods hlaw ht (hs t ht.le).2.2.1 (fun x hx => ⟨(hreg x hx).1,(hreg x hx).2.1⟩)) hreg
 
 end Cowling

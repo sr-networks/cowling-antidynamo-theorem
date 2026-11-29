@@ -78,6 +78,7 @@ public import Cowling.ClassicalInterfaceCurrentDecay
 public import Cowling.ClassicalInitialDataTheorem
 public import Cowling.ClassicalEnergyInitialData
 public import Cowling.ClassicalSurfaceFaraday
+public import Cowling.ClassicalSurfaceFluxBound
 public import Cowling.ClassicalVariationalWallWork
 public import Cowling.ClassicalVariationalCurrentNorms
 public import Cowling.ClassicalDiffusivityFlux

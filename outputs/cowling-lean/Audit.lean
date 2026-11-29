@@ -48,6 +48,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ConductorWallArea.RepresentsFlux.add_smul
 #print axioms Cowling.ConductorWallArea.RepresentsFlux.smul
 #print axioms Cowling.ConductorWallArea.continuous_memLp
+#print axioms Cowling.ConductorWallArea.coordinateBound_nonneg
 #print axioms Cowling.ConductorWallArea.core_convex_work
 #print axioms Cowling.ConductorWallArea.core_flux_integral_bound
 #print axioms Cowling.ConductorWallArea.core_poisson_pair_bound
@@ -57,6 +58,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ConductorWallArea.exterior_gauss
 #print axioms Cowling.ConductorWallArea.exterior_second_green
 #print axioms Cowling.ConductorWallArea.first_order_trace
+#print axioms Cowling.ConductorWallArea.flux_bound_modulo_gradient
 #print axioms Cowling.ConductorWallArea.flux_integrable
 #print axioms Cowling.ConductorWallArea.flux_norm_of_smooth_pair_bound
 #print axioms Cowling.ConductorWallArea.harmonic_power_mass
@@ -69,6 +71,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ConductorWallArea.local_quadratic_trace
 #print axioms Cowling.ConductorWallArea.local_subharmonic_mass
 #print axioms Cowling.ConductorWallArea.nonlinear_diffusion_green
+#print axioms Cowling.ConductorWallArea.normalFlux_bound
 #print axioms Cowling.ConductorWallArea.normalFlux_congr
 #print axioms Cowling.ConductorWallArea.normalFlux_unique
 #print axioms Cowling.ConductorWallArea.normal_trace_exists
@@ -104,6 +107,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.ExpUpperBoundFrom.of_le
 #print axioms Cowling.ExpUpperBoundFrom.shift_one
 #print axioms Cowling.ExpUpperBoundFrom.square
+#print axioms Cowling.OrientedMeridianVacuum.cover
+#print axioms Cowling.OrientedMeridianVacuum.faradayPeriods
 #print axioms Cowling.PhysicalCavityParametrization.amplitude_decay
 #print axioms Cowling.PhysicalCavityParametrization.amplitude_energy
 #print axioms Cowling.PhysicalCavityParametrization.amplitude_time_c1
@@ -153,6 +158,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalCavitySections.magnetic_continuity_of_energy_regularity
 #print axioms Cowling.PhysicalCavitySections.magnetic_time_bound_of_energy_regularity
 #print axioms Cowling.PhysicalCavitySections.matched_magnetic_field_of_energy_regularity
+#print axioms Cowling.PhysicalCavitySections.rigid_normal_flux_zero
+#print axioms Cowling.PhysicalCavitySections.rotating_faraday_periods
 #print axioms Cowling.PhysicalCavitySections.smooth_toroidal_wall_lifts
 #print axioms Cowling.PhysicalCavitySections.toroidal_vacuum_bound
 #print axioms Cowling.PhysicalCavitySections.toroidal_wall_decay
@@ -167,6 +174,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.cavity_wall_fluxes_c1
 #print axioms Cowling.PhysicalData.classical_decay_from_poloidal_current
 #print axioms Cowling.PhysicalData.classical_energy_from_physical_initial_data
+#print axioms Cowling.PhysicalData.classical_energy_from_surface_equations
+#print axioms Cowling.PhysicalData.classical_energy_on_actual_vacuum_components
 #print axioms Cowling.PhysicalData.classical_energy_with_bounded_shear
 #print axioms Cowling.PhysicalData.classical_theorem_one_from_faraday
 #print axioms Cowling.PhysicalData.classical_theorem_one_from_initial_trace
@@ -191,9 +200,11 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.distributional_poloidal_laplacian
 #print axioms Cowling.PhysicalData.energy_and_dissipation_from_restarts
 #print axioms Cowling.PhysicalData.energy_and_dissipation_from_scalar_trace
+#print axioms Cowling.PhysicalData.energy_and_dissipation_from_surface_trace
 #print axioms Cowling.PhysicalData.energy_of_field_representative
 #print axioms Cowling.PhysicalData.energy_solution_from_restarts
 #print axioms Cowling.PhysicalData.extend_transport_spec
+#print axioms Cowling.PhysicalData.faraday_restart_from_periods
 #print axioms Cowling.PhysicalData.faraday_restart_from_scalar_equations
 #print axioms Cowling.PhysicalData.hasFiniteMagneticEnergy_of_components
 #print axioms Cowling.PhysicalData.interior_field_and_current
@@ -1398,6 +1409,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.classical_solution_of_differential_maxwell
 #print axioms Cowling.classical_spatial_gradient_bound
 #print axioms Cowling.classical_toroidal_time_regular
+#print axioms Cowling.classical_toroidal_time_regular_from_amplitudes
 #print axioms Cowling.compact_c1_derivative_approximation
 #print axioms Cowling.compact_cartesian_divergence
 #print axioms Cowling.compact_conductor_meridional_lift
@@ -1636,6 +1648,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.newton_unit_shell_integrable
 #print axioms Cowling.newton_weighted_derivative_bound
 #print axioms Cowling.nonnegative_meridian_slice
+#print axioms Cowling.off_axis_correction_from_period
 #print axioms Cowling.off_axis_section_bounded
 #print axioms Cowling.off_axis_section_frontier
 #print axioms Cowling.off_axis_section_gap
@@ -1768,6 +1781,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.revolved_volume_pairs
 #print axioms Cowling.rotation_generator_smooth
 #print axioms Cowling.scalar_global_faraday
+#print axioms Cowling.scalar_global_faraday_from_periods
 #print axioms Cowling.second_at_local_maximum
 #print axioms Cowling.side_values_in_space_time
 #print axioms Cowling.signed_cavity_positive_radius
@@ -1825,6 +1839,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.toroidal_advection_curl
 #print axioms Cowling.toroidal_diffusion_curl
 #print axioms Cowling.toroidal_electric_of_scalar_equation
+#print axioms Cowling.toroidal_faraday_from_periods
 #print axioms Cowling.toroidal_global_faraday
 #print axioms Cowling.toroidal_reconstruction_generator
 #print axioms Cowling.toroidal_rotational_curl

@@ -30,9 +30,9 @@ theorem ordinary_far_field {G : Set (E 3)} (geo : Geometry G) (c : CavityFamily)
   rw [physical_meridian_norm] at h
   exact (lt_of_le_of_lt (le_max_right ..) hx).not_ge h
 
-theorem classical_toroidal_time_regular (d : PhysicalData) (geo : Geometry d.conductor) (c : CavityFamily)
+theorem classical_toroidal_time_regular_from_amplitudes (d : PhysicalData) (geo : Geometry d.conductor) (c : CavityFamily)
     (hr : d.InteriorClassicalRegularity) (hm : d.InteriorExtensionsAgree) (hv : c.VacuumToroidalValues d)
-    (hlaw : c.FaradayEquation d) {t : ℝ} (ht : 0 < t) {x : E 3}
+    {t : ℝ} (ht : 0 < t) (ham : ∀ j, DifferentiableAt ℝ (c.amplitude j) t) {x : E 3}
     (hf : x ∉ frontier d.conductor) (hρ : 0 < physicalMeridian x 0) :
     DifferentiableAt ℝ (fun s => d.toroidalField s x) t := by
   by_cases hg : x ∈ d.conductor
@@ -44,18 +44,26 @@ theorem classical_toroidal_time_regular (d : PhysicalData) (geo : Geometry d.con
   · have hx : x ∉ closure d.conductor := fun h => hf (geo.isOpen.frontier_eq.symm ▸ ⟨h,hg⟩)
     by_cases he : ∃ j, x ∈ revolvedDomain (c.crossSection j)
     · obtain ⟨j,hj⟩ := he
-      exact (revolved_cavity_magnetic_derivative d c hv ht (hlaw.2 j t ht).1 hρ hj
+      exact (revolved_cavity_magnetic_derivative d c hv ht (ham j) hρ hj
         (meridional_point_in_vacuum d geo hx)).differentiableAt
     · exact (ordinary_toroidal_time_derivative d geo c hv ht hx (not_exists.mp he)).differentiableAt
+
+/-- The oriented physical cavity equations give the corresponding signed periods. -/
+theorem classical_toroidal_time_regular (d : PhysicalData) (geo : Geometry d.conductor) (c : CavityFamily)
+    (hr : d.InteriorClassicalRegularity) (hm : d.InteriorExtensionsAgree) (hv : c.VacuumToroidalValues d)
+    (hlaw : c.FaradayEquation d) {t : ℝ} (ht : 0 < t) {x : E 3}
+    (hf : x ∉ frontier d.conductor) (hρ : 0 < physicalMeridian x 0) :
+    DifferentiableAt ℝ (fun s => d.toroidalField s x) t :=
+  classical_toroidal_time_regular_from_amplitudes d geo c hr hm hv ht (fun j => (hlaw.2 j t ht).1) hf hρ
 
 /-- The scalar equations and oriented cavity laws imply the whole-space
 Faraday identity with the physical Ohm field in the conductor. The electric
 field in vacuum is constructed as an energy field at each positive time. -/
-theorem scalar_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) (c : CavityFamily)
-    (hg : OrientedMeridianVacuum d.conductor c) (hs : d.AxisymmetricData)
+theorem scalar_global_faraday_from_periods (d : PhysicalData) (geo : Geometry d.conductor) (c : CavityFamily)
+    (hg : MeridianVacuumCover d.conductor c) (hs : d.AxisymmetricData)
     (hr : d.InteriorClassicalRegularity) (hm : d.InteriorExtensionsAgree)
-    (hp : d.PoloidalEquation) (hq : d.ToroidalEquation) (hlaw : c.FaradayEquation d)
-    (hv : c.VacuumToroidalValues d) {t : ℝ} (ht : 0 < t)
+    (hp : d.PoloidalEquation) (hq : d.ToroidalEquation)
+    (hv : c.VacuumToroidalValues d) {t : ℝ} (ht : 0 < t) (periods : CavityFaradayPeriods d c t)
     (hreg : ∀ x ∈ closure d.conductor,
       ContDiffAt ℝ 2 (d.wInterior t) (liftPhysical x) ∧ ContDiffAt ℝ 2 (d.qInterior t) (liftPhysical x) ∧
       ∀ f ∈ [d.eta t,d.a t,d.vz t,d.omega t], ContDiffAt ℝ 1 f (liftPhysical x))
@@ -70,7 +78,7 @@ theorem scalar_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) (c
   let P₁ := realizedField (d.poloidalElectric t)
   let H₁ := realizedField (fun x => deriv (fun s => d.poloidalField s x) t)
   obtain ⟨he,hd,h₁⟩ := poloidal_global_faraday_fields d geo hjoint hw hK hfar
-  obtain ⟨P₂,H₂,h₂,hohm,htime⟩ := toroidal_global_faraday d geo c hg hs hr hm hq hlaw hv ht hreg
+  obtain ⟨P₂,H₂,h₂,hohm,htime⟩ := toroidal_faraday_from_periods d geo c hg hs hr hm hq hv ht periods hreg
   have hwall : ∀ᵐ x ∂volume, x ∉ frontier d.conductor := by
     simpa [ae_iff] using smoothBoundary_volume_zero geo.isOpen geo.physicalBoundary
   have hrep : (H₁+H₂ : Field) =ᵐ[volume] fun x => deriv (fun s => d.magneticField s x) t := by
@@ -89,6 +97,26 @@ theorem scalar_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) (c
   · filter_upwards [ae_restrict_of_ae (s := d.conductor) (Lp.coeFn_add P₁ P₂),
       ae_restrict_of_ae (s := d.conductor) (realizedField_rep he),hohm,ae_restrict_mem geo.isOpen.measurableSet] with x hh he ho hx
     exact hh.trans ((congrArg₂ (·+·) he ho).trans (conductor_electric_reconstruction d geo hs hr hm hp ht hx).symm)
+
+/-- The oriented physical cavity equations give the corresponding signed periods. -/
+theorem scalar_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) (c : CavityFamily)
+    (hg : OrientedMeridianVacuum d.conductor c) (hs : d.AxisymmetricData)
+    (hr : d.InteriorClassicalRegularity) (hm : d.InteriorExtensionsAgree)
+    (hp : d.PoloidalEquation) (hq : d.ToroidalEquation) (hlaw : c.FaradayEquation d)
+    (hv : c.VacuumToroidalValues d) {t : ℝ} (ht : 0 < t)
+    (hreg : ∀ x ∈ closure d.conductor,
+      ContDiffAt ℝ 2 (d.wInterior t) (liftPhysical x) ∧ ContDiffAt ℝ 2 (d.qInterior t) (liftPhysical x) ∧
+      ∀ f ∈ [d.eta t,d.a t,d.vz t,d.omega t], ContDiffAt ℝ 1 f (liftPhysical x))
+    (hjoint : ∀ x ∉ frontier d.conductor, ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
+    (hw : ContDiff ℝ 1 (fun y => deriv (fun s => d.w s y) t)) {K R : ℝ} (hK : 0 ≤ K)
+    (hfar : ∀ x : E 3, R < ‖x‖ →
+      |deriv (fun s => d.w s (liftPhysical x)) t| ≤ K/(1+‖x‖)^3 ∧
+      ‖gradient (fun y => deriv (fun s => d.w s y) t) (liftPhysical x)‖ ≤ K/(1+‖x‖)^4) :
+    ∃ P : Field, HasGlobalCurl P (realizedField (fun x => deriv (fun s => d.magneticField s x) t)) ∧
+      ∀ᵐ x ∂volume.restrict d.conductor, P x = cross3 (d.physicalVelocity t x) (d.magneticField t x)-
+        d.eta t (liftPhysical x) • d.conductorCurrent t x :=
+  scalar_global_faraday_from_periods d geo c hg.cover hs hr hm hp hq hv ht
+    (hg.faradayPeriods hlaw ht (hs t ht.le).2.2.1 (fun x hx => ⟨(hreg x hx).1,(hreg x hx).2.1⟩)) hreg hjoint hw hK hfar
 
 section
 

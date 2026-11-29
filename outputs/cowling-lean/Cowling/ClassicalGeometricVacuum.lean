@@ -60,17 +60,8 @@ theorem truncate_physical_vacuum {G V : Set (E 3)} (geo : Geometry G) (hV : V �
 
 /-- The section geometry records smooth bounded off-axis cavities, their
 physical walls, and a bounded exhaustion of the ordinary vacuum. -/
-structure MeridianVacuumDomains (G : Set (E 3)) (c : CavityFamily) : Prop where
-  cavity : ∀ j, IsOpen (c.crossSection j) ∧ Bornology.IsBounded (c.crossSection j) ∧
-    IsConnected (c.crossSection j) ∧ SmoothBoundary (c.crossSection j)
-  gap : ∀ j, ∃ δ > 0, ∀ p ∈ closure (c.crossSection j), δ ≤ p 0
+structure MeridianVacuumDomains (G : Set (E 3)) (c : CavityFamily) extends MeridianVacuumCover G c where
   wall : ∀ j, ∀ p ∈ frontier (c.crossSection j), meridianPhysical p ∈ closure G
-  vacuum : ∀ j, revolvedDomain (c.crossSection j) ⊆ (closure G)ᶜ
-  truncation : ∀ K : Set (E 2), IsCompact K → ∃ n : ℕ, ∃ D : Fin n → Set (E 2),
-    (∀ k, IsOpen (D k) ∧ Bornology.IsBounded (D k) ∧ IsConnected (D k) ∧ SmoothBoundary (D k) ∧
-      (∀ p, radiusReflection p ∈ D k ↔ p ∈ D k) ∧ revolvedDomain (D k ∩ positiveMeridian) ⊆ (closure G)ᶜ) ∧
-    Pairwise (fun i j => Disjoint (meridionalVacuumRegion c D i) (meridionalVacuumRegion c D j)) ∧
-    ∀ x ∉ closure G, physicalMeridian x ∈ K → 0 < physicalMeridian x 0 → ∃ i, x ∈ meridionalVacuumRegion c D i
 
 /-- The conductor and physical component indices supply the whole vacuum geometry. -/
 theorem PhysicalCavitySections.domains {G : Set (E 3)} {geo : Geometry G} {c : CavityFamily}
@@ -82,7 +73,10 @@ theorem PhysicalCavitySections.domains {G : Set (E 3)} {geo : Geometry G} {c : C
   have hrot (j) : revolvedDomain (c.crossSection j) = A j := by
     rw [P.section_eq j]
     exact revolved_active_section geo (hA j).1 (hA j).2
-  refine ⟨?_,?_,?_,?_,?_⟩
+  have actual_wall (j) (p) (hwall : p ∈ frontier (c.crossSection j)) : meridianPhysical p ∈ closure G := by
+    rw [P.section_eq] at hwall
+    exact frontier_subset_closure (signed_section_frontier geo (hA j).1 (off_axis_section_frontier geo (hA j).1 (hA j).2 hwall))
+  refine ⟨⟨?_,?_,?_,?_⟩,actual_wall⟩
   · intro j
     obtain ⟨hv,ha⟩ := hA j
     rw [P.section_eq j]
@@ -94,9 +88,6 @@ theorem PhysicalCavitySections.domains {G : Set (E 3)} {geo : Geometry G} {c : C
   · intro j
     rw [P.section_eq j]
     exact off_axis_section_gap geo (hA j).1 (hA j).2
-  · intro j p hwall
-    rw [P.section_eq] at hwall
-    exact frontier_subset_closure (signed_section_frontier geo (hA j).1 (off_axis_section_frontier geo (hA j).1 (hA j).2 hwall))
   · intro j
     rw [hrot]
     exact physical_component_vacuum (hA j).1
