@@ -967,6 +967,10 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.cartesian_laplacian_isometry
 #print axioms Cowling.cartesian_mixed_partials_at
 #print axioms Cowling.cartesian_partial_mul
+#print axioms Cowling.cavity_azimuthal_time_derivative
+#print axioms Cowling.cavity_electric_period
+#print axioms Cowling.cavity_flux_electric_components
+#print axioms Cowling.cavity_flux_electric_integrand
 #print axioms Cowling.classical_current_decomposition
 #print axioms Cowling.classical_energy_from_profiles
 #print axioms Cowling.classical_energy_of_differential_maxwell
@@ -1026,9 +1030,13 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.local_curl_smul
 #print axioms Cowling.local_meridional_transport
 #print axioms Cowling.local_poloidal_reconstruction
+#print axioms Cowling.meridianLiftLinear_apply
 #print axioms Cowling.meridianSlicePoint_at_field
 #print axioms Cowling.meridianSlicePoint_coords
 #print axioms Cowling.meridianSlicePoint_rotation
+#print axioms Cowling.meridian_lift_section
+#print axioms Cowling.meridian_physical_lift
+#print axioms Cowling.meridian_scalar_gradient
 #print axioms Cowling.meridional_transport_curl
 #print axioms Cowling.moserCylinder_subset
 #print axioms Cowling.moserExponent_inv
@@ -1044,6 +1052,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.physicalLiftLinear_single
 #print axioms Cowling.physicalSlice_norm
 #print axioms Cowling.physical_axial_partial
+#print axioms Cowling.physical_cavity_faraday_compatibility
 #print axioms Cowling.physical_coord_partial
 #print axioms Cowling.physical_flux_contDiffAt
 #print axioms Cowling.physical_flux_gradient

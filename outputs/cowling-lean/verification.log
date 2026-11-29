@@ -2,11 +2,8 @@ $ lake env lean --version
 Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 
 $ lake build
-✔ [3968/3972] Built Cowling.ClassicalLiftedSymmetry (1.0s)
-✔ [3969/3972] Built Cowling.ClassicalLiftedVolume (2.2s)
-✔ [3970/3972] Built Cowling.ClassicalMoser (2.3s)
-✔ [3971/3972] Built Cowling (3.3s)
-Build completed successfully (3972 jobs).
+✔ [3972/3973] Built Cowling (2.8s)
+Build completed successfully (3973 jobs).
 
 $ lake env lean Audit.lean
 Cowling.NoteTheorem1Target (d : Cowling.PhysicalData) : Prop
@@ -973,6 +970,10 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.cartesian_laplacian_isometry' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.cartesian_mixed_partials_at' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.cartesian_partial_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.cavity_azimuthal_time_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.cavity_electric_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.cavity_flux_electric_components' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.cavity_flux_electric_integrand' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.classical_current_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.classical_energy_from_profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.classical_energy_of_differential_maxwell' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1032,9 +1033,13 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.local_curl_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.local_meridional_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.local_poloidal_reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.meridianLiftLinear_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.meridianSlicePoint_at_field' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.meridianSlicePoint_coords' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.meridianSlicePoint_rotation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.meridian_lift_section' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.meridian_physical_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.meridian_scalar_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.meridional_transport_curl' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moserCylinder_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.moserExponent_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1050,6 +1055,7 @@ Cowling.EnergyAnalyticEstimates (d : Cowling.PhysicalData) (c : Cowling.CavityFa
 'Cowling.physicalLiftLinear_single' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.physicalSlice_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.physical_axial_partial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cowling.physical_cavity_faraday_compatibility' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.physical_coord_partial' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.physical_flux_contDiffAt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cowling.physical_flux_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
