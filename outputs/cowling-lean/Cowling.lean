@@ -75,7 +75,7 @@ public import Cowling.WeakInitialApproximation
 public import Cowling.WeakEnergyTheorem
 public import Cowling.ClassicalMoser
 public import Cowling.ClassicalInterfaceCurrentDecay
-public import Cowling.ClassicalPointwiseTheorem
+public import Cowling.ClassicalScalarTheorem
 public import Cowling.ClassicalVariationalWallWork
 public import Cowling.ClassicalVariationalCurrentNorms
 public import Cowling.ClassicalDiffusivityFlux
@@ -93,9 +93,9 @@ public import Cowling.ClassicalScalarEnergy
 The package proves Theorem 2 of `cowling-energy-proof.tex` for the global Faraday
 problem. Every compatible axisymmetric initial field has a unique weak solution,
 and every such solution satisfies a uniform exponential bound on its total energy.
-Under explicit classical regularity and slice-profile hypotheses, the full
-magnetic field and the full one-sided current throughout the closed conductor
-decay pointwise. Smooth exterior harmonic tests are dense on all interfaces.
-Construction or elimination of the three physical slice profiles and verification
-of the hypotheses for the full classical class remain open.
+The scalar equations and physical cavity laws give the energy and full pointwise
+conclusions of Theorem 1 under the explicit classical coefficient, geometry,
+initial-trace and regularity hypotheses in ClassicalScalarTheorem. The
+variational flux supplies every auxiliary wall test in the current iteration.
+Verification of the assumptions for the entire manuscript class remains open.
 -/

@@ -11,20 +11,20 @@ open Weak
 
 /-- Pointwise exponential decay of the lifted current follows from the
 classical Faraday trajectory, the conductor equation and all wall fluxes. The
-initial energy supplies the base of the iteration. The auxiliary exterior
-harmonic functions and the local regularity up to the walls are explicit. -/
-theorem PhysicalData.poloidal_current_pointwise_decay_of_slice_profiles (d : PhysicalData) (geo : Geometry d.conductor)
+initial energy supplies the base of the iteration, and the variational
+normal flux controls its nonlinear wall terms. -/
+theorem PhysicalData.poloidal_current_pointwise_decay_from_equations (d : PhysicalData) (geo : Geometry d.conductor)
     (realization : ClassicalFaradayRealization d) (hs : d.AxisymmetricData)
     {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
     (hweak : Admissible d.conductor d.weakCoefficients a M L)
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
     (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
-    (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) (hprof : ∀ t > (0:ℝ), d.CurrentDirichletProfiles t) :
+    (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) :
     UniformExpBoundFrom (fun t => laplacian (d.wInterior t)) (closure d.conductor5) 2 := by
   obtain ⟨ho,hb⟩ := d.lifted_conductor_open_bounded geo
   obtain ⟨A⟩ := smooth_conductor_gauss_green ho geo.liftedBoundary hb
-  obtain ⟨C,hC,steps⟩ := d.poloidal_current_moser_steps_of_slice_profiles geo A hc hm htr hi he hv hr hprof
+  obtain ⟨C,hC,steps⟩ := d.poloidal_current_moser_steps_from_equations geo A hc hm htr hi he hv hr
   have hmap : MapsTo liftPhysical d.conductor d.conductor5 := fun x hx => (d.mem_lift_conductor geo x).mpr hx
   have hclosure := hmap.closure (physicalLiftLinear.continuous.congr physicalLiftLinear_apply)
   obtain ⟨P,γ,hP,hγ,hwin⟩ := realization.lifted_current_decay geo ha hM hL hweak hs
@@ -39,6 +39,19 @@ theorem PhysicalData.poloidal_current_pointwise_decay_of_slice_profiles (d : Phy
     (A := P*d.magneticEnergy 0) (mul_nonneg hP.le h₀) regular (fun t ht => steps t (by linarith))
     (fun s hs₀ => (hwin s hs₀).trans_eq (by ring))
   exact ⟨K,γ/2,hK,half_pos hγ,bound⟩
+
+set_option linter.unusedVariables false in
+/-- The earlier formulation also allows callers to supply classical harmonic wall profiles. -/
+theorem PhysicalData.poloidal_current_pointwise_decay_of_slice_profiles (d : PhysicalData) (geo : Geometry d.conductor)
+    (realization : ClassicalFaradayRealization d) (hs : d.AxisymmetricData)
+    {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
+    (hweak : Admissible d.conductor d.weakCoefficients a M L)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
+    (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
+    (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) (hprof : ∀ t > (0:ℝ), d.CurrentDirichletProfiles t) :
+    type_of% (@PhysicalData.poloidal_current_pointwise_decay_from_equations d geo realization hs a M L ha hM hL hweak η₀ η₁ k hc hm htr hi he hv hr) :=
+  @PhysicalData.poloidal_current_pointwise_decay_from_equations d geo realization hs a M L ha hM hL hweak η₀ η₁ k hc hm htr hi he hv hr
 
 set_option linter.unusedVariables false in
 /-- This statement retains the original smooth Dirichlet solvability parameter. -/

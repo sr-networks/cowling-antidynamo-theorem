@@ -1,7 +1,8 @@
 module
 
 public import Cowling.ClassicalVacuumConvexFlux
-public import Cowling.ClassicalToroidalParabolicData
+public import Cowling.ClassicalMoserDiffusion
+public import Cowling.ClassicalUniformExtension
 
 @[expose] public section
 noncomputable section

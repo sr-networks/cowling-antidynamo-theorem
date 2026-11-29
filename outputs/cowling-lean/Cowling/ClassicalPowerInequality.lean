@@ -22,15 +22,35 @@ structure PhysicalData.CurrentSliceRegularity (d : PhysicalData) (t : ℝ) : Pro
   far : Tendsto (d.w t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0)
   timeFar : Tendsto (fun x => deriv (fun s => d.w s x) t) (vacuumInfinity (closure d.conductor5)ᶜ) (𝓝 0)
 
+/-- At one time and exponent, these are the integrability and signed work
+bounds for the actual bulk forcing, the vacuum normal density, and the
+remaining wall forcing in the differentiated current equation. -/
+def PhysicalData.PoloidalTestWork (d : PhysicalData) {hw : SmoothBoundary d.conductor5}
+    (A : ConductorWallArea d.conductor5 hw) (k B D t ε p : ℝ) (N : E 5 → ℝ) : Prop :=
+  let z := laplacian (d.wInterior t)
+  let Φ := moserPower ε p
+  let R := poloidalLaplacianForcing (d.liftedVelocity t) (d.a t) (d.wInterior t)
+  let c (x : E 5) := fderiv ℝ (d.eta t) x (A.normal x)-inner ℝ (A.normal x) (d.liftedVelocity t x)
+  let g (x : E 5) := d.eta t x*fderiv ℝ z x (A.normal x)+c x*z x-N x
+  let bulk (x : E 5) := deriv Φ (z x)*R x
+  let face (x : E 5) := deriv Φ (z x)*g x
+  let vac (x : E 5) := deriv Φ (z x)*N x
+  let μ := volume.restrict d.conductor5
+  let ν : Measure (E 5) := A.measure
+  let E₀ := ∫ x, Φ (z x) ∂μ
+  let EΓ := ∫ x, Φ (z x) ∂ν
+  Integrable bulk μ ∧ Integrable face ν ∧ Integrable vac ν ∧
+    |∫ x, bulk x ∂μ| + |∫ x, face x ∂ν| ≤ (1+B*k)*p*((p+1)*E₀+(p-1)*EΓ) ∧
+    (∫ x, vac x ∂ν) ≤ D*k*(p+1)*EΓ
+
 /-- Before applying the geometric trace inequality, the nonlinear current-energy
 derivative and its positive bulk dissipation are controlled by the sum of the
 conductor and wall energies. The coefficient grows quadratically in the exponent
 and is uniform over positive times and regularizations. -/
-theorem PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests (d : PhysicalData) (geo : Geometry d.conductor)
+theorem PhysicalData.poloidal_energy_from_test_work (d : PhysicalData) (geo : Geometry d.conductor)
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
-    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
-    (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity) :
+    (he : d.PoloidalEquation) {B D : ℝ} (hB : 0 < B) (hD : 0 ≤ D) :
     ∃ C : ℝ, 0 < C ∧ ∀ {t ε p : ℝ}, d.CurrentSliceRegularity t → 0 < ε → 2 ≤ p →
       let z (s : ℝ) := laplacian (d.wInterior s)
       let Φ := moserPower ε p
@@ -39,12 +59,8 @@ theorem PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests (d : Ph
       let ν : Measure (E 5) := A.measure
       let E₀ (s : ℝ) := ∫ x, Φ (z s x) ∂μ
       let EΓ := ∫ x, Φ (z t x) ∂ν
-      ∀ (_Hη : ClassicalDirichletProfile d.conductor5 (d.eta t))
-        (_Hz : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*z t x))
-        (_HΦ : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*Φ (z t x))),
+      ∀ N : E 5 → ℝ, d.PoloidalTestWork A k B D t ε p N →
         deriv E₀ t+η₀*(∫ x, ‖gradient U x‖^2 ∂μ) ≤ C*p^2*(E₀ t+EΓ) := by
-  obtain ⟨B,hB,work⟩ := d.poloidal_current_power_work_from_harmonic_tests geo A
-  obtain ⟨D,hD,wall⟩ := d.regularized_poloidal_wall_energy geo A
   let K := 1+B*k
   let T := (10*k)^2/η₀
   let C := 2*K+T+17*k+2*(D*k)
@@ -52,7 +68,7 @@ theorem PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests (d : Ph
   have hT : 0 ≤ T := div_nonneg (sq_nonneg _) hc.eta0_pos.le
   have hDk := mul_nonneg hD hc.bound_nonneg
   refine ⟨C,by dsimp [C]; linarith only [hK,hT,hDk,hc.bound_nonneg],?_⟩
-  intro t ε p hr hε hp z Φ U μ ν E₀ EΓ Hη H HΦ
+  intro t ε p hr hε hp z Φ U μ ν E₀ EΓ Hn work
   have ht := hr.positive
   have hG := d.lifted_conductor_open_bounded geo
   let G := d.conductor5
@@ -63,7 +79,6 @@ theorem PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests (d : Ph
   let Bv (x : E 5) := gradient η x-V x
   let reaction (x : E 5) := laplacian η x-2*d.a t x
   let c (x : E 5) := fderiv ℝ η x (A.normal x)-inner ℝ (A.normal x) (V x)
-  let Hn := H.normalDerivative A hG.1 hG.2
   let g (x : E 5) := η x*fderiv ℝ Z x (A.normal x)+c x*Z x-Hn x
   let P (x : E 5) := deriv Φ (Z x)*(F x+inner ℝ (Bv x) (gradient Z x)+reaction x*Z x)
   let S (x : E 5) := deriv Φ (Z x)*(Hn x+g x-c x*Z x)
@@ -103,22 +118,20 @@ theorem PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests (d : Ph
     ((contDiff_infty_iff_deriv.mp φreg).2.continuous_deriv (by simp))
   have hQI : Integrable Q μ := intG (fun x hx => ((((hc.eta_c2 t ht.le).1.continuous.continuousAt.mul
     (hcc.continuousAt.comp (hZ x hx).continuousAt)).mul ((hGn ((hZ x hx).of_le (by decide))).norm.pow 2))).continuousWithinAt)
-  have hvac : Integrable vac ν := intΓ (((φreg.continuous_deriv (by simp)).comp_continuousOn (zc.mono frontier_subset_closure)).mul
-    (H.normalDerivative_spec A hG.1 hG.2).1.continuousOn)
   obtain ⟨hRate,hdt⟩ := poloidal_power_integral_time_derivative hG.1 hG.2 ha hb hjoint (φreg.of_le (by simp))
   have hdE : deriv E₀ t = ∫ x, R x ∂μ := hdt.deriv
-  obtain ⟨_,hP,hS,bal⟩ := d.poloidal_nonlinear_current_balance geo A ht he hc hr.spatial
-    (fun x hx => hjoint t htt x (subset_closure hx)) H (φreg.of_le (by simp))
+  obtain ⟨_,hP,hS,bal⟩ := d.poloidal_current_balance_with_density geo A ht he hc hr.spatial
+    (fun x hx => hjoint t htt x (subset_closure hx)) Hn (φreg.of_le (by simp))
   change Integrable P μ at hP
   change Integrable S ν at hS
   change Integrable R μ at hRate
   change (∫ x, R x+Q x ∂μ) = (∫ x, P x ∂μ)+(∫ x, S x ∂ν) at bal
   rw [integral_add hRate hQI,←hdE] at bal
-  obtain ⟨hiF,hig,hwork⟩ := work hε hp hc hm htr hi he hv ht hr.wall hr.vacuum hr.far hr.timeFar H
+  obtain ⟨hiF,hig,hvac,hwork,hconv⟩ := work
   change Integrable bulk μ at hiF
   change Integrable face ν at hig
+  change Integrable vac ν at hvac
   change |∫ x, bulk x ∂μ| + |∫ x, face x ∂ν| ≤ K*p*((p+1)*E₀ t+(p-1)*EΓ) at hwork
-  have hconv := wall hc t ht.le (fun x hx => ⟨Z,(hZ x hx).of_le (by decide),EventuallyEq.rfl⟩) hε hp Hη H HΦ
   change (∫ x, vac x ∂ν) ≤ D*k*(p+1)*EΓ at hconv
   obtain ⟨hco,hn⟩ := d.current_drift_bounds geo A ht.le hc
   have hbulk : (∫ x, P x ∂μ)+η₀*(∫ x, J x ∂μ) ≤
@@ -171,6 +184,44 @@ theorem PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests (d : Ph
       mul_nonneg hT (sq_nonneg p),mul_nonneg hc.bound_nonneg (sub_nonneg.mpr hpp),mul_nonneg hc.bound_nonneg (sq_nonneg p),
       mul_nonneg hDk (sub_nonneg.mpr hpp),mul_nonneg hDk (sub_nonneg.mpr h1)]
   exact sumBound.trans (by linarith only [mul_le_mul_of_nonneg_right h₁ epos,mul_le_mul_of_nonneg_right h₂ bpos])
+
+/-- The classical exterior profiles supply one realization of the test work. -/
+theorem PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
+    (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {t ε p : ℝ}, d.CurrentSliceRegularity t → 0 < ε → 2 ≤ p →
+      let z (s : ℝ) := laplacian (d.wInterior s)
+      let Φ := moserPower ε p
+      let U := moserPower ε (p/2) ∘ z t
+      let μ := volume.restrict d.conductor5
+      let ν : Measure (E 5) := A.measure
+      let E₀ (s : ℝ) := ∫ x, Φ (z s x) ∂μ
+      let EΓ := ∫ x, Φ (z t x) ∂ν
+      ∀ (_Hη : ClassicalDirichletProfile d.conductor5 (d.eta t))
+        (_Hz : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*z t x))
+        (_HΦ : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*Φ (z t x))),
+        deriv E₀ t+η₀*(∫ x, ‖gradient U x‖^2 ∂μ) ≤ C*p^2*(E₀ t+EΓ) := by
+  obtain ⟨B,hB,work⟩ := d.poloidal_current_power_work_from_harmonic_tests geo A
+  obtain ⟨D,hD,wall⟩ := d.regularized_poloidal_wall_energy geo A
+  obtain ⟨C,hC,energy⟩ := d.poloidal_energy_from_test_work geo A hc he hB hD
+  refine ⟨C,hC,?_⟩
+  intro t ε p hr hε hp z Φ U μ ν E₀ EΓ Hη H HΦ
+  have ht := hr.positive
+  have hG := d.lifted_conductor_open_bounded geo
+  let N := H.normalDerivative A hG.1 hG.2
+  apply energy hr hε hp N
+  have zreg (x : E 5) (hx : x ∈ closure d.conductor5) : ContDiffAt ℝ 2 (z t) x := ContDiffAt.sum (fun i _ =>
+    cartesian_partial_regular (cartesian_partial_regular (hr.spatial x hx) (m := 3) (by decide) i) (m := 2) (by decide) i)
+  have hl := work hε hp hc hm htr hi he hv ht hr.wall hr.vacuum hr.far hr.timeFar H
+  have hw := wall hc t ht.le (fun x hx => ⟨z t,(zreg x hx).of_le (by decide),EventuallyEq.rfl⟩) hε hp Hη H HΦ
+  have cZ : ContinuousOn (z t) (frontier d.conductor5) := fun x hx => (zreg x (frontier_subset_closure hx)).continuousAt.continuousWithinAt
+  have cN := (((moser_power_smooth hε p).continuous_deriv (by simp)).comp_continuousOn cZ).mul (H.normalDerivative_spec A hG.1 hG.2).1.continuousOn
+  have hΓ := hG.2.isCompact_closure.of_isClosed_subset isClosed_frontier (frontier_subset_closure (s := d.conductor5))
+  have iN := cN.integrableOn_compact (μ := ν) hΓ
+  rw [IntegrableOn,Measure.restrict_eq_self_of_ae_mem A.carried] at iN
+  exact ⟨hl.1,hl.2.1,iN,hl.2.2,hw⟩
 
 set_option linter.unusedVariables false in
 /-- This statement retains the original smooth Dirichlet solvability parameter. -/

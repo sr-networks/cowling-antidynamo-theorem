@@ -121,6 +121,8 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalCavityParametrization.toroidal_window_wall_and_nodes
 #print axioms Cowling.PhysicalData.cavity_shear_differential
 #print axioms Cowling.PhysicalData.cavity_toroidal_flux_jet
+#print axioms Cowling.PhysicalData.classical_theorem_one_from_faraday
+#print axioms Cowling.PhysicalData.classical_theorem_one_from_scalar_equations
 #print axioms Cowling.PhysicalData.classical_theorem_one_of_dirichlet_profiles
 #print axioms Cowling.PhysicalData.classical_theorem_one_of_slice_profiles
 #print axioms Cowling.PhysicalData.compact_vacuum_transport
@@ -147,8 +149,10 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.magneticField_norm_le
 #print axioms Cowling.PhysicalData.magneticField_norm_sq
 #print axioms Cowling.PhysicalData.magnetic_field_and_azimuthal_current_decay
+#print axioms Cowling.PhysicalData.magnetic_field_and_azimuthal_current_decay_from_equations
 #print axioms Cowling.PhysicalData.magnetic_field_and_azimuthal_current_decay_of_slice_profiles
 #print axioms Cowling.PhysicalData.magnetic_field_and_interface_current_decay
+#print axioms Cowling.PhysicalData.magnetic_field_and_interface_current_decay_from_equations
 #print axioms Cowling.PhysicalData.magnetic_field_and_interface_current_decay_of_slice_profiles
 #print axioms Cowling.PhysicalData.mem_lift_conductor
 #print axioms Cowling.PhysicalData.physical_slice_closed_conductor
@@ -162,10 +166,13 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidal_curl_decay_of_laplacian
 #print axioms Cowling.PhysicalData.poloidal_current_balance_with_density
 #print axioms Cowling.PhysicalData.poloidal_current_caccioppoli
+#print axioms Cowling.PhysicalData.poloidal_current_caccioppoli_from_equations
 #print axioms Cowling.PhysicalData.poloidal_current_caccioppoli_from_harmonic_tests
 #print axioms Cowling.PhysicalData.poloidal_current_moser_steps
+#print axioms Cowling.PhysicalData.poloidal_current_moser_steps_from_equations
 #print axioms Cowling.PhysicalData.poloidal_current_moser_steps_of_slice_profiles
 #print axioms Cowling.PhysicalData.poloidal_current_pointwise_decay
+#print axioms Cowling.PhysicalData.poloidal_current_pointwise_decay_from_equations
 #print axioms Cowling.PhysicalData.poloidal_current_pointwise_decay_of_slice_profiles
 #print axioms Cowling.PhysicalData.poloidal_current_power_forcing
 #print axioms Cowling.PhysicalData.poloidal_current_power_work
@@ -173,11 +180,14 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidal_current_square_forcing
 #print axioms Cowling.PhysicalData.poloidal_current_wall_flux
 #print axioms Cowling.PhysicalData.poloidal_current_wall_jump
+#print axioms Cowling.PhysicalData.poloidal_energy_from_test_work
 #print axioms Cowling.PhysicalData.poloidal_field_and_curl_pointwise_decay
+#print axioms Cowling.PhysicalData.poloidal_field_and_curl_pointwise_decay_from_equations
 #print axioms Cowling.PhysicalData.poloidal_field_and_curl_pointwise_decay_of_slice_profiles
 #print axioms Cowling.PhysicalData.poloidal_field_decay_of_current
 #print axioms Cowling.PhysicalData.poloidal_hessian_energy
 #print axioms Cowling.PhysicalData.poloidal_hessian_weak_equation
+#print axioms Cowling.PhysicalData.poloidal_joint_off_wall
 #print axioms Cowling.PhysicalData.poloidal_laplacian_equation
 #print axioms Cowling.PhysicalData.poloidal_matched_spatial_slices
 #print axioms Cowling.PhysicalData.poloidal_newton_first_order_power
@@ -187,6 +197,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidal_newton_second_order_square
 #print axioms Cowling.PhysicalData.poloidal_newton_uniform
 #print axioms Cowling.PhysicalData.poloidal_nonlinear_current_balance
+#print axioms Cowling.PhysicalData.poloidal_power_energy_from_equations
 #print axioms Cowling.PhysicalData.poloidal_power_energy_with_wall
 #print axioms Cowling.PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests
 #print axioms Cowling.PhysicalData.poloidal_power_forcing_from_current
@@ -220,6 +231,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.vacuum_time_wall_extension
 #print axioms Cowling.PhysicalData.variational_current_forcing
 #print axioms Cowling.PhysicalData.variational_diffusivity_extension
+#print axioms Cowling.PhysicalData.variational_test_work
 #print axioms Cowling.PhysicalData.variational_wall_forcing_jet
 #print axioms Cowling.RegularWallFunction.active_gradient
 #print axioms Cowling.RegularWallFunction.closed_inside
@@ -249,6 +261,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.RepresentsCavityBoundary.speed_integrable
 #print axioms Cowling.SpatialC2BoundOn.congr_conductor
 #print axioms Cowling.SpatialC2BoundOn.derivative_bounds
+#print axioms Cowling.StrongConclusion.from_initial_interval
 #print axioms Cowling.ToroidalThresholdMagnitude.differential_density
 #print axioms Cowling.ToroidalThresholdMagnitude.power_test
 #print axioms Cowling.UniformExpBoundFrom.extend_over_compact
@@ -1457,6 +1470,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.moserExponent_pos
 #print axioms Cowling.moserMagnitude_bounds
 #print axioms Cowling.moserRadius_gap
+#print axioms Cowling.moser_conjugate_energy_product
 #print axioms Cowling.moser_cylinder_power
 #print axioms Cowling.moser_endpoint_bound
 #print axioms Cowling.moser_norm_gain_of_integral

@@ -9,6 +9,16 @@ open scoped Topology ContDiff Classical
 namespace Cowling
 open Weak
 
+/-- A coordinate bound controls the five-dimensional Euclidean norm. -/
+theorem lifted_norm_of_coordinate_bound {z : E 5} {K : ℝ} (hK : 0 ≤ K) (h : ∀ i, |z i| ≤ K) : ‖z‖ ≤ 5*K := by
+  have H : ‖z‖^2 ≤ 5*K^2 := by
+    rw [EuclideanSpace.real_norm_sq_eq]
+    calc ∑ i : Fin 5, (z i)^2 ≤ ∑ _ : Fin 5, K^2 := Finset.sum_le_sum (fun i _ => by
+           simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (h i) 2)
+         _ = 5*K^2 := by simp
+  apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (by norm_num) hK)).mp
+  nlinarith only [H,sq_nonneg K]
+
 /-- The admissible points for a fixed coordinate bound form a closed set. -/
 theorem coordinate_bound_closed {n : ℕ} {f : E n → ℝ} (hf : ContDiff ℝ 2 f) (k : ℝ) :
     IsClosed {x | CoordinateC2BoundAt f x k} := by

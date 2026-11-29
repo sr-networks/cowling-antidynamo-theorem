@@ -3,6 +3,8 @@ module
 public import Cowling.ClassicalPowerInequality
 public import Cowling.ClassicalWallTraceInequality
 
+public import Cowling.ClassicalVariationalTestWork
+
 @[expose] public section
 noncomputable section
 open Set Filter MeasureTheory
@@ -37,7 +39,7 @@ theorem ConductorWallArea.local_quadratic_trace {n : ℕ} {G : Set (E n)} {wall 
 /-- Absorbing the entire wall energy gives a differential Caccioppoli estimate for
 the actual current. Its factor grows at most as the fourth power of the exponent
 and is independent of the time slice and the positive regularization. -/
-theorem PhysicalData.poloidal_current_caccioppoli_from_harmonic_tests (d : PhysicalData) (geo : Geometry d.conductor)
+theorem PhysicalData.poloidal_current_caccioppoli_from_equations (d : PhysicalData) (geo : Geometry d.conductor)
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
@@ -47,17 +49,14 @@ theorem PhysicalData.poloidal_current_caccioppoli_from_harmonic_tests (d : Physi
       let Φ := moserPower ε p
       let U := moserPower ε (p/2) ∘ z t
       let E₀ (s : ℝ) := ∫ x in d.conductor5, Φ (z s x)
-      ∀ (_Hη : ClassicalDirichletProfile d.conductor5 (d.eta t))
-        (_Hz : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*z t x))
-        (_HΦ : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*Φ (z t x))),
-        deriv E₀ t+(η₀/2)*(∫ x in d.conductor5, ‖gradient U x‖^2) ≤ C*p^4*E₀ t := by
+      deriv E₀ t+(η₀/2)*(∫ x in d.conductor5, ‖gradient U x‖^2) ≤ C*p^4*E₀ t := by
   have hG := d.lifted_conductor_open_bounded geo
-  obtain ⟨B,hB,pre⟩ := d.poloidal_power_energy_with_wall_from_harmonic_tests geo A hc hm htr hi he hv
+  obtain ⟨B,hB,pre⟩ := d.poloidal_power_energy_from_equations geo A hc hm htr hi he hv
   obtain ⟨T,hT,trace⟩ := A.local_quadratic_trace hG.1 hG.2
   let C := B*(1+T)+2*T*B^2/η₀
   have hη := hc.eta0_pos
   refine ⟨C,add_pos_of_pos_of_nonneg (mul_pos hB (by linarith)) (by positivity),?_⟩
-  intro t ε p hr hε hp z Φ U E₀ Hη H HΦ
+  intro t ε p hr hε hp z Φ U E₀
   have hp0 : 0 < p := by linarith
   let L := B*p^2
   let σ := η₀/(2*L)
@@ -76,7 +75,7 @@ theorem PhysicalData.poloidal_current_caccioppoli_from_harmonic_tests (d : Physi
   have hw := trace hu hs
   simp only [hpow] at hw
   change EΓ ≤ σ*J + T*(1+σ⁻¹)*E₀ t at hw
-  have h := pre hr hε hp Hη H HΦ
+  have h := pre hr hε hp
   change deriv E₀ t+η₀*J ≤ L*(E₀ t+EΓ) at h
   have he0 : 0 ≤ E₀ t := integral_nonneg (fun _ => Real.rpow_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) _)
   have hsig : L*σ = η₀/2 := by dsimp only [σ]; field_simp
@@ -98,6 +97,26 @@ theorem PhysicalData.poloidal_current_caccioppoli_from_harmonic_tests (d : Physi
          _ ≤ (B*(1+T))*p^4+(2*T*B^2/η₀)*p^4 := add_le_add (mul_le_mul_of_nonneg_left pp (mul_nonneg hB.le (by linarith))) le_rfl
          _ = _ := by dsimp only [C]; ring
   exact hout.trans (mul_le_mul_of_nonneg_right hcoef he0)
+
+/-- The estimate also applies when explicit classical wall profiles are supplied. -/
+theorem PhysicalData.poloidal_current_caccioppoli_from_harmonic_tests (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
+    (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {t ε p : ℝ}, d.CurrentSliceRegularity t → 0 < ε → 2 ≤ p →
+      let z (s : ℝ) := laplacian (d.wInterior s)
+      let Φ := moserPower ε p
+      let U := moserPower ε (p/2) ∘ z t
+      let E₀ (s : ℝ) := ∫ x in d.conductor5, Φ (z s x)
+      ∀ (_Hη : ClassicalDirichletProfile d.conductor5 (d.eta t))
+        (_Hz : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*z t x))
+        (_HΦ : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*Φ (z t x))),
+        deriv E₀ t+(η₀/2)*(∫ x in d.conductor5, ‖gradient U x‖^2) ≤ C*p^4*E₀ t := by
+  obtain ⟨C,hC,estimate⟩ := d.poloidal_current_caccioppoli_from_equations geo A hc hm htr hi he hv
+  refine ⟨C,hC,?_⟩
+  intro t ε p hr hε hp z Φ U E₀ _ _ _
+  exact estimate hr hε hp
 
 set_option linter.unusedVariables false in
 /-- This statement retains the original smooth Dirichlet solvability parameter. -/

@@ -191,9 +191,10 @@ def main() -> int:
         "contains_sorryAx": False,
         "full_cowling_pde_theorem_proved": False,
         "classical_theorem1_proved": False,
+        "classical_scalar_theorem_with_explicit_hypotheses_proved": True,
         "weak_well_posedness_proved": True,
         "weak_energy_pde_theorem_proved": True,
-        "status": "Theorem 2 is proved for the global finite-energy Faraday problem. The classical Theorem 1 remains open in Lean.",
+        "status": "Theorem 2 is proved for the global finite-energy Faraday problem. The scalar conductor, vacuum and cavity equations imply the energy and pointwise conclusions of Theorem 1 under the explicit hypotheses in ClassicalScalarTheorem. Equivalence with the entire manuscript class remains open.",
         "theorems": names,
         "source_sha256": {
             str(path.relative_to(PROJECT)): hashlib.sha256(path.read_bytes()).hexdigest()

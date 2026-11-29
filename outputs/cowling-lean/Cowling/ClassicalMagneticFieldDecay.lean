@@ -59,23 +59,23 @@ theorem PhysicalCavityParametrization.toroidal_field_decay {d : PhysicalData} {g
       rw [zero (not_exists.mp active),abs_zero,zero_mul]
       positivity
 
-/-- Under the stated classical transmission, Dirichlet-profile and local
+/-- Under the stated classical transmission and local
 regularity hypotheses the complete magnetic field decays pointwise on all of
 space, and the azimuthal current decays on the closed conductor. -/
-theorem PhysicalData.magnetic_field_and_azimuthal_current_decay_of_slice_profiles (d : PhysicalData) (geo : Geometry d.conductor)
+theorem PhysicalData.magnetic_field_and_azimuthal_current_decay_from_equations (d : PhysicalData) (geo : Geometry d.conductor)
     (realization : ClassicalFaradayRealization d) (hs : d.AxisymmetricData)
     {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
     (hweak : Admissible d.conductor d.weakCoefficients a M L)
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
     (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
-    (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) (hprof : ∀ t > (0:ℝ), d.CurrentDirichletProfiles t)
+    (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t)
     (reg : d.ToroidalPowerRegularity) (equation : d.ToroidalEquation)
     {c : CavityFamily} (P : PhysicalCavityParametrization geo c) (vac : c.VacuumToroidalValues d) :
     UniformExpBoundFrom d.magneticField univ 2 ∧
       UniformExpBoundFrom (fun t => curl3 (PhysicalData.poloidalFrom (d.wInterior t))) (closure d.conductor) 2 := by
   have energy := realization.energy geo ha hM hL hweak
-  have hz := d.poloidal_current_pointwise_decay_of_slice_profiles geo realization hs ha hM hL hweak hc hm htr hi he hv hr hprof
+  have hz := d.poloidal_current_pointwise_decay_from_equations geo realization hs ha hM hL hweak hc hm htr hi he hv hr
   have force := d.toroidal_forcing_decay_of_poloidal_current geo hc htr hm hi hv hr hz
   have scalar := d.toroidal_scalar_decay geo hs htr hm hc reg equation energy (P.toroidal_wall_decay vac htr hm energy) force
   have tm := P.toroidal_field_decay vac hm energy scalar
@@ -84,6 +84,19 @@ theorem PhysicalData.magnetic_field_and_azimuthal_current_decay_of_slice_profile
   refine ⟨⟨2*C,σ,by positivity,hσ,?_⟩,d.poloidal_curl_decay_of_laplacian geo hs hr hz⟩
   intro t ht x hx
   exact (norm_add_le ..).trans ((add_le_add ((h t ht).1 x hx) ((h t ht).2 x hx)).trans_eq (by ring))
+
+set_option linter.unusedVariables false in
+/-- The earlier formulation also allows callers to supply classical harmonic wall profiles. -/
+theorem PhysicalData.magnetic_field_and_azimuthal_current_decay_of_slice_profiles (d : PhysicalData) (geo : Geometry d.conductor)
+    (realization : ClassicalFaradayRealization d) (hs : d.AxisymmetricData)
+    {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
+    (hweak : Admissible d.conductor d.weakCoefficients a M L)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
+    (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
+    (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) (hprof : ∀ t > (0:ℝ), d.CurrentDirichletProfiles t) :
+    type_of% (@PhysicalData.magnetic_field_and_azimuthal_current_decay_from_equations d geo realization hs a M L ha hM hL hweak η₀ η₁ k hc hm htr hi he hv hr) :=
+  @PhysicalData.magnetic_field_and_azimuthal_current_decay_from_equations d geo realization hs a M L ha hM hL hweak η₀ η₁ k hc hm htr hi he hv hr
 
 set_option linter.unusedVariables false in
 /-- This statement retains the original smooth Dirichlet solvability parameter. -/

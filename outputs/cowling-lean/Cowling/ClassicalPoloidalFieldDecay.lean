@@ -77,7 +77,22 @@ theorem PhysicalData.poloidal_field_decay_of_current (d : PhysicalData) (geo : G
 
 /-- On the stated classical Faraday trajectory both the poloidal magnetic
 field on all of space and its azimuthal current on the closed conductor decay
-pointwise exponentially. The harmonic-extension and wall hypotheses remain explicit. -/
+pointwise exponentially under the stated local regularity on both sides of the wall. -/
+theorem PhysicalData.poloidal_field_and_curl_pointwise_decay_from_equations (d : PhysicalData) (geo : Geometry d.conductor)
+    (realization : ClassicalFaradayRealization d) (hs : d.AxisymmetricData)
+    {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
+    (hweak : Admissible d.conductor d.weakCoefficients a M L)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
+    (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
+    (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) :
+    UniformExpBoundFrom d.poloidalField univ 2 ∧
+      UniformExpBoundFrom (fun t => curl3 (PhysicalData.poloidalFrom (d.wInterior t))) (closure d.conductor) 2 := by
+  have h := d.poloidal_current_pointwise_decay_from_equations geo realization hs ha hM hL hweak hc hm htr hi he hv hr
+  exact ⟨d.poloidal_field_decay_of_current geo htr hm hi hv hr h,d.poloidal_curl_decay_of_laplacian geo hs hr h⟩
+
+set_option linter.unusedVariables false in
+/-- The earlier formulation also allows callers to supply classical harmonic wall profiles. -/
 theorem PhysicalData.poloidal_field_and_curl_pointwise_decay_of_slice_profiles (d : PhysicalData) (geo : Geometry d.conductor)
     (realization : ClassicalFaradayRealization d) (hs : d.AxisymmetricData)
     {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L)
@@ -86,10 +101,8 @@ theorem PhysicalData.poloidal_field_and_curl_pointwise_decay_of_slice_profiles (
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
     (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
     (hr : ∀ t > (0:ℝ), d.CurrentSliceRegularity t) (hprof : ∀ t > (0:ℝ), d.CurrentDirichletProfiles t) :
-    UniformExpBoundFrom d.poloidalField univ 2 ∧
-      UniformExpBoundFrom (fun t => curl3 (PhysicalData.poloidalFrom (d.wInterior t))) (closure d.conductor) 2 := by
-  have h := d.poloidal_current_pointwise_decay_of_slice_profiles geo realization hs ha hM hL hweak hc hm htr hi he hv hr hprof
-  exact ⟨d.poloidal_field_decay_of_current geo htr hm hi hv hr h,d.poloidal_curl_decay_of_laplacian geo hs hr h⟩
+    type_of% (@PhysicalData.poloidal_field_and_curl_pointwise_decay_from_equations d geo realization hs a M L ha hM hL hweak η₀ η₁ k hc hm htr hi he hv hr) :=
+  @PhysicalData.poloidal_field_and_curl_pointwise_decay_from_equations d geo realization hs a M L ha hM hL hweak η₀ η₁ k hc hm htr hi he hv hr
 
 set_option linter.unusedVariables false in
 /-- This statement retains the original smooth Dirichlet solvability parameter. -/

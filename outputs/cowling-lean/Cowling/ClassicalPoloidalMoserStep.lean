@@ -28,16 +28,16 @@ theorem PhysicalData.current_joint_regular (d : PhysicalData) {s : ℝ} (hr : d.
 
 /-- The actual poloidal equation and its flux on every wall give all the
 finite-exponent inequalities on every positive-time unit slab, under the stated
-classical regularity and auxiliary Dirichlet solvability assumptions. -/
-theorem PhysicalData.poloidal_current_moser_steps_of_slice_profiles (d : PhysicalData) (geo : Geometry d.conductor)
+classical regularity. The variational vacuum flux controls each wall test. -/
+theorem PhysicalData.poloidal_current_moser_steps_from_equations (d : PhysicalData) (geo : Geometry d.conductor)
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
     (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
-    (hr : ∀ s > (0:ℝ), d.CurrentSliceRegularity s) (hprof : ∀ s > (0:ℝ), d.CurrentDirichletProfiles s) :
+    (hr : ∀ s > (0:ℝ), d.CurrentSliceRegularity s) :
     ∃ C : ℝ, 0 < C ∧ ∀ t > (1:ℝ), ∀ ε > (0:ℝ), MoserStepOn d.conductor5 t C
       (fun q => moserMagnitude ε (laplacian (d.wInterior q.1) q.2)) := by
-  obtain ⟨M,hM,estimate⟩ := d.poloidal_current_caccioppoli_from_harmonic_tests geo A hc hm htr hi he hv
+  obtain ⟨M,hM,estimate⟩ := d.poloidal_current_caccioppoli_from_equations geo A hc hm htr hi he hv
   obtain ⟨ho,hb⟩ := d.lifted_conductor_open_bounded geo
   obtain ⟨C,hC,step⟩ := moser_steps_of_differential_power ho hb geo.liftedBoundary (half_pos hc.eta0_pos) hM.le
   refine ⟨C,hC,?_⟩
@@ -56,10 +56,7 @@ theorem PhysicalData.poloidal_current_moser_steps_of_slice_profiles (d : Physica
   obtain ⟨a,b,ha,hb',joint⟩ := (hr s hsp).joint
   have dt := (poloidal_power_integral_time_derivative ho hb ha hb' joint
     ((moser_power_smooth hε p).of_le (by simp) : ContDiff ℝ 1 _)).2.differentiableAt
-  obtain ⟨hη⟩ := (hprof s hsp).diffusivity
-  obtain ⟨hcur⟩ := (hprof s hsp).current
-  obtain ⟨hpow⟩ := (hprof s hsp).power ε hε p hpp
-  have balance := estimate (hr s hsp) hε hpp hη hcur hpow
+  have balance := estimate (hr s hsp) hε hpp
   have eq (v : ℝ) (x : E 5) (m : ℝ) : (R (v,x))^m = moserPower ε m (Z (v,x)) := by
     dsimp only [R,moserMagnitude,moserPower]
     rw [Real.sqrt_eq_rpow,←Real.rpow_mul (hp _).le]
@@ -70,6 +67,17 @@ theorem PhysicalData.poloidal_current_moser_steps_of_slice_profiles (d : Physica
       ‖gradient (fun y => (R (s,y))^(p/2)) x‖^2) ≤ M*p^4*(∫ x in d.conductor5, (R (s,x))^p)
   simp only [eq]
   exact ⟨dt,balance⟩
+
+set_option linter.unusedVariables false in
+/-- The earlier formulation also allows callers to supply classical harmonic wall profiles. -/
+theorem PhysicalData.poloidal_current_moser_steps_of_slice_profiles (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
+    {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
+    (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
+    (hr : ∀ s > (0:ℝ), d.CurrentSliceRegularity s) (hprof : ∀ s > (0:ℝ), d.CurrentDirichletProfiles s) :
+    type_of% (@PhysicalData.poloidal_current_moser_steps_from_equations d geo A η₀ η₁ k hc hm htr hi he hv hr) :=
+  @PhysicalData.poloidal_current_moser_steps_from_equations d geo A η₀ η₁ k hc hm htr hi he hv hr
 
 set_option linter.unusedVariables false in
 /-- This statement retains the original smooth Dirichlet solvability parameter. -/
