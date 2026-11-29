@@ -192,9 +192,10 @@ def main() -> int:
         "full_cowling_pde_theorem_proved": False,
         "classical_theorem1_proved": False,
         "classical_scalar_theorem_with_explicit_hypotheses_proved": True,
+        "classical_parabolic_energy_theorem_proved": True,
         "weak_well_posedness_proved": True,
         "weak_energy_pde_theorem_proved": True,
-        "status": "Theorem 2 is proved for the global finite-energy Faraday problem. The scalar conductor, vacuum and cavity equations imply the energy and pointwise conclusions of Theorem 1 under the explicit hypotheses in ClassicalOneSidedTheorem. Equivalence with the entire manuscript class remains open.",
+        "status": "Theorem 2 is proved for the global finite-energy Faraday problem. The classical energy estimate follows from one-sided parabolic regularity in ClassicalParabolicEnergy. The pointwise estimates follow from the stronger local derivatives in ClassicalOneSidedTheorem and extend to time zero for compatible smooth data. Identification of the pointwise hypotheses with the weakest reading of the manuscript remains open.",
         "theorems": names,
         "source_sha256": {
             str(path.relative_to(PROJECT)): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -203,7 +204,7 @@ def main() -> int:
     }
     (PROJECT / "verification.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"PASS: build and axiom audit for {len(names)} theorems.")
-    print("Lean checked Theorem 2 and both classical conclusions under the hypotheses in ClassicalOneSidedTheorem.")
+    print("Lean checked Theorem 2, the classical parabolic energy bound, and the pointwise bounds with explicit classical regularity.")
     return 0
 
 

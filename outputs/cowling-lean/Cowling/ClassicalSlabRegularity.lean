@@ -36,8 +36,8 @@ theorem joint_poloidal_continuousAt {W : ℝ × E 5 → ℝ} {t : ℝ} {x : E 3}
 
 /-- The conductor-side curl is continuous up to every wall on compact
 intervals of positive time. This follows from the scalar regularity there. -/
-theorem PhysicalData.current_continuous_of_energy_regularity (d : PhysicalData) (geo : Geometry d.conductor)
-    (hs : d.AxisymmetricData) (hr : ∀ t > (0:ℝ), d.PoloidalEnergyRegularity t) (reg : d.ToroidalPowerRegularity)
+theorem PhysicalData.current_continuous_of_parabolic_regularity (d : PhysicalData) (geo : Geometry d.conductor)
+    (hs : d.AxisymmetricData) (hr : ∀ t > (0:ℝ), d.PoloidalParabolicRegularity t) (reg : d.ToroidalPowerRegularity)
     {s b : ℝ} (hs₀ : 0 < s) :
     ContinuousOn (fun p : ℝ × E 3 => d.conductorCurrent p.1 p.2) (Icc s b ×ˢ closure d.conductor) := by
   have lift := (show MapsTo liftPhysical d.conductor d.conductor5 from fun x hx =>
@@ -49,7 +49,7 @@ theorem PhysicalData.current_continuous_of_energy_regularity (d : PhysicalData) 
   · intro p hp
     have ht := hs₀.trans_le hp.1.1
     have hy := lift hp.2
-    have hZ : ContinuousAt Z (L p) := ((hr p.1 ht).interior _ hy).laplacian_continuous
+    have hZ : ContinuousAt Z (L p) := (hr p.1 ht).laplacian _ hy
     exact (((hZ.comp (f := L) physical_space_time_lift_smooth.continuous.continuousAt).neg.smul
       (rotation_generator_smooth.continuous.comp continuous_snd).continuousAt).add
       (joint_poloidal_continuousAt (W := fun m => d.qInterior m.1 m.2) (reg.joint _ ht _ hy))).continuousWithinAt
@@ -58,6 +58,12 @@ theorem PhysicalData.current_continuous_of_energy_regularity (d : PhysicalData) 
     have hy := lift hp.2
     exact (classical_current_decomposition d (hs _ ht.le).2.2.1
       ((hr _ ht).spatial _ hy) ((reg.spatial _ ht _ hy).differentiableAt (by decide))).1
+
+theorem PhysicalData.current_continuous_of_energy_regularity (d : PhysicalData) (geo : Geometry d.conductor)
+    (hs : d.AxisymmetricData) (hr : ∀ t > (0:ℝ), d.PoloidalEnergyRegularity t) (reg : d.ToroidalPowerRegularity)
+    {s b : ℝ} (hs₀ : 0 < s) :
+    ContinuousOn (fun p : ℝ × E 3 => d.conductorCurrent p.1 p.2) (Icc s b ×ˢ closure d.conductor) :=
+  d.current_continuous_of_parabolic_regularity geo hs (fun t ht => (hr t ht).parabolic) reg hs₀
 
 /-- The local current regularity supplies the one-sided energy regularity. -/
 theorem PhysicalData.current_continuous_on_positive_slab (d : PhysicalData) (geo : Geometry d.conductor)

@@ -13,18 +13,23 @@ open Weak
 
 /-- The one-sided scalar regularity used by the energy theorem supplies
 the spatial and temporal derivatives in the conductor equations. -/
-theorem PhysicalData.interior_regular_of_energy_profiles (d : PhysicalData)
-    (w : ∀ t > (0:ℝ), d.PoloidalEnergyRegularity t) (q : d.ToroidalPowerRegularity) :
+theorem PhysicalData.interior_regular_of_parabolic_profiles (d : PhysicalData)
+    (w : ∀ t > (0:ℝ), d.PoloidalParabolicRegularity t) (q : d.ToroidalPowerRegularity) :
     d.InteriorClassicalRegularity := by
   intro t ht
   have cut (x : E 5) : ContDiffAt ℝ 1 (fun s : ℝ => (s,x)) t := contDiffAt_id.prodMk contDiffAt_const
   refine ⟨fun x hx => ((w t ht).spatial x (subset_closure hx)).contDiffWithinAt,
     fun x hx => (q.spatial t ht x (subset_closure hx)).contDiffWithinAt,?_,?_⟩
   · intro x hx
-    exact (((w t ht).interior x (subset_closure hx)).point.joint.differentiableAt_one).comp (f := fun s => (s,x)) t
+    exact (((w t ht).interior x (subset_closure hx)).joint.differentiableAt_one).comp (f := fun s => (s,x)) t
       (cut x).differentiableAt_one
   · intro x hx
     exact ((q.joint t ht x (subset_closure hx)).differentiableAt_one).comp (f := fun s => (s,x)) t (cut x).differentiableAt_one
+
+theorem PhysicalData.interior_regular_of_energy_profiles (d : PhysicalData)
+    (w : ∀ t > (0:ℝ), d.PoloidalEnergyRegularity t) (q : d.ToroidalPowerRegularity) :
+    d.InteriorClassicalRegularity :=
+  d.interior_regular_of_parabolic_profiles (fun t ht => (w t ht).parabolic) q
 
 /-- Magnetic energy and the sliding dissipation integral follow from the
 physical scalar equations with first-order coefficient bounds and a finite

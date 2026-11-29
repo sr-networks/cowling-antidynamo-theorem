@@ -63,8 +63,8 @@ theorem PhysicalData.matched_field_continuous (d : PhysicalData) (htr : d.Transm
 
 /-- The vacuum value and derivatives of the poloidal potential supply a
 smooth magnetic representative on the vacuum side at every physical wall. -/
-theorem PhysicalData.vacuum_poloidal_representative_of_energy_regularity (d : PhysicalData) (geo : Geometry d.conductor)
-    (htr : d.TransmissionRegularity) {t : ℝ} (hr : d.PoloidalEnergyRegularity t) {x : E 3} (hx : x ∉ d.conductor) :
+theorem PhysicalData.vacuum_poloidal_representative_of_parabolic_regularity (d : PhysicalData) (geo : Geometry d.conductor)
+    (htr : d.TransmissionRegularity) {t : ℝ} (hr : d.PoloidalParabolicRegularity t) {x : E 3} (hx : x ∉ d.conductor) :
     ∃ u : E 3 → E 3, ContDiffAt ℝ 1 u x ∧ ∀ᶠ y in 𝓝 x, y ∉ closure d.conductor → u y = d.poloidalField t y := by
   have space : ContDiff ℝ 2 (fun y : E 5 => (t,y)) := contDiff_const.prodMk contDiff_id
   by_cases hc : liftPhysical x ∈ closure d.conductor5
@@ -73,9 +73,9 @@ theorem PhysicalData.vacuum_poloidal_representative_of_energy_regularity (d : Ph
       exact ⟨hc,fun h => hx ((d.mem_lift_conductor geo x).mp h)⟩
     obtain ⟨W,hW,he⟩ := hr.exterior ⟨_,wall⟩
     let w (z : E 5) := W (t,z)
-    have wh : ContDiffAt ℝ 2 w (liftPhysical x) := hW.point.spatial
+    have wh : ContDiffAt ℝ 2 w (liftPhysical x) := hW.spatial
     refine ⟨PhysicalData.poloidalFrom w,local_poloidal_reconstruction wh,?_⟩
-    have H := d.poloidal_vacuum_first_jets htr hr.positive hW.point.joint he
+    have H := d.poloidal_vacuum_first_jets htr hr.positive hW.joint he
     have lift := physicalLiftLinear.continuous.congr physicalLiftLinear_apply
     filter_upwards [((space.continuous.comp lift).tendsto x).eventually H] with y hy hyD
     obtain ⟨eq,jet⟩ := hy (subset_closure (physical_meridian_vacuum d y (meridional_point_in_vacuum d geo hyD)))
@@ -83,7 +83,12 @@ theorem PhysicalData.vacuum_poloidal_representative_of_energy_regularity (d : Ph
     change fderiv ℝ w (liftPhysical y) = fderiv ℝ (d.w t) (liftPhysical y) at jet
     simp only [PhysicalData.poloidalField,PhysicalData.poloidalFrom,spatialPartial,eq,jet]
   · have h := hr.vacuum _ hc
-    exact ⟨d.poloidalField t,local_poloidal_reconstruction h.point.spatial,Eventually.of_forall (fun _ _ => rfl)⟩
+    exact ⟨d.poloidalField t,local_poloidal_reconstruction h.spatial,Eventually.of_forall (fun _ _ => rfl)⟩
+
+theorem PhysicalData.vacuum_poloidal_representative_of_energy_regularity (d : PhysicalData) (geo : Geometry d.conductor)
+    (htr : d.TransmissionRegularity) {t : ℝ} (hr : d.PoloidalEnergyRegularity t) {x : E 3} (hx : x ∉ d.conductor) :
+    ∃ u : E 3 → E 3, ContDiffAt ℝ 1 u x ∧ ∀ᶠ y in 𝓝 x, y ∉ closure d.conductor → u y = d.poloidalField t y :=
+  d.vacuum_poloidal_representative_of_parabolic_regularity geo htr hr.parabolic hx
 
 /-- The local current regularity supplies the one-sided energy regularity. -/
 theorem PhysicalData.vacuum_poloidal_representative (d : PhysicalData) (geo : Geometry d.conductor)
@@ -146,10 +151,10 @@ theorem PhysicalCavityParametrization.vacuum_toroidal_representative {d : Physic
 
 /-- Scalar transmission and the actual vacuum cavity values give the
 matching one-sided magnetic fields needed by global Faraday testing. -/
-theorem PhysicalCavitySections.matched_magnetic_field_of_energy_regularity {d : PhysicalData} {geo : Geometry d.conductor}
+theorem PhysicalCavitySections.matched_magnetic_field_of_parabolic_regularity {d : PhysicalData} {geo : Geometry d.conductor}
     {c : CavityFamily} (P : PhysicalCavitySections geo c) (vac : c.VacuumToroidalValues d)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity)
-    {t : ℝ} (hr : d.PoloidalEnergyRegularity t) (reg : d.ToroidalPowerRegularity) :
+    {t : ℝ} (hr : d.PoloidalParabolicRegularity t) (reg : d.ToroidalPowerRegularity) :
     MatchedC1 d.conductor (d.magneticField t) := by
   apply matched_field_from_open_sides geo (d.matched_field_continuous htr hr.positive.le)
   · intro x hx
@@ -162,9 +167,16 @@ theorem PhysicalCavitySections.matched_magnetic_field_of_energy_regularity {d : 
         (rotation_generator_smooth.of_le (by simp)).contDiffAt
     exact ⟨d.interiorMagneticField t,pol.add tor,Eventually.of_forall (fun _ hy => (d.interior_field_and_current geo hm hr.positive.le).1 hy)⟩
   · intro x hx
-    obtain ⟨u,hu,he⟩ := d.vacuum_poloidal_representative_of_energy_regularity geo htr hr hx
+    obtain ⟨u,hu,he⟩ := d.vacuum_poloidal_representative_of_parabolic_regularity geo htr hr hx
     obtain ⟨v,hv,hv'⟩ := P.vacuum_toroidal_representative vac hr.positive.le hx
     exact ⟨fun y => u y+v y,hu.add hv,he.and hv' |>.mono (fun _ ⟨a,b⟩ hy => congrArg₂ (·+·) (a hy) (b hy))⟩
+
+theorem PhysicalCavitySections.matched_magnetic_field_of_energy_regularity {d : PhysicalData} {geo : Geometry d.conductor}
+    {c : CavityFamily} (P : PhysicalCavitySections geo c) (vac : c.VacuumToroidalValues d)
+    (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity)
+    {t : ℝ} (hr : d.PoloidalEnergyRegularity t) (reg : d.ToroidalPowerRegularity) :
+    MatchedC1 d.conductor (d.magneticField t) :=
+  P.matched_magnetic_field_of_parabolic_regularity vac hm htr hr.parabolic reg
 
 /-- The physical boundary parametrization supplies these section data. -/
 theorem PhysicalCavityParametrization.matched_magnetic_field_of_energy_regularity {d : PhysicalData} {geo : Geometry d.conductor}

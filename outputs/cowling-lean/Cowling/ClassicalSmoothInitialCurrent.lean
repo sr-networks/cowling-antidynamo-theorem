@@ -9,21 +9,6 @@ open scoped Topology ContDiff Classical
 namespace Cowling
 open Weak
 
-/-- Local continuity from the right at time zero and continuity on positive
-slabs give continuity on a closed initial slab, also on the boundary of the spatial set. -/
-theorem continuousOn_closed_initial_slab {X F : Type*} [TopologicalSpace X] [TopologicalSpace F]
-    {S : Set X} {f : ℝ × X → F} {T : ℝ}
-    (init : ∀ x ∈ S, ContinuousWithinAt f (Ici (0:ℝ) ×ˢ S) (0,x))
-    (pos : ∀ a > (0:ℝ), ∀ b : ℝ, ContinuousOn f (Icc a b ×ˢ S)) :
-    ContinuousOn f (Icc 0 T ×ˢ S) := by
-  intro ⟨t,x⟩ ht
-  rcases eq_or_lt_of_le ht.1.1 with rfl|hp
-  · exact (init x ht.2).mono (prod_mono (fun _ h => h.1) Subset.rfl)
-  have interval : Icc (t/2) (t+1) ×ˢ (univ : Set X) ∈ 𝓝 (t,x) :=
-    prod_mem_nhds (Icc_mem_nhds (by linarith) (by linarith)) univ_mem
-  apply ((pos _ (half_pos hp) (t+1)) (t,x) ⟨⟨by linarith,by linarith⟩,ht.2⟩).mono_of_mem_nhdsWithin
-  filter_upwards [mem_nhdsWithin_of_mem_nhds interval,self_mem_nhdsWithin] with p h₁ h₂ using ⟨h₁.1,h₂.2⟩
-
 /-- The physical exterior estimates uniformly bound the reconstructed field in the far vacuum. -/
 theorem poloidal_reconstruction_exterior_bound {f : E 5 → ℝ} {x : E 3} {K : ℝ} (hK : 0 ≤ K)
     (h : |f (liftPhysical x)| ≤ K/(1+‖x‖)^3 ∧ ‖gradient f (liftPhysical x)‖ ≤ K/(1+‖x‖)^4) :

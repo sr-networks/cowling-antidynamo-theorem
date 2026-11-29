@@ -20,6 +20,37 @@ structure PhysicalData.PoloidalEnergyRegularity (d : PhysicalData) (t : ℝ) : P
   exterior : ∀ y : ↥(frontier d.conductor5), ∃ W : ℝ × E 5 → ℝ, SpatialTimeTwoAt W (t,(y:E 5)) ∧
     ∀ᶠ p in 𝓝 (t,(y:E 5)), p.2 ∈ (closure d.conductor5)ᶜ → W p = d.w p.1 p.2
 
+
+/-- This is the regularity of a classical parabolic scalar on one side of a
+wall. It has two spatial derivatives and continuous first space-time derivatives. -/
+structure ParabolicScalarAt {n : ℕ} (W : ℝ × E n → ℝ) (p : ℝ × E n) : Prop where
+  joint : ContDiffAt ℝ 1 W p
+  spatial : ContDiffAt ℝ 2 (fun y => W (p.1,y)) p.2
+
+/-- The conductor Laplacian is continuous in space and time, as it is for a
+classical parabolic solution with continuous second spatial derivatives. The
+vacuum representative on each wall supplies its one-sided spatial derivatives. -/
+structure PhysicalData.PoloidalParabolicRegularity (d : PhysicalData) (t : ℝ) : Prop where
+  positive : 0 < t
+  interior : ∀ y ∈ closure d.conductor5, ParabolicScalarAt (fun p : ℝ × E 5 => d.wInterior p.1 p.2) (t,y)
+  laplacian : ∀ y ∈ closure d.conductor5, ContinuousAt (fun p : ℝ × E 5 => laplacian (d.wInterior p.1) p.2) (t,y)
+  vacuum : ∀ y ∈ (closure d.conductor5)ᶜ, ParabolicScalarAt (fun p : ℝ × E 5 => d.w p.1 p.2) (t,y)
+  exterior : ∀ y : ↥(frontier d.conductor5), ∃ W : ℝ × E 5 → ℝ, ParabolicScalarAt W (t,(y:E 5)) ∧
+    ∀ᶠ p in 𝓝 (t,(y:E 5)), p.2 ∈ (closure d.conductor5)ᶜ → W p = d.w p.1 p.2
+
+theorem PhysicalData.PoloidalParabolicRegularity.spatial {d : PhysicalData} {t : ℝ} (h : d.PoloidalParabolicRegularity t)
+    (x : E 5) (hx : x ∈ closure d.conductor5) : ContDiffAt ℝ 2 (d.wInterior t) x :=
+  (h.interior x hx).spatial
+
+theorem PhysicalData.PoloidalEnergyRegularity.parabolic {d : PhysicalData} {t : ℝ} (h : d.PoloidalEnergyRegularity t) :
+    d.PoloidalParabolicRegularity t := by
+  refine ⟨h.positive,fun x hx => ⟨(h.interior x hx).point.joint,(h.interior x hx).point.spatial⟩,
+    fun x hx => (h.interior x hx).laplacian_continuous,
+    fun x hx => ⟨(h.vacuum x hx).point.joint,(h.vacuum x hx).point.spatial⟩,?_⟩
+  intro y
+  obtain ⟨W,hW,eq⟩ := h.exterior y
+  exact ⟨W,⟨hW.point.joint,hW.point.spatial⟩,eq⟩
+
 theorem PhysicalData.CurrentSliceRegularity.energy {d : PhysicalData} {t : ℝ} (hr : d.CurrentSliceRegularity t) :
     d.PoloidalEnergyRegularity t := by
   obtain ⟨a,b,ha,hb,H⟩ := hr.joint
