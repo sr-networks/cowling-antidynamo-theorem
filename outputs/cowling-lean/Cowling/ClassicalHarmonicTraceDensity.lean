@@ -58,6 +58,36 @@ theorem ConductorWallArea.trace_from_bulk_convergence {G : Set (E 5)} {hw : Smoo
   intro n
   simpa only [Real.norm_eq_abs,sq_abs,one_mul] using trace (reg n) zero_lt_one
 
+/-- One sequence of smooth harmonic fields approximates the boundary data,
+the local vacuum potential, and its whole-space gradient at the same time. -/
+theorem VacuumCoreExhaustion.Extension.boundary_approximation {G T : Set (E 5)} {hw : SmoothBoundary G}
+    {X : VacuumCoreExhaustion G} {f v L} (h : X.Extension f v L) (A : ConductorWallArea G hw)
+    (ho : IsOpen G) (hb : Bornology.IsBounded G) (mT : MeasurableSet T) (bT : Bornology.IsBounded T) :
+    ∃ b : ℕ → E 5 → ℝ, (∀ n, ContDiff ℝ ∞ (b n) ∧ VacuumHarmonicExtension (closure G)ᶜ (b n) (b n)) ∧
+      Tendsto (fun n => eLpNorm (fun x => b n x-f x) 2 (A.measure : Measure (E 5))) atTop (𝓝 0) ∧
+      Tendsto (fun n => eLpNorm (fun x => b n x-v x) 2 (volume.restrict T)) atTop (𝓝 0) ∧
+      Tendsto (fun n => eLpNorm (fun x => gradient (b n) x-L x) 2 volume) atTop (𝓝 0) := by
+  obtain ⟨b,reg,lim,der⟩ := h.smooth_approximation ho hb (ho.measurableSet.union mT) (hb.union bT)
+  have restrict {F : Type} [NormedAddCommGroup F] {m ν : Measure (E 5)} {a : ℕ → E 5 → F}
+      (le : ν ≤ m) (con : Tendsto (fun n => eLpNorm (a n) 2 m) atTop (𝓝 0)) :
+      Tendsto (fun n => eLpNorm (a n) 2 ν) atTop (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le (tendsto_const_nhds (x := (0:ℝ≥0∞))) con
+      (fun _ => bot_le) (fun _ => eLpNorm_mono_measure _ le)
+  have vG := restrict (Measure.restrict_mono (subset_union_left (s := G) (t := T)) le_rfl) lim
+  have jG := restrict (Measure.restrict_le_self (s := G)) der
+  have eq := h.matches ho
+  refine ⟨b,reg,A.trace_from_bulk_convergence ho hb (fun n => ((reg n).1.of_le (by simp)).sub f.contDiff) ?_ ?_,
+    restrict (Measure.restrict_mono subset_union_right le_rfl) lim,der⟩
+  · exact vG.congr (fun n => eLpNorm_congr_ae (eq.1.mono (fun x e => congrArg (b n x-·) e)))
+  · apply jG.congr
+    intro n
+    apply eLpNorm_congr_ae
+    filter_upwards [eq.2] with x ex
+    rw [ex]
+    apply (InnerProductSpace.toDual ℝ (E 5)).injective
+    rw [map_sub,cartesian_gradient_dual,cartesian_gradient_dual,cartesian_gradient_dual,
+      fderiv_fun_sub ((reg n).1.differentiable (by simp) x) (f.contDiff.differentiable (by decide) x)]
+
 /-- Smooth ambient functions with classical exterior harmonic profiles
 have dense traces on every wall of a bounded smooth conductor. The
 approximants solve the actual vacuum equation on all its components. -/
@@ -68,26 +98,9 @@ theorem ConductorWallArea.harmonic_trace_density {G : Set (E 5)} {hw : SmoothBou
   obtain ⟨f,U,hoU,sub,agree⟩ := vacuum_compact_datum hb hF
   obtain ⟨X⟩ := vacuum_core_exhaustion_exists ho
   obtain ⟨v,L,h⟩ := X.extension_exists f
-  obtain ⟨b,profiles,lim,der⟩ := h.smooth_approximation ho hb ho.measurableSet hb
-  have matched := h.matches ho
-  have data (x) (hx : x ∈ G) : f =ᶠ[𝓝 x] F := by
-    filter_upwards [hoU.mem_nhds (sub (subset_closure hx))] with y hy using agree hy
-  have eq₀ : (v : E 5 → ℝ) =ᵐ[volume.restrict G] F := matched.1.trans ((ae_restrict_mem ho.measurableSet).mono (fun x hx => (data x hx).eq_of_nhds))
-  have eq₁ : (L : E 5 → E 5) =ᵐ[volume.restrict G] gradient F := matched.2.trans ((ae_restrict_mem ho.measurableSet).mono (fun x hx =>
-    (InnerProductSpace.toDual ℝ (E 5)).injective (by rw [cartesian_gradient_dual,cartesian_gradient_dual,(data x hx).fderiv_eq])))
-  have regular (n : ℕ) : ContDiff ℝ 1 (fun x => b n x-F x) := ((profiles n).1.of_le (by simp)).sub hF
-  refine ⟨b,profiles,A.trace_from_bulk_convergence ho hb regular ?_ ?_⟩
-  · exact lim.congr (fun n => eLpNorm_congr_ae (eq₀.mono (fun x e => congrArg (b n x-·) e)))
-  · have restrict : Tendsto (fun n => eLpNorm (fun x => gradient (b n) x-L x) 2 (volume.restrict G)) atTop (𝓝 0) :=
-      tendsto_of_tendsto_of_tendsto_of_le_of_le (tendsto_const_nhds (x := (0:ℝ≥0∞))) der (fun _ => bot_le)
-        (fun _ => eLpNorm_mono_measure _ Measure.restrict_le_self)
-    apply restrict.congr
-    intro n
-    apply eLpNorm_congr_ae
-    filter_upwards [eq₁] with x ex
-    rw [ex]
-    apply (InnerProductSpace.toDual ℝ (E 5)).injective
-    rw [map_sub,cartesian_gradient_dual,cartesian_gradient_dual,cartesian_gradient_dual,
-      fderiv_fun_sub ((profiles n).1.differentiable (by simp) x) (hF.differentiable (by decide) x)]
+  obtain ⟨b,profiles,face,_,_⟩ := h.boundary_approximation A ho hb ho.measurableSet hb
+  refine ⟨b,profiles,face.congr (fun n => eLpNorm_congr_ae (A.carried.mono ?_))⟩
+  intro x hx
+  exact congrArg (b n x-·) (agree (sub (frontier_subset_closure hx)))
 
 end Cowling

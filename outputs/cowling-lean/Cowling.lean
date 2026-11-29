@@ -76,6 +76,8 @@ public import Cowling.WeakEnergyTheorem
 public import Cowling.ClassicalMoser
 public import Cowling.ClassicalInterfaceCurrentDecay
 public import Cowling.ClassicalPointwiseTheorem
+public import Cowling.ClassicalVariationalWallWork
+public import Cowling.ClassicalVariationalCurrentNorms
 public import Cowling.ClassicalDiffusivityFlux
 public import Cowling.ClassicalVacuumFluxSign
 public import Cowling.ClassicalWallPowerTrace

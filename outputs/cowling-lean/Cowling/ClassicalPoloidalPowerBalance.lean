@@ -13,21 +13,19 @@ open Weak
 signed power balance for the physical poloidal current. All interface terms enter
 through its actual normal flux. The spatial fourth derivatives are local on this
 time slice and carry no uniform bound. -/
-theorem PhysicalData.poloidal_nonlinear_current_balance (d : PhysicalData) (geo : Geometry d.conductor)
+theorem PhysicalData.poloidal_current_balance_with_density (d : PhysicalData) (geo : Geometry d.conductor)
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary) {t : ℝ} (ht : 0 < t)
     (he : d.PoloidalEquation) {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (hw : ∀ x ∈ closure d.conductor5, ContDiffAt ℝ 4 (d.wInterior t) x)
     (hjoint : ∀ x ∈ d.conductor5, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.wInterior m.1 m.2) (t,x))
-    (H : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*laplacian (d.wInterior t) x))
+    (Hn : E 5 → ℝ)
     {Φ : ℝ → ℝ} (hΦ : ContDiff ℝ 2 Φ) :
-    let hG := d.lifted_conductor_open_bounded geo
     let z := laplacian (d.wInterior t)
     let η := d.eta t
     let V := d.liftedVelocity t
     let F := poloidalLaplacianForcing V (d.a t) (d.wInterior t)
     let b (x : E 5) := F x+inner ℝ (gradient η x-V x) (gradient z x)+(laplacian η x-2*d.a t x)*z x
     let n := A.normal
-    let Hn := H.normalDerivative A hG.1 hG.2
     let c (x : E 5) := fderiv ℝ η x (n x)-inner ℝ (n x) (V x)
     let g (x : E 5) := η x*fderiv ℝ z x (n x)+c x*z x-Hn x
     let rate (x : E 5) := deriv (fun s => laplacian (d.wInterior s) x) t
@@ -36,7 +34,8 @@ theorem PhysicalData.poloidal_nonlinear_current_balance (d : PhysicalData) (geo 
     let S (x : E 5) := deriv Φ (z x)*(Hn x+g x-c x*z x)
     IntegrableOn L d.conductor5 ∧ IntegrableOn P d.conductor5 ∧ Integrable S (A.measure : Measure (E 5)) ∧
       (∫ x in d.conductor5, L x) = (∫ x in d.conductor5, P x)+(∫ x, S x ∂(A.measure : Measure (E 5))) := by
-  intro hG z η V F b n Hn c g rate L P S
+  intro z η V F b n c g rate L P S
+  have hG := d.lifted_conductor_open_bounded geo
   let G := d.conductor5
   have hη : ContDiff ℝ 2 η := (hc.eta_c2 t ht.le).1
   have ha := (hc.a_c2 t ht.le).1
@@ -76,5 +75,32 @@ theorem PhysicalData.poloidal_nonlinear_current_balance (d : PhysicalData) (geo 
   calc (∫ x in G, L x) = ∫ x in G, P x+dens x := integral_congr_ae heq
        _ = (∫ x in G, P x)+(∫ x in G, dens x) := integral_add hi hdi
        _ = _ := congrArg ((∫ x in G, P x)+·) (green.trans (integral_congr_ae hface'.symm))
+
+/-- The classical normal derivative is one choice of density in the signed balance. -/
+theorem PhysicalData.poloidal_nonlinear_current_balance (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary) {t : ℝ} (ht : 0 < t)
+    (he : d.PoloidalEquation) {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
+    (hw : ∀ x ∈ closure d.conductor5, ContDiffAt ℝ 4 (d.wInterior t) x)
+    (hjoint : ∀ x ∈ d.conductor5, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.wInterior m.1 m.2) (t,x))
+    (H : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*laplacian (d.wInterior t) x))
+    {Φ : ℝ → ℝ} (hΦ : ContDiff ℝ 2 Φ) :
+    let hG := d.lifted_conductor_open_bounded geo
+    let z := laplacian (d.wInterior t)
+    let η := d.eta t
+    let V := d.liftedVelocity t
+    let F := poloidalLaplacianForcing V (d.a t) (d.wInterior t)
+    let b (x : E 5) := F x+inner ℝ (gradient η x-V x) (gradient z x)+(laplacian η x-2*d.a t x)*z x
+    let n := A.normal
+    let Hn := H.normalDerivative A hG.1 hG.2
+    let c (x : E 5) := fderiv ℝ η x (n x)-inner ℝ (n x) (V x)
+    let g (x : E 5) := η x*fderiv ℝ z x (n x)+c x*z x-Hn x
+    let rate (x : E 5) := deriv (fun s => laplacian (d.wInterior s) x) t
+    let L (x : E 5) := deriv Φ (z x)*rate x+η x*deriv (deriv Φ) (z x)*‖gradient z x‖^2
+    let P (x : E 5) := deriv Φ (z x)*b x
+    let S (x : E 5) := deriv Φ (z x)*(Hn x+g x-c x*z x)
+    IntegrableOn L d.conductor5 ∧ IntegrableOn P d.conductor5 ∧ Integrable S (A.measure : Measure (E 5)) ∧
+      (∫ x in d.conductor5, L x) = (∫ x in d.conductor5, P x)+(∫ x, S x ∂(A.measure : Measure (E 5))) := by
+  exact d.poloidal_current_balance_with_density geo A ht he hc hw hjoint
+    (H.normalDerivative A (d.lifted_conductor_open_bounded geo).1 (d.lifted_conductor_open_bounded geo).2) hΦ
 
 end Cowling

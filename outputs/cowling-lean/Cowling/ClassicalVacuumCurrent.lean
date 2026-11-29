@@ -16,6 +16,51 @@ boundary value. Its one-sided normal derivative supplies the boundary forcing. -
 def PhysicalData.vacuumCurrentCorrection (d : PhysicalData) (t : ℝ) (H : E 5 → ℝ) (x : E 5) : ℝ :=
   deriv (fun s => d.w s x) t + poloidalTransport (d.liftedVelocity t) (d.a t) (d.w t) x - H x
 
+/-- The time derivative and exterior transport have the weighted current as
+their common wall value. Their normal derivative includes the physical drift
+term on each interface. -/
+theorem PhysicalData.poloidal_total_wall_trace (d : PhysicalData) (geo : Geometry d.conductor)
+    (hm : d.InteriorExtensionsAgree) (htx : d.TransmissionRegularity) (hp : d.PoloidalEquation) (hh : d.VacuumHarmonicity)
+    {t : ℝ} (ht : 0 < t) (y : ↥(frontier d.conductor5)) {W : ℝ × E 5 → ℝ}
+    (hi : ContDiffAt ℝ 3 (fun p : ℝ × E 5 => d.wInterior p.1 p.2) (t,(y:E 5)))
+    (he : ContDiffAt ℝ 3 W (t,(y:E 5)))
+    (hW : ∀ᶠ p in 𝓝 (t,(y:E 5)), p.2 ∈ (closure d.conductor5)ᶜ → W p = d.w p.1 p.2)
+    (hη : ContDiffAt ℝ 1 (d.eta t) y) (ha : ContDiffAt ℝ 1 (d.a t) y) (hV : ContDiffAt ℝ 1 (d.liftedVelocity t) y) :
+    let N := smoothWallNormal geo.liftedBoundary y
+    let z := laplacian (d.wInterior t)
+    let U (x : E 5) := deriv (fun s => d.w s x) t+poloidalTransport (d.liftedVelocity t) (d.a t) (d.w t) x
+    U y = d.eta t y*z y ∧ HasVacuumNormalTrace U y N
+      (d.eta t y*fderiv ℝ z y N + (fderiv ℝ (d.eta t) y N-inner ℝ N (d.liftedVelocity t y))*z y) := by
+  intro N z U
+  obtain ⟨ho,hb⟩ := d.lifted_conductor_open_bounded geo
+  let L (x : E 5) := deriv (fun s => W (s,x)) t+poloidalTransport (d.liftedVelocity t) (d.a t) (fun u => W (t,u)) x
+  let F (x : E 5) := deriv (fun s => d.w s x) t+poloidalTransport (d.liftedVelocity t) (d.a t) (d.w t) x
+  have hyΓ : (y:E 5) ∈ frontier (closure d.conductor5)ᶜ := (smooth_vacuum_frontier ho geo.liftedBoundary).symm ▸ y.property
+  have space : ContDiffAt ℝ 3 (fun x : E 5 => (t,x)) y := contDiffAt_const.prodMk contDiffAt_id
+  have hs := d.poloidal_vacuum_first_jets htx ht (he.of_le (by decide)) hW
+  have side : L =ᶠ[𝓝[closure (closure d.conductor5)ᶜ] (y:E 5)] F := by
+    filter_upwards [(space.continuousAt.tendsto.eventually (eventually_eventually_nhds.mpr hs)).filter_mono nhdsWithin_le_nhds,
+      self_mem_nhdsWithin] with x hx hxc
+    have time : ContinuousAt (fun s : ℝ => (s,x)) t := continuousAt_id.prodMk continuousAt_const
+    have hg := (mem_of_mem_nhds hx) hxc
+    have htime : (fun s => W (s,x)) =ᶠ[𝓝 t] fun s => d.w s x := (time.tendsto.eventually hx).mono (fun s hs => (hs hxc).1)
+    change deriv (fun s => W (s,x)) t + (fderiv ℝ (fun u => W (t,u)) x _ + 2*_ *W (t,x)) =
+      deriv (fun s => d.w s x) t + (fderiv ℝ (d.w t) x _ + 2*_ *d.w t x)
+    rw [htime.deriv_eq,hg.1,hg.2]
+  have hw : ContDiffAt ℝ 2 (fun u => W (t,u)) (y:E 5) := (he.comp (y:E 5) space).of_le (by decide)
+  have hL : ContDiffAt ℝ 1 L y := (poloidal_mixed_time_space (he.of_le (by decide))).1.add (poloidal_transport_regularity hV ha hw)
+  have j := d.poloidal_current_wall_jump geo hm htx hp hh ht y hi he hW hη ha hV
+  have hN := vacuum_normal_trace_of_side ho geo.liftedBoundary y hL.differentiableAt_one side
+  refine ⟨(side.self_of_nhdsWithin (frontier_subset_closure hyΓ)).symm.trans j.1.symm,?_⟩
+  have hdiff : DifferentiableAt ℝ z (y:E 5) :=
+    (cartesian_laplacian_c1_at (hi.comp (y:E 5) space)).differentiableAt_one
+  have hdiffusion : fderiv ℝ (fun x => d.eta t x*z x) y N-fderiv ℝ L y N = inner ℝ N (d.liftedVelocity t y)*z y := j.2
+  rw [fderiv_fun_mul hη.differentiableAt_one hdiff] at hdiffusion
+  simp only [add_apply,smul_apply,smul_eq_mul] at hdiffusion
+  apply hN.congr_deriv
+  change fderiv ℝ L y N = _
+  linarith only [hdiffusion]
+
 /-- The exterior correction vanishes on the physical wall. Its derivative
 into the vacuum is precisely the normal diffusion of the current plus the
 diffusivity and velocity term, minus the harmonic-extension flux. -/
@@ -36,34 +81,10 @@ theorem PhysicalData.poloidal_current_wall_flux (d : PhysicalData) (geo : Geomet
         (d.eta t y*fderiv ℝ z y N + (fderiv ℝ (d.eta t) y N-inner ℝ N (d.liftedVelocity t y))*z y-Q y) := by
   intro N z Q
   obtain ⟨ho,hb⟩ := d.lifted_conductor_open_bounded geo
-  let L (x : E 5) := deriv (fun s => W (s,x)) t+poloidalTransport (d.liftedVelocity t) (d.a t) (fun u => W (t,u)) x
-  let F (x : E 5) := deriv (fun s => d.w s x) t+poloidalTransport (d.liftedVelocity t) (d.a t) (d.w t) x
-  have hyΓ : (y:E 5) ∈ frontier (closure d.conductor5)ᶜ := (smooth_vacuum_frontier ho geo.liftedBoundary).symm ▸ y.property
-  have space : ContDiffAt ℝ 3 (fun x : E 5 => (t,x)) y := contDiffAt_const.prodMk contDiffAt_id
-  have hs := d.poloidal_vacuum_first_jets htx ht (he.of_le (by decide)) hW
-  have side : L =ᶠ[𝓝[closure (closure d.conductor5)ᶜ] (y:E 5)] F := by
-    filter_upwards [(space.continuousAt.tendsto.eventually (eventually_eventually_nhds.mpr hs)).filter_mono nhdsWithin_le_nhds,
-      self_mem_nhdsWithin] with x hx hxc
-    have time : ContinuousAt (fun s : ℝ => (s,x)) t := continuousAt_id.prodMk continuousAt_const
-    have hg := (mem_of_mem_nhds hx) hxc
-    have htime : (fun s => W (s,x)) =ᶠ[𝓝 t] fun s => d.w s x := (time.tendsto.eventually hx).mono (fun s hs => (hs hxc).1)
-    change deriv (fun s => W (s,x)) t + (fderiv ℝ (fun u => W (t,u)) x _ + 2*_ *W (t,x)) =
-      deriv (fun s => d.w s x) t + (fderiv ℝ (d.w t) x _ + 2*_ *d.w t x)
-    rw [htime.deriv_eq,hg.1,hg.2]
-  have hw : ContDiffAt ℝ 2 (fun u => W (t,u)) (y:E 5) := (he.comp (y:E 5) space).of_le (by decide)
-  have hL : ContDiffAt ℝ 1 L y := (poloidal_mixed_time_space (he.of_le (by decide))).1.add (poloidal_transport_regularity hV ha hw)
-  have j := d.poloidal_current_wall_jump geo hm htx hp hh ht y hi he hW hη ha hV
-  have hN := vacuum_normal_trace_of_side ho geo.liftedBoundary y hL.differentiableAt_one side
-  have hbdy := H.harmonic.boundary y hyΓ
-  refine ⟨sub_eq_zero.mpr ((side.self_of_nhdsWithin (frontier_subset_closure hyΓ)).symm.trans (j.1.symm.trans hbdy.symm)),?_⟩
-  have hdiff : DifferentiableAt ℝ z (y:E 5) :=
-    (cartesian_laplacian_c1_at (hi.comp (y:E 5) space)).differentiableAt_one
-  have hdiffusion : fderiv ℝ (fun x => d.eta t x*z x) y N-fderiv ℝ L y N = inner ℝ N (d.liftedVelocity t y)*z y := j.2
-  rw [fderiv_fun_mul hη.differentiableAt_one hdiff] at hdiffusion
-  simp only [add_apply,smul_apply,smul_eq_mul] at hdiffusion
-  apply (hN.sub ((H.normalDerivative_spec A ho hb).2 y)).congr_deriv
-  change fderiv ℝ L y N-Q y = _
-  linarith only [hdiffusion]
+  have hj := d.poloidal_total_wall_trace geo hm htx hp hh ht y hi he hW hη ha hV
+  have hΓ : (y:E 5) ∈ frontier (closure d.conductor5)ᶜ := (smooth_vacuum_frontier ho geo.liftedBoundary).symm ▸ y.property
+  exact ⟨sub_eq_zero.mpr (hj.1.trans (H.harmonic.boundary y hΓ).symm),
+    hj.2.sub ((H.normalDerivative_spec A ho hb).2 y)⟩
 
 /-- In an open harmonic region the Laplacian of transport contains exactly
 the volume forcing built from spatial derivatives of the coefficients. -/
