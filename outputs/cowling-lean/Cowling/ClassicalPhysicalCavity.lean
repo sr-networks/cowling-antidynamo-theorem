@@ -52,8 +52,8 @@ theorem physical_cavity_wall_regular (d : PhysicalData) (t : ℝ) (p : E 2)
 
 /-- One-sided smooth profile extensions defined near a compact wall can be
 cut off to give a single global lift with the same wall values. -/
-theorem cavity_wall_lift {S : Set (E 2)} (hS : IsCompact S) {v : E 2 → E 2}
-    (h : ∀ x ∈ S, ContDiffAt ℝ 1 v x) : ∃ w : E 2 → E 2, ContDiff ℝ 1 w ∧ EqOn w v S := by
+theorem cavity_compact_wall_lift {S : Set (E 2)} (hS : IsCompact S) {v : E 2 → E 2}
+    (h : ∀ x ∈ S, ContDiffAt ℝ 1 v x) : ∃ w : E 2 → E 2, ContDiff ℝ 1 w ∧ HasCompactSupport w ∧ EqOn w v S := by
   let U := interior {x | ContDiffAt ℝ 1 v x}
   have hSU : S ⊆ U := fun x hx => mem_interior_iff_mem_nhds.mpr ((h x hx).eventually (by decide))
   obtain ⟨r,hr,hsub⟩ := hS.exists_cthickening_subset_open isOpen_interior hSU
@@ -62,7 +62,10 @@ theorem cavity_wall_lift {S : Set (E 2)} (hS : IsCompact S) {v : E 2 → E 2}
   have hts : tsupport β ⊆ U := by
     rw [tsupport,hsupp]
     exact (closure_thickening_subset_cthickening r S).trans hsub
-  refine ⟨fun x => β x • v x,contDiff_iff_contDiffAt.mpr ?_,fun x hx => by dsimp only; rw [(hone x).mp hx,one_smul]⟩
+  have hβc : HasCompactSupport β := hS.cthickening.of_isClosed_subset (isClosed_tsupport β) (by
+    rw [tsupport,hsupp]
+    exact closure_thickening_subset_cthickening r S)
+  refine ⟨fun x => β x • v x,contDiff_iff_contDiffAt.mpr ?_,hβc.smul_right,fun x hx => by dsimp only; rw [(hone x).mp hx,one_smul]⟩
   intro x
   by_cases hx : x ∈ tsupport β
   · exact hβ.contDiffAt.smul (show ContDiffAt ℝ 1 v x from interior_subset (hts hx))
@@ -70,6 +73,12 @@ theorem cavity_wall_lift {S : Set (E 2)} (hS : IsCompact S) {v : E 2 → E 2}
     filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hx] with y hy
     change β y = 0 at hy
     simp [hy]
+
+/-- The compact extension agrees with the given profile on the entire closed wall. -/
+theorem cavity_wall_lift {S : Set (E 2)} (hS : IsCompact S) {v : E 2 → E 2}
+    (h : ∀ x ∈ S, ContDiffAt ℝ 1 v x) : ∃ w : E 2 → E 2, ContDiff ℝ 1 w ∧ EqOn w v S := by
+  obtain ⟨w,hw,_,hm⟩ := cavity_compact_wall_lift hS h
+  exact ⟨w,hw,hm⟩
 
 /-- At each positive time the cavity circulation law and classical conductor
 profiles construct a square-integrable meridional vacuum electric field in an

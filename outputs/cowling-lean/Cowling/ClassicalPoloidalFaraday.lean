@@ -186,12 +186,13 @@ theorem continuous_poloidal_reconstruction {u : E 5 → ℝ} (hu : ContDiff ℝ 
 itself. The electric field is constructed everywhere from the time derivative
 of the flux. Ordinary joint regularity is needed off the wall, and the matched
 spatial first derivative and far-field estimates give energy-space fields. -/
-theorem poloidal_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) {t : ℝ}
+theorem poloidal_global_faraday_fields (d : PhysicalData) (geo : Geometry d.conductor) {t : ℝ}
     (hjoint : ∀ x ∉ frontier d.conductor, ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
     (hw : ContDiff ℝ 1 (fun y => deriv (fun s => d.w s y) t))
     {K R : ℝ} (hK : 0 ≤ K) (hfar : ∀ x : E 3, R < ‖x‖ →
       |deriv (fun s => d.w s (liftPhysical x)) t| ≤ K/(1+‖x‖)^3 ∧
       ‖gradient (fun y => deriv (fun s => d.w s y) t) (liftPhysical x)‖ ≤ K/(1+‖x‖)^4) :
+    MemLp (d.poloidalElectric t) 2 volume ∧ MemLp (fun x => deriv (fun s => d.poloidalField s x) t) 2 volume ∧
     HasGlobalCurl (realizedField (d.poloidalElectric t))
       (realizedField (fun x => deriv (fun s => d.poloidalField s x) t)) := by
   let w := fun y => deriv (fun s => d.w s y) t
@@ -215,6 +216,7 @@ theorem poloidal_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) 
     hwall.mono (fun x hx => (hcurl x).symm.trans (poloidal_component_faraday d (hjoint x hx)).deriv.symm)
   have hm : MatchedC1 d.conductor P := fun x => ⟨univ,isOpen_univ,mem_univ x,P,P,
     hP.contDiffOn,hP.contDiffOn,fun _ _ => rfl,fun _ _ => rfl⟩
+  refine ⟨hPLp,(memLp_congr_ae he).mp hDLp,?_⟩
   intro v
   calc
     _ = ∫ x, inner ℝ (P x) (curl3 v x) := integral_congr_ae ((realizedField_rep hPLp).mono
@@ -224,5 +226,16 @@ theorem poloidal_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) 
       apply integral_congr_ae
       filter_upwards [he,realizedField_rep ((memLp_congr_ae he).mp hDLp)] with x h₁ h₂
       rw [hcurl,h₁,h₂]
+
+/-- The reconstructed azimuthal electric field has the weak curl prescribed by poloidal evolution. -/
+theorem poloidal_global_faraday (d : PhysicalData) (geo : Geometry d.conductor) {t : ℝ}
+    (hjoint : ∀ x ∉ frontier d.conductor, ContDiffAt ℝ 2 (fun p : ℝ × E 5 => d.w p.1 p.2) (t,liftPhysical x))
+    (hw : ContDiff ℝ 1 (fun y => deriv (fun s => d.w s y) t))
+    {K R : ℝ} (hK : 0 ≤ K) (hfar : ∀ x : E 3, R < ‖x‖ →
+      |deriv (fun s => d.w s (liftPhysical x)) t| ≤ K/(1+‖x‖)^3 ∧
+      ‖gradient (fun y => deriv (fun s => d.w s y) t) (liftPhysical x)‖ ≤ K/(1+‖x‖)^4) :
+    HasGlobalCurl (realizedField (d.poloidalElectric t))
+      (realizedField (fun x => deriv (fun s => d.poloidalField s x) t)) :=
+  (poloidal_global_faraday_fields d geo hjoint hw hK hfar).2.2
 
 end Cowling
