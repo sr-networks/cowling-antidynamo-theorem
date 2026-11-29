@@ -37,9 +37,8 @@ theorem ConductorWallArea.local_quadratic_trace {n : ℕ} {G : Set (E n)} {wall 
 /-- Absorbing the entire wall energy gives a differential Caccioppoli estimate for
 the actual current. Its factor grows at most as the fourth power of the exponent
 and is independent of the time slice and the positive regularization. -/
-theorem PhysicalData.poloidal_current_caccioppoli (d : PhysicalData) (geo : Geometry d.conductor)
+theorem PhysicalData.poloidal_current_caccioppoli_from_harmonic_tests (d : PhysicalData) (geo : Geometry d.conductor)
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
-    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b))
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
     (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity) :
@@ -53,7 +52,7 @@ theorem PhysicalData.poloidal_current_caccioppoli (d : PhysicalData) (geo : Geom
         (_HΦ : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*Φ (z t x))),
         deriv E₀ t+(η₀/2)*(∫ x in d.conductor5, ‖gradient U x‖^2) ≤ C*p^4*E₀ t := by
   have hG := d.lifted_conductor_open_bounded geo
-  obtain ⟨B,hB,pre⟩ := d.poloidal_power_energy_with_wall geo A hext hc hm htr hi he hv
+  obtain ⟨B,hB,pre⟩ := d.poloidal_power_energy_with_wall_from_harmonic_tests geo A hc hm htr hi he hv
   obtain ⟨T,hT,trace⟩ := A.local_quadratic_trace hG.1 hG.2
   let C := B*(1+T)+2*T*B^2/η₀
   have hη := hc.eta0_pos
@@ -99,5 +98,13 @@ theorem PhysicalData.poloidal_current_caccioppoli (d : PhysicalData) (geo : Geom
          _ ≤ (B*(1+T))*p^4+(2*T*B^2/η₀)*p^4 := add_le_add (mul_le_mul_of_nonneg_left pp (mul_nonneg hB.le (by linarith))) le_rfl
          _ = _ := by dsimp only [C]; ring
   exact hout.trans (mul_le_mul_of_nonneg_right hcoef he0)
+
+set_option linter.unusedVariables false in
+/-- This statement retains the original smooth Dirichlet solvability parameter. -/
+theorem PhysicalData.poloidal_current_caccioppoli (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
+    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+    type_of% (@PhysicalData.poloidal_current_caccioppoli_from_harmonic_tests d geo A) :=
+  @PhysicalData.poloidal_current_caccioppoli_from_harmonic_tests d geo A
 
 end Cowling

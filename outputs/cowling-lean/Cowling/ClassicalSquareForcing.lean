@@ -43,9 +43,8 @@ theorem PhysicalData.poloidal_matched_spatial_slices (d : PhysicalData) (geo : G
 /-- The forcing of the conductor current equation and the actual signed
 wall forcing are bounded in their respective square norms by the
 conductor source. All walls use the same estimate. -/
-theorem PhysicalData.poloidal_square_forcing_from_current (d : PhysicalData) (geo : Geometry d.conductor)
-    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
-    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+theorem PhysicalData.poloidal_current_square_forcing (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary) :
     ∃ C : ℝ, 0 < C ∧ ∀ {η₀ η₁ k : ℝ}, UniformSpatialBounds d η₀ η₁ k →
       d.InteriorExtensionsAgree → d.TransmissionRegularity → d.InteriorClassicalRegularity →
       d.PoloidalEquation → d.VacuumHarmonicity → ∀ {t : ℝ}, 0 < t → d.PoloidalWallSmoothness t →
@@ -61,7 +60,7 @@ theorem PhysicalData.poloidal_square_forcing_from_current (d : PhysicalData) (ge
         Real.sqrt (∫ x in d.conductor5, F x^2)+Real.sqrt (∫ x, g x^2 ∂(A.measure : Measure (E 5))) ≤
           C*k*Real.sqrt (∫ x in d.conductor5, z x^2) := by
   have hG := d.lifted_conductor_open_bounded geo
-  obtain ⟨K,B,hK,hB,wall⟩ := d.poloidal_wall_forcing_from_potential geo A hext
+  obtain ⟨K,B,hK,hB,wall⟩ := d.poloidal_wall_forcing_potential_estimate geo A
   let U := K ∪ closure d.conductor5
   obtain ⟨D,hD,Hj⟩ := d.poloidal_newton_second_order_square geo (hK.union hG.2.isCompact_closure)
   have hDp := Real.sqrt_pos.mpr (zero_lt_one.trans_le hD)
@@ -87,5 +86,13 @@ theorem PhysicalData.poloidal_square_forcing_from_current (d : PhysicalData) (ge
   have b := bulk.trans (mul_le_mul_of_nonneg_left hbi (mul_nonneg (by norm_num) hc.bound_nonneg))
   have c := wall'.trans (mul_le_mul_of_nonneg_left hwa (mul_nonneg hB.le hc.bound_nonneg))
   exact (add_le_add b c).trans_eq (by ring)
+
+set_option linter.unusedVariables false in
+/-- This statement retains the original smooth Dirichlet solvability parameter. -/
+theorem PhysicalData.poloidal_square_forcing_from_current (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
+    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+    type_of% (@PhysicalData.poloidal_current_square_forcing d geo A) :=
+  @PhysicalData.poloidal_current_square_forcing d geo A
 
 end Cowling

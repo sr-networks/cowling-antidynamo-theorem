@@ -1,7 +1,7 @@
 module
 
 public import Cowling.ClassicalVacuumCurrent
-public import Cowling.ClassicalBoundaryForcing
+public import Cowling.ClassicalHarmonicBoundaryTesting
 
 @[expose] public section
 noncomputable section
@@ -125,11 +125,9 @@ theorem PhysicalData.current_wall_forcing_representation (d : PhysicalData) (geo
 
 /-- The physical boundary forcing is bounded in every power norm by the
 vacuum Laplacian of a compact transport representative. The bound uses the
-original equations on the two sides. Its remaining elliptic existence
-hypothesis concerns smooth test data on the fixed wall. -/
-theorem PhysicalData.poloidal_wall_forcing_norm (d : PhysicalData) (geo : Geometry d.conductor)
-    (A : ConductorWallArea d.conductor5 geo.liftedBoundary) {K : Set (E 5)} (hK : IsCompact K)
-    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+original equations on both sides and harmonic approximation of wall tests. -/
+theorem PhysicalData.poloidal_wall_forcing_norm_from_harmonic_tests (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary) {K : Set (E 5)} (hK : IsCompact K) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ {p : ℝ}, 2 ≤ p → d.InteriorExtensionsAgree → d.TransmissionRegularity → d.PoloidalEquation → d.VacuumHarmonicity →
     ∀ {t : ℝ}, 0 < t → d.PoloidalWallSmoothness t →
       (∀ x ∈ (closure d.conductor5)ᶜ, ContDiffAt ℝ 3 (fun m : ℝ × E 5 => d.w m.1 m.2) (t,x)) →
@@ -144,7 +142,7 @@ theorem PhysicalData.poloidal_wall_forcing_norm (d : PhysicalData) (geo : Geomet
         ∂(A.measure : Measure (E 5)))^(1/p) ≤ C*(∫ x in K ∩ (closure d.conductor5)ᶜ, |laplacian F x|^p)^(1/p) := by
   obtain ⟨x,hx⟩ := geo.connected.nonempty
   have hn : d.conductor5.Nonempty := ⟨liftPhysical x,(d.mem_lift_conductor geo x).mpr hx⟩
-  obtain ⟨C,hC,h⟩ := A.poisson_normal_flux_bound (d.lifted_conductor_open_bounded geo).1 (d.lifted_conductor_open_bounded geo).2 hn hK hext
+  obtain ⟨C,hC,h⟩ := A.poisson_normal_flux_estimate (d.lifted_conductor_open_bounded geo).1 (d.lifted_conductor_open_bounded geo).2 hn hK
   refine ⟨C,hC,?_⟩
   intro p hp hm htx heq hv t ht hs hr hfar F hF hk hsup hmatch H hG z
   let u (x : E 5) := deriv (fun s => d.w s x) t
@@ -173,5 +171,13 @@ theorem PhysicalData.poloidal_wall_forcing_norm (d : PhysicalData) (geo : Geomet
   intro x hx
   let y : ↥(frontier d.conductor5) := ⟨x,hx⟩
   exact congrArg (fun s : ℝ => |s|^p) ((A.normal_eq y).symm ▸ hbdy y)
+
+set_option linter.unusedVariables false in
+/-- This statement retains the original smooth Dirichlet solvability parameter. -/
+theorem PhysicalData.poloidal_wall_forcing_norm (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary) {K : Set (E 5)} (hK : IsCompact K)
+    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+    type_of% (@PhysicalData.poloidal_wall_forcing_norm_from_harmonic_tests d geo A K hK) :=
+  @PhysicalData.poloidal_wall_forcing_norm_from_harmonic_tests d geo A K hK
 
 end Cowling

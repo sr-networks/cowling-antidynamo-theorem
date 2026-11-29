@@ -12,9 +12,8 @@ open Weak
 /-- Testing the two physical forcing terms with the derivative of the regularized
 power costs at most a quadratic polynomial in the exponent. Both signed products
 are integrable, and the complete wall energy includes all cavity components. -/
-theorem PhysicalData.poloidal_current_power_work (d : PhysicalData) (geo : Geometry d.conductor)
-    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
-    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+theorem PhysicalData.poloidal_current_power_work_from_harmonic_tests (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary) :
     ∃ C : ℝ, 0 < C ∧ ∀ {ε p η₀ η₁ k : ℝ}, 0 < ε → 2 ≤ p → UniformSpatialBounds d η₀ η₁ k →
       d.InteriorExtensionsAgree → d.TransmissionRegularity → d.InteriorClassicalRegularity →
       d.PoloidalEquation → d.VacuumHarmonicity → ∀ {t : ℝ}, 0 < t → d.PoloidalWallSmoothness t →
@@ -34,7 +33,7 @@ theorem PhysicalData.poloidal_current_power_work (d : PhysicalData) (geo : Geome
         IntegrableOn (fun x => deriv Φ (z x)*F x) d.conductor5 ∧ Integrable (fun x => deriv Φ (z x)*g x) ν ∧
           |∫ x in d.conductor5, deriv Φ (z x)*F x| + |∫ x, deriv Φ (z x)*g x ∂ν| ≤
             (1+C*k)*p*((p+1)*E₀+(p-1)*EΓ) := by
-  obtain ⟨C,hC,hw⟩ := d.poloidal_power_forcing_from_current geo A hext
+  obtain ⟨C,hC,hw⟩ := d.poloidal_current_power_forcing geo A
   refine ⟨C,hC,?_⟩
   intro ε p η₀ η₁ k hε hp hc hm htr hi he hv t ht hs hr hfar hfar' H hG z F g ν Φ E₀ EΓ
   obtain ⟨hF,hg,hn⟩ := hw hp hc hm htr hi he hv ht hs hr hfar hfar' H
@@ -79,5 +78,13 @@ theorem PhysicalData.poloidal_current_power_work (d : PhysicalData) (geo : Geome
   refine ⟨bulk.1,wall.1,(add_le_add bulk.2 wall.2).trans_eq ?_⟩
   change K*((p-1)*E₀+E₀)+K*((p-1)*EΓ+E₀) = K*((p+1)*E₀+(p-1)*EΓ)
   ring
+
+set_option linter.unusedVariables false in
+/-- This statement retains the original smooth Dirichlet solvability parameter. -/
+theorem PhysicalData.poloidal_current_power_work (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
+    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+    type_of% (@PhysicalData.poloidal_current_power_work_from_harmonic_tests d geo A) :=
+  @PhysicalData.poloidal_current_power_work_from_harmonic_tests d geo A
 
 end Cowling

@@ -26,9 +26,8 @@ structure PhysicalData.CurrentSliceRegularity (d : PhysicalData) (t : ℝ) : Pro
 derivative and its positive bulk dissipation are controlled by the sum of the
 conductor and wall energies. The coefficient grows quadratically in the exponent
 and is uniform over positive times and regularizations. -/
-theorem PhysicalData.poloidal_power_energy_with_wall (d : PhysicalData) (geo : Geometry d.conductor)
+theorem PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests (d : PhysicalData) (geo : Geometry d.conductor)
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
-    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b))
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
     (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity) :
@@ -44,7 +43,7 @@ theorem PhysicalData.poloidal_power_energy_with_wall (d : PhysicalData) (geo : G
         (_Hz : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*z t x))
         (_HΦ : ClassicalDirichletProfile d.conductor5 (fun x => d.eta t x*Φ (z t x))),
         deriv E₀ t+η₀*(∫ x, ‖gradient U x‖^2 ∂μ) ≤ C*p^2*(E₀ t+EΓ) := by
-  obtain ⟨B,hB,work⟩ := d.poloidal_current_power_work geo A hext
+  obtain ⟨B,hB,work⟩ := d.poloidal_current_power_work_from_harmonic_tests geo A
   obtain ⟨D,hD,wall⟩ := d.regularized_poloidal_wall_energy geo A
   let K := 1+B*k
   let T := (10*k)^2/η₀
@@ -172,5 +171,13 @@ theorem PhysicalData.poloidal_power_energy_with_wall (d : PhysicalData) (geo : G
       mul_nonneg hT (sq_nonneg p),mul_nonneg hc.bound_nonneg (sub_nonneg.mpr hpp),mul_nonneg hc.bound_nonneg (sq_nonneg p),
       mul_nonneg hDk (sub_nonneg.mpr hpp),mul_nonneg hDk (sub_nonneg.mpr h1)]
   exact sumBound.trans (by linarith only [mul_le_mul_of_nonneg_right h₁ epos,mul_le_mul_of_nonneg_right h₂ bpos])
+
+set_option linter.unusedVariables false in
+/-- This statement retains the original smooth Dirichlet solvability parameter. -/
+theorem PhysicalData.poloidal_power_energy_with_wall (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
+    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+    type_of% (@PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests d geo A) :=
+  @PhysicalData.poloidal_power_energy_with_wall_from_harmonic_tests d geo A
 
 end Cowling

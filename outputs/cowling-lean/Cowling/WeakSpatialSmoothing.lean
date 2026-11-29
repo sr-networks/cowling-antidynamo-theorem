@@ -1,8 +1,7 @@
 module
 
 public import Cowling.WeakRotation
-public import Mathlib.Analysis.Calculus.ContDiff.Convolution
-public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
+public import Cowling.SpatialSmoothing
 
 @[expose] public section
 
@@ -16,91 +15,18 @@ open scoped ContDiff Topology Convolution
 
 namespace Cowling.Weak
 
-def shiftedField (b : Field) (y : E 3) : Field :=
-  Lp.compMeasurePreserving (fun x => x-y) (measurePreserving_sub_right volume y) b
+abbrev shiftedField (b : Field) (y : E 3) : Field := translatedSpatialLp b y
 
-theorem shiftedField_continuous (b : Field) : Continuous (shiftedField b) := by
-  let f : C(E 3 × E 3,E 3) := ⟨fun p => p.2-p.1,continuous_snd.sub continuous_fst⟩
-  exact (continuous_const (y := b)).compMeasurePreservingLp f.curry.continuous
-    (fun y => measurePreserving_sub_right volume y) (by norm_num)
+theorem shiftedField_continuous (b : Field) : Continuous (shiftedField b) := translatedSpatialLp_continuous b
 
-theorem shiftedField_zero (b : Field) : shiftedField b 0 = b := by
-  apply Lp.ext
-  filter_upwards [Lp.coeFn_compMeasurePreserving b (measurePreserving_sub_right volume (0 : E 3))] with x hx
-  simpa [shiftedField] using hx
+theorem shiftedField_zero (b : Field) : shiftedField b 0 = b := translatedSpatialLp_zero b
 
 /-- A probability average of nearby translates has physical L² error bounded
 by the same translation error. The estimate is valid for any representative of the field. -/
 theorem probability_translation_error (b : Field) (ν : Measure (E 3)) [IsProbabilityMeasure ν]
     {ε : ℝ} (he : 0 ≤ ε) (hb : ∀ᵐ y ∂ν, ‖shiftedField b y-b‖ ≤ ε) :
     let f := fun x : E 3 => ∫ y, b (x-y) ∂ν
-    ∃ hf : MemLp f 2 volume, ‖hf.toLp f-b‖ ≤ ε := by
-  let Z := fun (y x : E 3) => b (x-y)-b x
-  let k := fun p : E 3 × E 3 => ‖Z p.1 p.2‖^2
-  have hm : Measurable (uncurry Z) := ((Lp.stronglyMeasurable b).measurable.comp
-    (measurable_snd.sub measurable_fst)).sub ((Lp.stronglyMeasurable b).measurable.comp measurable_snd)
-  have hme : Measurable k := hm.norm.pow_const 2
-  have hZ (y : E 3) : shiftedField b y-b =ᵐ[volume] Z y := by
-    filter_upwards [Lp.coeFn_sub (shiftedField b y) b,Lp.coeFn_compMeasurePreserving b (measurePreserving_sub_right volume y)] with x h₁ h₂
-    change shiftedField b y x = _ at h₂
-    rw [h₁,Pi.sub_apply,h₂]; rfl
-  have hi (y) : Integrable (fun x => k (y,x)) volume := by
-    have hz := (memLp_congr_ae (hZ y)).mp (Lp.memLp (shiftedField b y-b))
-    exact (memLp_two_iff_integrable_sq_norm hz.aestronglyMeasurable).mp hz
-  have heq (y) : ∫ x, k (y,x) = ‖shiftedField b y-b‖^2 := by
-    rw [←field_energy_integral]
-    apply integral_congr_ae
-    exact (hZ y).symm.mono (fun x hx => congrArg (fun v => ‖v‖^2) hx)
-  have hiK : Integrable k (ν.prod volume) := by
-    apply (integrable_prod_iff hme.aestronglyMeasurable).2
-    refine ⟨ae_of_all _ hi,?_⟩
-    have he' (y) : ∫ x, ‖k (y,x)‖ = ‖shiftedField b y-b‖^2 := by
-      simpa only [Real.norm_eq_abs,show ∀ y x, |k (y,x)| = k (y,x) from fun y x => abs_of_nonneg (sq_nonneg _)] using heq y
-    simp_rw [he']
-    apply (integrable_const (ε^2)).mono' (((shiftedField_continuous b).sub continuous_const).norm.pow 2).aestronglyMeasurable
-    filter_upwards [hb] with y hy
-    change ‖‖shiftedField b y-b‖^2‖ ≤ ε^2
-    rw [Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _)]
-    exact (sq_le_sq₀ (norm_nonneg _) he).mpr hy
-  let G := fun x : E 3 => ∫ y, Z y x ∂ν
-  have hGm : Measurable G := hm.stronglyMeasurable.integral_prod_left'.measurable
-  have hcv : ConvexOn ℝ univ (fun v : E 3 => ‖v‖^2) := convexOn_univ_norm.pow (fun x _ => norm_nonneg x) 2
-  have hJ : ∀ᵐ x ∂volume, ‖G x‖^2 ≤ ∫ y, k (y,x) ∂ν := by
-    filter_upwards [hiK.prod_left_ae] with x hx
-    have hz : MemLp (fun y => Z y x) 2 ν := (memLp_two_iff_integrable_sq_norm
-      ((hm.comp (measurable_id.prodMk measurable_const)).aestronglyMeasurable)).mpr hx
-    exact hcv.map_integral_le ((continuous_norm.pow 2).continuousOn) isClosed_univ
-      (ae_of_all _ (fun _ => mem_univ _)) (hz.integrable (by norm_num)) hx
-  have hG : MemLp G 2 volume := by
-    apply (memLp_two_iff_integrable_sq_norm hGm.aestronglyMeasurable).mpr
-    apply hiK.integral_prod_right.mono' (hGm.norm.pow_const 2).aestronglyMeasurable
-    filter_upwards [hJ] with x hx
-    change ‖‖G x‖^2‖ ≤ _
-    rw [Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _)]
-    exact hx
-  let f := fun x : E 3 => ∫ y, b (x-y) ∂ν
-  have hf : f =ᵐ[volume] fun x => G x+b x := by
-    filter_upwards [hiK.prod_left_ae] with x hx
-    have hz : MemLp (fun y => Z y x) 2 ν := (memLp_two_iff_integrable_sq_norm
-      ((hm.comp (measurable_id.prodMk measurable_const)).aestronglyMeasurable)).mpr hx
-    have h := integral_add (hz.integrable (by norm_num)) (integrable_const (μ := ν) (b x))
-    simpa [Z,f,G] using h
-  have hmem : MemLp f 2 volume := (memLp_congr_ae hf).mpr (hG.add (Lp.memLp b))
-  refine ⟨hmem, (sq_le_sq₀ (norm_nonneg _) he).mp ?_⟩
-  have hfun : hmem.toLp f-b =ᵐ[volume] G := by
-    filter_upwards [Lp.coeFn_sub (hmem.toLp f) b,hmem.coeFn_toLp,hf] with x h₁ h₂ h₃
-    rw [h₁,Pi.sub_apply,h₂,h₃,add_sub_cancel_right]
-  calc
-    ‖hmem.toLp f-b‖^2 = ∫ x, ‖G x‖^2 := (field_energy_integral _).symm.trans
-      (integral_congr_ae (hfun.mono (fun x hx => congrArg (fun v => ‖v‖^2) hx)))
-    _ ≤ ∫ x, ∫ y, k (y,x) ∂ν := integral_mono_ae
-      ((memLp_two_iff_integrable_sq_norm hGm.aestronglyMeasurable).mp hG) hiK.integral_prod_right hJ
-    _ = ∫ y, ‖shiftedField b y-b‖^2 ∂ν :=
-      (integral_integral_swap (f := fun y x => k (y,x)) hiK).symm.trans (integral_congr_ae (ae_of_all _ heq))
-    _ ≤ ∫ _ : E 3, ε^2 ∂ν := by
-      apply integral_mono_ae (hiK.integral_prod_left.congr (ae_of_all _ heq)) (integrable_const _)
-      exact hb.mono (fun y hy => (sq_le_sq₀ (norm_nonneg _) he).mpr hy)
-    _ = _ := by simp
+    ∃ hf : MemLp f 2 volume, ‖hf.toLp f-b‖ ≤ ε := spatial_average_translation_error b ν he hb
 
 /-- There are smooth radial probability kernels inside every prescribed ball. -/
 theorem exists_radial_kernel (R : ℝ) (hR : 0 < R) :
@@ -266,36 +192,7 @@ approximate the magnetic field and its current in their physical norms. -/
 theorem smoothField_approximation_radius (b : Field) {ε : ℝ} (he : 0 < ε) :
     ∃ δ > 0, ∀ (κ : E 3 → ℝ), ContDiff ℝ ∞ κ → HasCompactSupport κ → (∀ x, 0 ≤ κ x) →
       (∫ x, κ x) = 1 → support κ ⊆ Metric.ball 0 δ →
-      ∃ hf : MemLp (smoothField κ b) 2 volume, ‖hf.toLp _-b‖ ≤ ε := by
-  obtain ⟨δ,hδ,ht⟩ := Metric.continuousAt_iff.mp ((shiftedField_continuous b).continuousAt (x := 0)) ε he
-  refine ⟨δ,hδ,?_⟩
-  intro κ hk hK hpos hint hsup
-  let ν := (volume : Measure (E 3)).withDensity (fun y => ENNReal.ofReal (κ y))
-  have hm : Measurable (fun y => ENNReal.ofReal (κ y)) := ENNReal.measurable_ofReal.comp hk.continuous.measurable
-  have : IsProbabilityMeasure ν := by
-    constructor
-    change (volume.withDensity (fun y => ENNReal.ofReal (κ y))) univ = 1
-    rw [withDensity_apply _ MeasurableSet.univ,Measure.restrict_univ,
-      ←ofReal_integral_eq_lintegral_ofReal (hk.continuous.integrable_of_hasCompactSupport hK) (ae_of_all _ hpos),
-      hint,ENNReal.ofReal_one]
-  have hb : ∀ᵐ y ∂ν, ‖shiftedField b y-b‖ ≤ ε := by
-    apply (ae_withDensity_iff hm).mpr
-    filter_upwards with y hy
-    have hs := hsup (show y ∈ support κ from fun h => hy (by simp [h]))
-    have h := (ht hs).le
-    rwa [shiftedField_zero,dist_eq_norm] at h
-  obtain ⟨hf,he'⟩ := probability_translation_error b ν he.le hb
-  let f := convolution (b : E 3 → E 3) κ (lsmul ℝ ℝ).flip volume
-  have heq : (fun x : E 3 => ∫ y, b (x-y) ∂ν) = f := by
-    funext x
-    rw [integral_withDensity_eq_integral_toReal_smul hm (ae_of_all _ (fun _ => ENNReal.ofReal_lt_top))]
-    simp only [ENNReal.toReal_ofReal (hpos _)]
-    exact (convolution_eq_swap (L := (lsmul ℝ ℝ).flip) (f := (b : E 3 → E 3)) (g := κ)).symm
-  have hf' : MemLp f 2 volume := heq ▸ hf
-  refine ⟨hf',?_⟩
-  change ‖hf'.toLp f-b‖ ≤ ε
-  rw [←hf.toLp_congr hf' (ae_of_all _ (congrFun heq))]
-  exact he'
+      ∃ hf : MemLp (smoothField κ b) 2 volume, ‖hf.toLp _-b‖ ≤ ε := spatial_smoothing_radius b he
 
 /-- Any axisymmetric distributionally solenoidal L² field has smooth equivariant
 and pointwise solenoidal approximants within every prescribed physical L² tolerance. -/

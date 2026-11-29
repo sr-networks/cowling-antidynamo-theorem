@@ -76,9 +76,8 @@ theorem PhysicalData.compact_vacuum_transport (d : PhysicalData) (geo : Geometry
 /-- The physical boundary forcing has a power-norm estimate by the
 explicit vacuum volume forcing. Both the cutoff and the constant depend
 only on the fixed geometry, and all wall components enter the norm. -/
-theorem PhysicalData.poloidal_wall_forcing_from_volume (d : PhysicalData) (geo : Geometry d.conductor)
-    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
-    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+theorem PhysicalData.poloidal_wall_forcing_volume_estimate (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary) :
     ∃ (β : E 5 → ℝ) (C : ℝ), ContDiff ℝ ∞ β ∧ HasCompactSupport β ∧
       (∀ y : ↥(frontier d.conductor5), β =ᶠ[𝓝 (y:E 5)] fun _ => 1) ∧ 1 ≤ C ∧
       ∀ {p η₀ η₁ k : ℝ}, 2 ≤ p → UniformSpatialBounds d η₀ η₁ k →
@@ -99,7 +98,7 @@ theorem PhysicalData.poloidal_wall_forcing_from_volume (d : PhysicalData) (geo :
   have hwall (y : ↥(frontier d.conductor5)) : (β : E 5 → ℝ) =ᶠ[𝓝 (y:E 5)] fun _ => 1 := by
     have hr : (y:E 5) ∈ ball 0 (R+1) := by rw [mem_ball,dist_zero_right]; linarith only [hbound y (frontier_subset_closure y.property)]
     filter_upwards [isOpen_ball.mem_nhds hr] with x hx using β.one_of_mem_closedBall (ball_subset_closedBall hx)
-  obtain ⟨C,hC,h⟩ := d.poloidal_wall_forcing_norm geo A β.hasCompactSupport hext
+  obtain ⟨C,hC,h⟩ := d.poloidal_wall_forcing_norm_from_harmonic_tests geo A β.hasCompactSupport
   refine ⟨β,C,β.contDiff,β.hasCompactSupport,hwall,hC,?_⟩
   intro p η₀ η₁ k hp hc hm htR heq hv t ht hs hr hfar H hG z f
   have hV : ContDiff ℝ 2 (d.liftedVelocity t) := (contDiff_piLp 2).2 (fun i => (hc.velocity_c2 t ht.le i).1)
@@ -112,5 +111,13 @@ theorem PhysicalData.poloidal_wall_forcing_from_volume (d : PhysicalData) (geo :
     change |laplacian F x|^p = |f x|^p
     rw [show laplacian F x = -f x from hforce x hx.2,abs_neg]
   exact h₁.trans_eq (congrArg (fun a : ℝ => C*a^(1/p)) h₂)
+
+set_option linter.unusedVariables false in
+/-- This statement retains the original smooth Dirichlet solvability parameter. -/
+theorem PhysicalData.poloidal_wall_forcing_from_volume (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
+    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+    type_of% (@PhysicalData.poloidal_wall_forcing_volume_estimate d geo A) :=
+  @PhysicalData.poloidal_wall_forcing_volume_estimate d geo A
 
 end Cowling

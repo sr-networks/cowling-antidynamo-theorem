@@ -29,16 +29,15 @@ theorem PhysicalData.current_joint_regular (d : PhysicalData) {s : ℝ} (hr : d.
 /-- The actual poloidal equation and its flux on every wall give all the
 finite-exponent inequalities on every positive-time unit slab, under the stated
 classical regularity and auxiliary Dirichlet solvability assumptions. -/
-theorem PhysicalData.poloidal_current_moser_steps (d : PhysicalData) (geo : Geometry d.conductor)
+theorem PhysicalData.poloidal_current_moser_steps_of_slice_profiles (d : PhysicalData) (geo : Geometry d.conductor)
     (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
-    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b))
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
     (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
     (hr : ∀ s > (0:ℝ), d.CurrentSliceRegularity s) (hprof : ∀ s > (0:ℝ), d.CurrentDirichletProfiles s) :
     ∃ C : ℝ, 0 < C ∧ ∀ t > (1:ℝ), ∀ ε > (0:ℝ), MoserStepOn d.conductor5 t C
       (fun q => moserMagnitude ε (laplacian (d.wInterior q.1) q.2)) := by
-  obtain ⟨M,hM,estimate⟩ := d.poloidal_current_caccioppoli geo A hext hc hm htr hi he hv
+  obtain ⟨M,hM,estimate⟩ := d.poloidal_current_caccioppoli_from_harmonic_tests geo A hc hm htr hi he hv
   obtain ⟨ho,hb⟩ := d.lifted_conductor_open_bounded geo
   obtain ⟨C,hC,step⟩ := moser_steps_of_differential_power ho hb geo.liftedBoundary (half_pos hc.eta0_pos) hM.le
   refine ⟨C,hC,?_⟩
@@ -71,5 +70,13 @@ theorem PhysicalData.poloidal_current_moser_steps (d : PhysicalData) (geo : Geom
       ‖gradient (fun y => (R (s,y))^(p/2)) x‖^2) ≤ M*p^4*(∫ x in d.conductor5, (R (s,x))^p)
   simp only [eq]
   exact ⟨dt,balance⟩
+
+set_option linter.unusedVariables false in
+/-- This statement retains the original smooth Dirichlet solvability parameter. -/
+theorem PhysicalData.poloidal_current_moser_steps (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
+    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+    type_of% (@PhysicalData.poloidal_current_moser_steps_of_slice_profiles d geo A) :=
+  @PhysicalData.poloidal_current_moser_steps_of_slice_profiles d geo A
 
 end Cowling

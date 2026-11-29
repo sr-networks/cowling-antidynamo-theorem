@@ -70,10 +70,9 @@ theorem PhysicalData.current_decay_from_toroidal_gradient (d : PhysicalData) (ge
 /-- With the stated classical regularity and exterior harmonic profiles,
 the entire magnetic field decays on all of space, the entire conductor-side
 current decays on every interface, and all physical circulation rates decay. -/
-theorem PhysicalData.magnetic_field_and_interface_current_decay (d : PhysicalData) (geo : Geometry d.conductor)
+theorem PhysicalData.magnetic_field_and_interface_current_decay_of_slice_profiles (d : PhysicalData) (geo : Geometry d.conductor)
     (realization : ClassicalFaradayRealization d) (hs : d.AxisymmetricData)
     {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L) (hweak : Admissible d.conductor d.weakCoefficients a M L)
-    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b))
     {η₀ η₁ k : ℝ} (hc : UniformSpatialBounds d η₀ η₁ k)
     (hm : d.InteriorExtensionsAgree) (htr : d.TransmissionRegularity) (hi : d.InteriorClassicalRegularity)
     (he : d.PoloidalEquation) (hv : d.VacuumHarmonicity)
@@ -84,10 +83,10 @@ theorem PhysicalData.magnetic_field_and_interface_current_decay (d : PhysicalDat
     UniformExpBoundFrom d.magneticField univ 2 ∧ UniformExpBoundFrom d.conductorCurrent (frontier d.conductor) 2 ∧
       UniformExpBoundFrom (fun t j => deriv (c.amplitude j) t) univ 2 := by
   have energy := realization.energy geo ha hM hL hweak
-  have z := d.poloidal_current_pointwise_decay geo realization hs ha hM hL hweak hext hc hm htr hi he hv hr hprof
+  have z := d.poloidal_current_pointwise_decay_of_slice_profiles geo realization hs ha hM hL hweak hc hm htr hi he hv hr hprof
   obtain ⟨q,data⟩ := P.toroidal_data_from_poloidal_current vac law htr hm hs hc reg eq hi hv hr hΩ energy z
   obtain ⟨grad,node⟩ := P.toroidal_wall_and_circulation_decay vac law htr hm hc reg eq data
-  have physical := d.magnetic_field_and_azimuthal_current_decay geo realization hs ha hM hL hweak hext hc hm htr hi he hv hr hprof reg eq P vac
+  have physical := d.magnetic_field_and_azimuthal_current_decay_of_slice_profiles geo realization hs ha hM hL hweak hc hm htr hi he hv hr hprof reg eq P vac
   have lift := (show MapsTo liftPhysical d.conductor d.conductor5 from fun x hx => (d.mem_lift_conductor geo x).mpr hx).closure
     (physicalLiftLinear.continuous.congr physicalLiftLinear_apply)
   have map : MapsTo liftPhysical (frontier d.conductor) (frontier d.conductor5) := by
@@ -97,5 +96,14 @@ theorem PhysicalData.magnetic_field_and_interface_current_decay (d : PhysicalDat
   obtain ⟨C,σ,hC,hσ,bound⟩ := physical.2
   exact ⟨physical.1,d.current_decay_from_toroidal_gradient geo map frontier_subset_closure hs hr reg
     ⟨C,σ,hC,hσ,fun t ht x hx => bound t ht x (frontier_subset_closure hx)⟩ q grad,node⟩
+
+set_option linter.unusedVariables false in
+/-- This statement retains the original smooth Dirichlet solvability parameter. -/
+theorem PhysicalData.magnetic_field_and_interface_current_decay (d : PhysicalData) (geo : Geometry d.conductor)
+    (realization : ClassicalFaradayRealization d) (hs : d.AxisymmetricData)
+    {a M L : ℝ} (ha : 0 < a) (hM : a ≤ M) (hL : 0 ≤ L) (hweak : Admissible d.conductor d.weakCoefficients a M L)
+    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+    type_of% (@PhysicalData.magnetic_field_and_interface_current_decay_of_slice_profiles d geo realization hs a M L ha hM hL hweak) :=
+  @PhysicalData.magnetic_field_and_interface_current_decay_of_slice_profiles d geo realization hs a M L ha hM hL hweak
 
 end Cowling

@@ -53,9 +53,8 @@ theorem PhysicalData.poloidal_wall_forcing_continuousAt (d : PhysicalData) (geo 
 /-- The signed interior forcing and the flux into the complete vacuum have finite
 power integrals. Their combined norm grows at most linearly with the exponent.
 The constant depends on the geometry and is uniform in the solution time. -/
-theorem PhysicalData.poloidal_power_forcing_from_current (d : PhysicalData) (geo : Geometry d.conductor)
-    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
-    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+theorem PhysicalData.poloidal_current_power_forcing (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary) :
     ∃ C : ℝ, 0 < C ∧ ∀ {p η₀ η₁ k : ℝ}, 2 ≤ p → UniformSpatialBounds d η₀ η₁ k →
       d.InteriorExtensionsAgree → d.TransmissionRegularity → d.InteriorClassicalRegularity →
       d.PoloidalEquation → d.VacuumHarmonicity → ∀ {t : ℝ}, 0 < t → d.PoloidalWallSmoothness t →
@@ -72,7 +71,7 @@ theorem PhysicalData.poloidal_power_forcing_from_current (d : PhysicalData) (geo
           (∫ x in d.conductor5, |F x|^p)^(1/p)+(∫ x, |g x|^p ∂(A.measure : Measure (E 5)))^(1/p) ≤
             C*k*p*(∫ x in d.conductor5, |z x|^p)^(1/p) := by
   have hG := d.lifted_conductor_open_bounded geo
-  obtain ⟨K,B,hK,hB,wall⟩ := d.poloidal_wall_forcing_from_potential geo A hext
+  obtain ⟨K,B,hK,hB,wall⟩ := d.poloidal_wall_forcing_potential_estimate geo A
   let U := K ∪ closure d.conductor5
   obtain ⟨D,hD,hjet⟩ := d.poloidal_newton_second_order_power geo (hK.union hG.2.isCompact_closure)
   refine ⟨(21+B)*D,mul_pos (by linarith) (zero_lt_one.trans_le hD),?_⟩
@@ -108,5 +107,13 @@ theorem PhysicalData.poloidal_power_forcing_from_current (d : PhysicalData) (geo
   have b := bulk.trans (mul_le_mul_of_nonneg_left hbi (mul_nonneg (by norm_num) hc.bound_nonneg))
   have c := (wall hp hc hm htr he hv ht hs hr hfar' H).trans (mul_le_mul_of_nonneg_left hwa (mul_nonneg hB.le hc.bound_nonneg))
   exact (add_le_add b c).trans_eq (by ring)
+
+set_option linter.unusedVariables false in
+/-- This statement retains the original smooth Dirichlet solvability parameter. -/
+theorem PhysicalData.poloidal_power_forcing_from_current (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
+    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+    type_of% (@PhysicalData.poloidal_current_power_forcing d geo A) :=
+  @PhysicalData.poloidal_current_power_forcing d geo A
 
 end Cowling

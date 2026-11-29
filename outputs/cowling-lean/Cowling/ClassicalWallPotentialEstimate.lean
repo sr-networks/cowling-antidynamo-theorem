@@ -62,9 +62,8 @@ theorem PhysicalData.poloidal_bulk_forcing_from_potential (d : PhysicalData) (ge
 by the vacuum potential through second order. The coefficient factor
 uses only the uniform spatial bound in the closed conductor. The same
 compact set and constant work for all times and power exponents. -/
-theorem PhysicalData.poloidal_wall_forcing_from_potential (d : PhysicalData) (geo : Geometry d.conductor)
-    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
-    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+theorem PhysicalData.poloidal_wall_forcing_potential_estimate (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary) :
     ∃ (K : Set (E 5)) (C : ℝ), IsCompact K ∧ 0 < C ∧
       ∀ {p η₀ η₁ k : ℝ}, 2 ≤ p → UniformSpatialBounds d η₀ η₁ k →
       d.InteriorExtensionsAgree → d.TransmissionRegularity → d.PoloidalEquation → d.VacuumHarmonicity →
@@ -80,7 +79,7 @@ theorem PhysicalData.poloidal_wall_forcing_from_potential (d : PhysicalData) (ge
   have hG := d.lifted_conductor_open_bounded geo
   obtain ⟨T,_,B,_,hB,hsamp⟩ := smooth_conductor_uniform_c2_extension hG.1 geo.liftedBoundary hG.2
   let b := d.extendTransport T
-  obtain ⟨β,Q,hβ,hK,_,hQ,hwall⟩ := b.poloidal_wall_forcing_from_volume geo A hext
+  obtain ⟨β,Q,hβ,hK,_,hQ,hwall⟩ := b.poloidal_wall_forcing_volume_estimate geo A
   let K := tsupport β
   have hβ₂ := hβ.of_le (show (2:ℕ∞ω) ≤ ∞ by simp)
   obtain ⟨M,hM,hm⟩ := compact_coordinate_jet_bound hK hβ₂
@@ -120,5 +119,13 @@ theorem PhysicalData.poloidal_wall_forcing_from_potential (d : PhysicalData) (ge
     rw [hvel (frontier_subset_closure hx)]
   rw [he]
   exact hbase.trans ((mul_le_mul_of_nonneg_left hnorm (zero_le_one.trans hQ)).trans_eq (by ring))
+
+set_option linter.unusedVariables false in
+/-- This statement retains the original smooth Dirichlet solvability parameter. -/
+theorem PhysicalData.poloidal_wall_forcing_from_potential (d : PhysicalData) (geo : Geometry d.conductor)
+    (A : ConductorWallArea d.conductor5 geo.liftedBoundary)
+    (hext : ∀ b : E 5 → ℝ, ContDiff ℝ ∞ b → Nonempty (ClassicalDirichletProfile d.conductor5 b)) :
+    type_of% (@PhysicalData.poloidal_wall_forcing_potential_estimate d geo A) :=
+  @PhysicalData.poloidal_wall_forcing_potential_estimate d geo A
 
 end Cowling

@@ -91,8 +91,9 @@ public import Cowling.ClassicalScalarEnergy
 The package proves Theorem 2 of `cowling-energy-proof.tex` for the global Faraday
 problem. Every compatible axisymmetric initial field has a unique weak solution,
 and every such solution satisfies a uniform exponential bound on its total energy.
-Under explicit classical regularity and harmonic-extension hypotheses, the full
+Under explicit classical regularity and slice-profile hypotheses, the full
 magnetic field and the full one-sided current throughout the closed conductor
-decay pointwise. Construction of the auxiliary exterior Dirichlet profiles and
-verification of the hypotheses for the full classical class remain open.
+decay pointwise. Smooth exterior harmonic tests are dense on all interfaces.
+Construction or elimination of the three physical slice profiles and verification
+of the hypotheses for the full classical class remain open.
 -/
