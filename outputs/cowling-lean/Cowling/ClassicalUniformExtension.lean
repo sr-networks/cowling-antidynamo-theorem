@@ -48,8 +48,8 @@ theorem coordinate_bound_three_term {n : ℕ} {a b c : E n → ℝ} {x : E n} {A
     exact bound (hA.2.2 i j) (hB.2.2 i j) (hC.2.2 i j)
 
 /-- The product estimate includes all four terms of a mixed second derivative. -/
-theorem coordinate_bound_product {n : ℕ} {f g : E n → ℝ} {x : E n} {k l : ℝ}
-    (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g) (hF : CoordinateC2BoundAt f x k) (hG : CoordinateC2BoundAt g x l) :
+theorem coordinate_bound_product_at {n : ℕ} {f g : E n → ℝ} {x : E n} {k l : ℝ}
+    (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) (hF : CoordinateC2BoundAt f x k) (hG : CoordinateC2BoundAt g x l) :
     CoordinateC2BoundAt (fun y => f y*g y) x (4*k*l) := by
   have hk := (abs_nonneg _).trans hF.1
   have hl := (abs_nonneg _).trans hG.1
@@ -59,26 +59,33 @@ theorem coordinate_bound_product {n : ℕ} {f g : E n → ℝ} {x : E n} {k l : 
   have rev {a b : ℝ} (ha : |a| ≤ l) (hb : |b| ≤ k) : |a*b| ≤ k*l := mul_comm b a ▸ prod hb ha
   have sum {a b : ℝ} (ha : |a| ≤ k*l) (hb : |b| ≤ k*l) : |a+b| ≤ k*l+k*l :=
     (abs_add_le _ _).trans (add_le_add ha hb)
-  have df := hf.differentiable (by decide)
-  have dg := hg.differentiable (by decide)
-  have he (j : Fin n) : spatialPartial j (fun y => f y*g y) = fun y => f y*spatialPartial j g y+g y*spatialPartial j f y :=
-    funext (fun y => cartesian_partial_mul (df y) (dg y) j)
+  have df := hf.differentiableAt (by decide)
+  have dg := hg.differentiableAt (by decide)
+  have he (j : Fin n) : spatialPartial j (fun y => f y*g y) =ᶠ[𝓝 x] fun y => f y*spatialPartial j g y+g y*spatialPartial j f y :=
+    ((hf.eventually (by decide)).and (hg.eventually (by decide))).mono (fun _ h =>
+      cartesian_partial_mul (h.1.differentiableAt (by decide)) (h.2.differentiableAt (by decide)) j)
   have hk₀ := mul_nonneg hk hl
   refine ⟨(prod hF.1 hG.1).trans (by linarith only [hk₀]),?_,?_⟩
   · intro i
-    rw [he]
+    rw [(he i).eq_of_nhds]
     exact (sum (prod hF.1 (hG.2.1 i)) (rev hG.1 (hF.2.1 i))).trans (by linarith only [hk₀])
   · intro i j
-    rw [he]
-    have pf := (cartesian_partial_regular hf.contDiffAt (m := 1) (by decide) j).differentiableAt_one (x := x)
-    have pg := (cartesian_partial_regular hg.contDiffAt (m := 1) (by decide) j).differentiableAt_one (x := x)
+    rw [(cartesian_partial_congr_near (he j) i).eq_of_nhds]
+    have pf := (cartesian_partial_regular hf (m := 1) (by decide) j).differentiableAt_one
+    have pg := (cartesian_partial_regular hg (m := 1) (by decide) j).differentiableAt_one
     have hadd {A B : E n → ℝ} (hA : DifferentiableAt ℝ A x) (hB : DifferentiableAt ℝ B x) :
         spatialPartial i (fun y => A y+B y) x = spatialPartial i A x+spatialPartial i B x := by
       simp only [spatialPartial,fderiv_fun_add hA hB,add_apply]
     rw [hadd (A := fun y => f y*spatialPartial j g y) (B := fun y => g y*spatialPartial j f y)
-      ((df x).mul pg) ((dg x).mul pf),cartesian_partial_mul (df x) pg,cartesian_partial_mul (dg x) pf]
+      (df.mul pg) (dg.mul pf),cartesian_partial_mul df pg,cartesian_partial_mul dg pf]
     exact (abs_add_le _ _).trans ((add_le_add (sum (prod hF.1 (hG.2.2 i j)) (rev (hG.2.1 j) (hF.2.1 i)))
       (sum (rev hG.1 (hF.2.2 i j)) (prod (hF.2.1 j) (hG.2.1 i)))).trans (by ring_nf; rfl))
+
+/-- The coordinate product bound applies in particular to globally twice continuously differentiable factors. -/
+theorem coordinate_bound_product {n : ℕ} {f g : E n → ℝ} {x : E n} {k l : ℝ}
+    (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g) (hF : CoordinateC2BoundAt f x k) (hG : CoordinateC2BoundAt g x l) :
+    CoordinateC2BoundAt (fun y => f y*g y) x (4*k*l) :=
+  coordinate_bound_product_at hf.contDiffAt hg.contDiffAt hF hG
 
 /-- A single extension on the fixed conductor preserves every interior
 spatial coefficient bound up to one geometry-dependent factor. The factor

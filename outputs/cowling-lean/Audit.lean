@@ -110,10 +110,14 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.poloidal_bulk_forcing_from_potential
 #print axioms Cowling.PhysicalData.poloidal_current_wall_flux
 #print axioms Cowling.PhysicalData.poloidal_current_wall_jump
+#print axioms Cowling.PhysicalData.poloidal_hessian_energy
 #print axioms Cowling.PhysicalData.poloidal_laplacian_equation
+#print axioms Cowling.PhysicalData.poloidal_matched_spatial_slices
 #print axioms Cowling.PhysicalData.poloidal_newton_first_order_power
 #print axioms Cowling.PhysicalData.poloidal_newton_gradient
 #print axioms Cowling.PhysicalData.poloidal_newton_representation
+#print axioms Cowling.PhysicalData.poloidal_newton_second_order_square
+#print axioms Cowling.PhysicalData.poloidal_square_forcing_from_current
 #print axioms Cowling.PhysicalData.poloidal_vacuum_first_jets
 #print axioms Cowling.PhysicalData.poloidal_wall_first_jets
 #print axioms Cowling.PhysicalData.poloidal_wall_forcing_from_potential
@@ -1082,6 +1086,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.bounded_cavity_total_flux_zero
 #print axioms Cowling.bounded_conductor_vacuum_infinity
 #print axioms Cowling.bounded_source_newton_first_order_power
+#print axioms Cowling.bounded_source_newton_first_order_square_integrable
 #print axioms Cowling.bounded_source_newton_partial
 #print axioms Cowling.bounded_source_newton_representation
 #print axioms Cowling.bounded_symmetric_vacuum_section
@@ -1170,7 +1175,12 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.compact_conductor_meridional_lift
 #print axioms Cowling.compact_coordinate_jet_bound
 #print axioms Cowling.compact_coordinate_pullback
+#print axioms Cowling.compact_hessian_laplacian_energy
 #print axioms Cowling.compact_lifted_coordinate_bounds
+#print axioms Cowling.compact_lipschitz_mixed_pair
+#print axioms Cowling.compact_lipschitz_partial_ibp
+#print axioms Cowling.compact_lipschitz_partial_memLp
+#print axioms Cowling.compact_locally_lipschitz_global
 #print axioms Cowling.compact_meridional_global_curl
 #print axioms Cowling.compact_planar_curl_pair
 #print axioms Cowling.compact_smooth_side_representative
@@ -1190,6 +1200,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.convex_boundary_tangent
 #print axioms Cowling.coordinate_bound_closed
 #print axioms Cowling.coordinate_bound_product
+#print axioms Cowling.coordinate_bound_product_at
 #print axioms Cowling.coordinate_bound_three_term
 #print axioms Cowling.curl_poloidal_reconstruction
 #print axioms Cowling.curl_toroidal_reconstruction
@@ -1223,6 +1234,10 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.heightHorizontal_fst
 #print axioms Cowling.heightHorizontal_snd
 #print axioms Cowling.heightHorizontal_volume
+#print axioms Cowling.hessian_cutoff_product_bounds
+#print axioms Cowling.hessian_exhaustion_cutoffs
+#print axioms Cowling.hessian_square_measurable
+#print axioms Cowling.hessian_square_nonneg
 #print axioms Cowling.horizontal_norm_five
 #print axioms Cowling.horizontal_norm_three
 #print axioms Cowling.inner_eq_dot
@@ -1252,8 +1267,11 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.local_curl_smul
 #print axioms Cowling.local_meridional_transport
 #print axioms Cowling.local_poloidal_reconstruction
+#print axioms Cowling.matched_cutoff_hessian_energy
+#print axioms Cowling.matched_global_hessian_energy
 #print axioms Cowling.matched_potential_laplacian_pair
 #print axioms Cowling.matched_potential_partial
+#print axioms Cowling.matched_spatial_smooth_ae
 #print axioms Cowling.matching_wall_time_derivatives
 #print axioms Cowling.measurable_positive_meridian
 #print axioms Cowling.meridianLiftLinear_apply
@@ -1304,6 +1322,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.newton_inverse_power_integrable
 #print axioms Cowling.newton_kernel_holder
 #print axioms Cowling.newton_local_convolution_bound
+#print axioms Cowling.newton_lower_majorant_far
 #print axioms Cowling.newton_lower_majorant_integrable
 #print axioms Cowling.newton_lower_majorant_measurable
 #print axioms Cowling.newton_lower_majorant_nonneg
@@ -1383,6 +1402,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.poloidal_forcing_pointwise
 #print axioms Cowling.poloidal_global_faraday
 #print axioms Cowling.poloidal_global_faraday_fields
+#print axioms Cowling.poloidal_jet_square_bound
 #print axioms Cowling.poloidal_laplacian_decay_of_moser_steps
 #print axioms Cowling.poloidal_laplacian_time
 #print axioms Cowling.poloidal_mixed_time_space
