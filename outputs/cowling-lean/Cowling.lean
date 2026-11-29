@@ -75,7 +75,7 @@ public import Cowling.WeakInitialApproximation
 public import Cowling.WeakEnergyTheorem
 public import Cowling.ClassicalMoser
 public import Cowling.ClassicalInterfaceCurrentDecay
-public import Cowling.ClassicalShearTheorem
+public import Cowling.ClassicalPhysicalTheorem
 public import Cowling.ClassicalVariationalWallWork
 public import Cowling.ClassicalVariationalCurrentNorms
 public import Cowling.ClassicalDiffusivityFlux
@@ -95,7 +95,7 @@ problem. Every compatible axisymmetric initial field has a unique weak solution,
 and every such solution satisfies a uniform exponential bound on its total energy.
 The scalar equations and physical cavity laws give the energy and full pointwise
 conclusions of Theorem 1 under the explicit classical coefficient, geometry,
-initial-trace and regularity hypotheses in ClassicalShearTheorem. The
+initial-trace and regularity hypotheses in ClassicalPhysicalTheorem. The
 variational flux supplies every auxiliary wall test in the current iteration.
 Verification of the assumptions for the entire manuscript class remains open.
 -/

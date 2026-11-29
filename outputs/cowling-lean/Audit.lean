@@ -130,6 +130,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.classical_theorem_one_from_scalar_equations
 #print axioms Cowling.PhysicalData.classical_theorem_one_of_dirichlet_profiles
 #print axioms Cowling.PhysicalData.classical_theorem_one_of_slice_profiles
+#print axioms Cowling.PhysicalData.classical_theorem_one_on_smooth_conductor
 #print axioms Cowling.PhysicalData.classical_theorem_one_with_bounded_shear
 #print axioms Cowling.PhysicalData.compact_vacuum_transport
 #print axioms Cowling.PhysicalData.continuous_poloidal_source
@@ -160,6 +161,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.PhysicalData.magnetic_field_and_interface_current_decay
 #print axioms Cowling.PhysicalData.magnetic_field_and_interface_current_decay_from_equations
 #print axioms Cowling.PhysicalData.magnetic_field_and_interface_current_decay_of_slice_profiles
+#print axioms Cowling.PhysicalData.matched_potential_time_c1
 #print axioms Cowling.PhysicalData.mem_lift_conductor
 #print axioms Cowling.PhysicalData.physical_slice_closed_conductor
 #print axioms Cowling.PhysicalData.poloidalDissipation5_nonneg
@@ -1231,6 +1233,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.auxiliaryProfile_timeDerivative_eq_extendedReaction
 #print axioms Cowling.auxiliaryProfile_timeDerivative_eq_radialReaction
 #print axioms Cowling.auxiliaryProfile_zero
+#print axioms Cowling.axis_wall_horizontal_derivative
 #print axioms Cowling.axisymmetric_product
 #print axioms Cowling.azimuthal_of_moment
 #print axioms Cowling.bounded_cavity_total_flux_zero
@@ -1406,6 +1409,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.field_indicator_pair
 #print axioms Cowling.finite_measure_power_norm_limit
 #print axioms Cowling.full_angle_integral_zero
+#print axioms Cowling.geometry_of_smooth_conductor
 #print axioms Cowling.global_curl_test_inner
 #print axioms Cowling.gradient_of_upper_increments
 #print axioms Cowling.heightHorizontal_fst
@@ -1455,6 +1459,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.lipschitz_gradient_laplacian_pair
 #print axioms Cowling.local_curl_add
 #print axioms Cowling.local_curl_smul
+#print axioms Cowling.local_matched_first_derivative
 #print axioms Cowling.local_meridional_transport
 #print axioms Cowling.local_poloidal_reconstruction
 #print axioms Cowling.loop_flux_integrand_scalar_multiple
@@ -1698,6 +1703,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.signed_section_smooth
 #print axioms Cowling.signed_wall_electric
 #print axioms Cowling.signed_wall_layer_integral
+#print axioms Cowling.single_vacuum_component_near
 #print axioms Cowling.slice_euler
 #print axioms Cowling.slice_gradient_radial
 #print axioms Cowling.slice_radius
@@ -1708,8 +1714,13 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.smooth_conductor_reflection
 #print axioms Cowling.smooth_conductor_uniform_c2_extension
 #print axioms Cowling.smooth_diffusivity_flux_bound
+#print axioms Cowling.smooth_open_vacuum
 #print axioms Cowling.smooth_side_compact_wall_lift
+#print axioms Cowling.smooth_vacuum_axis_or_gap
+#print axioms Cowling.smooth_vacuum_component_frontier
+#print axioms Cowling.smooth_vacuum_finite
 #print axioms Cowling.smooth_vacuum_frontier
+#print axioms Cowling.smooth_vacuum_separated
 #print axioms Cowling.smooth_vacuum_truncation
 #print axioms Cowling.smooth_vacuum_volume_collar
 #print axioms Cowling.smooth_vacuum_wall_barriers
@@ -1755,6 +1766,7 @@ example : Cowling.Weak.WellPosednessTarget ∧ Cowling.Weak.WeakEnergyTheoremTar
 #print axioms Cowling.vacuum_collar_derivatives
 #print axioms Cowling.vacuum_compact_datum
 #print axioms Cowling.vacuum_compact_source_test
+#print axioms Cowling.vacuum_component_of_point
 #print axioms Cowling.vacuum_compose_gradient
 #print axioms Cowling.vacuum_constant_wall_volume_test
 #print axioms Cowling.vacuum_contract_gradient
