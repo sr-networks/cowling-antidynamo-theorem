@@ -4,8 +4,8 @@
 
 [Read the paper (PDF)](outputs/cowling-energy-proof.pdf) · [LaTeX source](outputs/cowling-energy-proof.tex) · [Lean project](outputs/cowling-lean/) · [Download the Lean sources (ZIP)](outputs/cowling-lean.zip)
 
-![Axisymmetric magnetic field around a Saturn-like planet](assets/axisymmetric-magnetic-field.jpg)
-*Conceptual illustration of an axisymmetric planetary magnetic field: symmetric poloidal dipole loops (cyan) around the vertical rotation axis and interior toroidal field rings (gold) inside a conducting core. Cowling’s theorem proves that a perfectly symmetric configuration like this cannot sustain itself by fluid motion alone.*
+![Axisymmetric magnetic field around a gas-giant planet](assets/axisymmetric-magnetic-field.jpg)
+*Conceptual illustration of an axisymmetric planetary magnetic field: perfectly rotationally symmetric dipole field loops (cyan) around a gas-giant planet’s spin axis. Cowling’s theorem proves that a perfectly symmetric magnetic field like this cannot sustain itself by fluid motion alone.*
 
 ## The claim in plain language
 
@@ -24,13 +24,13 @@ a perfectly axisymmetric magnetic field **still cannot sustain itself**. Its tot
 
 ## Why symmetry had to fail: Einstein, hidden fields, and Saturn
 
-Cowling’s theorem sits at the center of one of the great plot twists in planetary and stellar physics. From the outside, cosmic magnetic fields often look remarkably symmetric around a planet’s or star’s spin axis. Earth’s magnetic dipole is only modestly tilted, and **Saturn’s external magnetic field** — first glimpsed by Pioneer and Voyager and pinned down by Cassini’s Grand Finale orbits — is aligned with its rotation axis to within less than $0.007^\circ$, making it astonishingly close to axisymmetric.
+Cowling’s theorem sits at the center of one of the great plot twists in planetary and stellar physics. From the outside, cosmic magnetic fields often look remarkably symmetric around a planet’s or star’s spin axis. Earth’s magnetic dipole is only modestly tilted, and **Saturn’s external magnetic field** — first glimpsed by Pioneer and Voyager and pinned down by Cassini’s Grand Finale orbits (Dougherty et al. 2018) — is aligned with its rotation axis to within less than $0.007^\circ$, making it astonishingly close to axisymmetric.
 
-When **Thomas Cowling** proved in 1934 that a steady, perfectly axisymmetric magnetic field cannot be maintained by fluid dynamo action, many physicists took it as a fatal blow to fluid dynamo theory itself. In the late 1930s, when geophysicist **Walter Elsasser** — now regarded as a founder of modern geodynamo theory — explained his fluid-dynamo program and Cowling’s theorem to **Albert Einstein**, Einstein’s famous instinct for symmetry and simplicity rebelled against the idea that nature would have to break rotational symmetry just to produce an almost symmetric planetary dipole. As later recounted by Paul H. Roberts and recorded by Fritz Krause, Einstein replied:
+When **Thomas Cowling** (1934) proved that a steady, perfectly axisymmetric magnetic field cannot be maintained by fluid dynamo action, many physicists took it as a fatal blow to fluid dynamo theory itself. In the late 1930s, when geophysicist **Walter Elsasser** — now regarded as a founder of modern geodynamo theory — explained his fluid-dynamo program and Cowling’s theorem to **Albert Einstein**, Einstein’s famous instinct for symmetry and simplicity rebelled against the idea that nature would have to break rotational symmetry just to produce an almost symmetric planetary dipole. As later recounted by Paul H. Roberts and recorded by Fritz Krause (1993), Einstein replied:
 
 > *“If such simple solutions are impossible, self-excited fluid dynamos cannot exist.”*
 
-For once, Einstein’s intuition misled him. Nature *does* break axisymmetry inside planets and stars — three-dimensional, non-axisymmetric fluid motions and magnetic fields are mandatory to keep a dynamo alive. The reason we often **do not see** those non-axisymmetric magnetic fields from outside is that they are hidden deep in the interior: higher-order asymmetric components fall off more steeply with distance from the core, and in Saturn’s case, a stably stratified, differentially rotating conducting layer above the dynamo region (proposed by **David Stevenson**) acts as an electromagnetic skin-effect filter that screens out the non-axisymmetric field components generated below, letting only the nearly axisymmetric field emerge into space.
+For once, Einstein’s intuition misled him. Nature *does* break axisymmetry inside planets and stars — three-dimensional, non-axisymmetric fluid motions and magnetic fields are mandatory to keep a dynamo alive. The reason we often **do not see** those non-axisymmetric magnetic fields from outside is that they are hidden deep in the interior: higher-order asymmetric components fall off more steeply with distance from the core, and in Saturn’s case, a stably stratified, differentially rotating conducting layer above the dynamo region (Stevenson 1980, 1982) acts as an electromagnetic skin-effect filter that screens out the non-axisymmetric field components generated below, letting only the nearly axisymmetric field emerge into space.
 
 ## Main results of the paper
 
@@ -134,4 +134,32 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error cowling-energy-proof.tex
 
 ## Working material and references
 
-The working directory contains earlier proof drafts, development checks, and bibliographic records. The comparison above covers the July 2013 arXiv manuscript (`arXiv:1210.7122v2`), the published 2014 SIAM journal article (*SIAM J. Appl. Math.* 74(2), 571–597), and Kaiser’s 2018 follow-up (*SIAM J. Appl. Math.* 78(6), 3188–3212). [Working materials](work/README.md) · [Kaiser and Tilgner, arXiv v2 PDF](https://arxiv.org/pdf/1210.7122v2) · [Kaiser and Tilgner (2014)](https://doi.org/10.1137/130928376) · [Kaiser (2018)](https://doi.org/10.1137/18M1173174)
+The working directory contains earlier proof drafts, development checks, and bibliographic records: [Working materials](work/README.md).
+
+### Historical context & planetary magnetism
+- **T. O. Cowling (1934)**, *The magnetic field of sunspots*, *Mon. Not. R. Astron. Soc.* 94, 39–48.
+- **F. Krause (1993)**, *The Cosmic Dynamo: From $t = -\infty$ to Cowling’s Theorem: A Review on History*, in *The Cosmic Dynamo*, IAU Symposium Vol. 157, Kluwer Academic Publishers, pp. 487–499 (records Paul H. Roberts’s account of Walter Elsasser’s conversation with Albert Einstein). https://doi.org/10.1017/S0074180900174650
+- **D. J. Stevenson (1980)**, *Saturn’s luminosity and magnetism*, *Science* 208(4445), 746–748. https://doi.org/10.1126/science.208.4445.746
+- **D. J. Stevenson (1982)**, *Reducing the non-axisymmetry of a planetary dynamo and an application to Saturn*, *Geophys. Astrophys. Fluid Dynam.* 21(1–2), 113–127. https://doi.org/10.1080/03091928208209008
+- **M. K. Dougherty et al. (2018)**, *Saturn’s magnetic field revealed by the Cassini Grand Finale*, *Science* 362(6410), aat5434. https://doi.org/10.1126/science.aat5434
+
+### Antidynamo literature
+- **G. E. Backus & S. Chandrasekhar (1956)**, *On Cowling’s theorem on the impossibility of self-maintained axisymmetric homogeneous dynamos*, *Proc. Natl. Acad. Sci. USA* 42, 105–109.
+- **G. Backus (1957)**, *The axisymmetric self-excited fluid dynamo*, *Astrophys. J.* 125, 500–524.
+- **D. Lortz (1968)**, *Impossibility of steady dynamos with certain symmetries*, *Phys. Fluids* 11, 913–916.
+- **J. Todoeschuck & M. G. Rochester (1980)**, *The effect of compressible flow on antidynamo theorems*, *Nature* 284, 250–251.
+- **R. Hide & T. N. Palmer (1982)**, *Generalization of Cowling’s theorem*, *Geophys. Astrophys. Fluid Dynam.* 19, 301–309.
+- **D. Lortz & R. Meyer-Spasche (1982)**, *On the decay of symmetric dynamo fields*, *Math. Methods Appl. Sci.* 4, 91–97; *On the decay of symmetric toroidal dynamo fields*, *Z. Naturforsch.* 37a, 736–740.
+- **D. J. Ivers & R. W. James (1984)**, *Axisymmetric antidynamo theorems in compressible nonuniform conducting fluids*, *Philos. Trans. R. Soc. Lond. A* 312, 179–218.
+- **D. Lortz, R. Meyer-Spasche & E. W. Stredulinsky (1984)**, *Asymptotic behavior of the solutions of certain parabolic equations*, *Comm. Pure Appl. Math.* 37, 677–703.
+- **E. W. Stredulinsky, R. Meyer-Spasche & D. Lortz (1986)**, *Asymptotic behavior of solutions of certain parabolic problems with space and time dependent coefficients*, *Comm. Pure Appl. Math.* 39, 233–266.
+- **R. Kaiser & A. Tilgner (2014)**, *The axisymmetric antidynamo theorem revisited*, *SIAM J. Appl. Math.* 74(2), 571–597. https://doi.org/10.1137/130928376 · Preprint (`arXiv:1210.7122v2`, July 2013): https://arxiv.org/abs/1210.7122
+- **R. Kaiser (2018)**, *Approximately axisymmetric antidynamo theorems*, *SIAM J. Appl. Math.* 78(6), 3188–3212. https://doi.org/10.1137/18M1173174
+
+### PDE and analytic tools used in the proof
+- **D. G. Aronson (1968)**, *Non-negative solutions of linear parabolic equations*, *Ann. Scuola Norm. Sup. Pisa* 22, 607–694. https://www.numdam.org/item/ASNSP_1968_3_22_4_607_0/
+- **D. Gilbarg & N. S. Trudinger**, *Elliptic Partial Differential Equations of Second Order*, Springer. https://doi.org/10.1007/978-3-642-61798-0
+- **H. Dong & D. Kim (2011)**, *On the $L^p$-solvability of higher order parabolic and elliptic systems with BMO coefficients*, *Arch. Ration. Mech. Anal.* 199, 889–941, Theorem 2.11. https://arxiv.org/abs/1003.0969
+- **M. Taylor**, *The Dirichlet-to-Neumann Map and Fractal Variants*, Sections 2.1–2.3. https://mtaylor.web.unc.edu/wp-content/uploads/sites/16915/2018/04/dton.pdf
+- **W. Arendt, I. Chalendar & R. Eymard (2022)**, *Lions’ representation theorem and applications*, Theorem 5.4. https://arxiv.org/abs/2204.04414
+- **A. F. M. ter Elst & E. M. Ouhabaz (2025)**, *Commutator estimates and Poisson bounds for Dirichlet-to-Neumann operators with variable coefficients*, `arXiv:2404.18272v2`, Theorem 1.1 and Section 9. https://arxiv.org/abs/2404.18272
